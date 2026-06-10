@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>교과독서 기록장</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b67;
+      --text-tertiary: #9e9e9a;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --amber: #EF9F27;
+      --c1: #EEEDFE; --c1t: #3C3489;
+      --c2: #E1F5EE; --c2t: #085041;
+      --c3: #FAEEDA; --c3t: #633806;
+      --c4: #FBEAF0; --c4t: #72243E;
+      --c5: #E6F1FB; --c5t: #0C447C;
+    }
+    body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; }
+    .app { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
+
+    .top-bar {
+      background: var(--bg-primary); border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+    }
+    .top-bar h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .top-bar span { font-size: 13px; color: var(--text-secondary); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 7px 15px; border-radius: var(--radius-md); border: 0.5px solid var(--border);
+      background: var(--bg-primary); font-size: 13px; font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .tab-btn.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; border-color: var(--border-md); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+    .card-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+
+    label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+    input[type=text], textarea, select {
+      width: 100%; border-radius: var(--radius-md); border: 0.5px solid var(--border);
+      background: var(--bg-secondary); color: var(--text-primary); font-size: 14px;
+      font-family: 'Noto Sans KR', sans-serif; padding: 8px 10px; margin-bottom: 12px; resize: vertical; transition: border-color 0.15s;
+    }
+    input[type=text]:focus, textarea:focus, select:focus { outline: none; border-color: var(--border-md); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    /* 회차 탭 */
+    .session-tabs { display: flex; gap: 0; margin-bottom: 1rem; border-radius: var(--radius-lg); overflow: hidden; border: 0.5px solid var(--border); }
+    .session-tab {
+      flex: 1; padding: 10px 4px; border: none; background: var(--bg-primary);
+      font-size: 12px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+      color: var(--text-secondary); font-weight: 400; transition: all 0.15s;
+      border-right: 0.5px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .session-tab:last-child { border-right: none; }
+    .session-tab .s-num { font-size: 15px; font-weight: 700; }
+    .session-tab .s-label { font-size: 10px; line-height: 1.3; text-align: center; }
+    .session-tab.active { color: var(--text-primary); font-weight: 500; }
+    .session-tab[data-s="0"].active { background: var(--c1); color: var(--c1t); }
+    .session-tab[data-s="1"].active { background: var(--c2); color: var(--c2t); }
+    .session-tab[data-s="2"].active { background: var(--c3); color: var(--c3t); }
+    .session-tab[data-s="3"].active { background: var(--c4); color: var(--c4t); }
+    .session-tab[data-s="4"].active { background: var(--c5); color: var(--c5t); }
+    .session-tab .done-dot { width: 6px; height: 6px; border-radius: 50%; background: #aaa; margin-top: 2px; opacity: 0; }
+    .session-tab.done .done-dot { opacity: 1; background: #4CAF50; }
+
+    .session-panel { display: none; }
+    .session-panel.active { display: block; }
+
+    /* 구성단계 */
+    .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .step-item { text-align: center; }
+    .step-label { font-size: 11px; color: var(--text-secondary); font-weight: 500; margin-bottom: 6px; min-height: 20px; display: flex; align-items: center; justify-content: center; }
+    .step-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-secondary); border: 0.5px solid var(--border); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+    .step-dot.filled { background: var(--c1); border-color: #AFA9EC; color: var(--c1t); }
+    .step-textarea { width: 100%; font-size: 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); padding: 6px 7px; resize: none; font-family: 'Noto Sans KR', sans-serif; min-height: 70px; line-height: 1.6; }
+    .step-textarea:focus { outline: none; border-color: var(--border-md); }
+
+    /* 별점 */
+    .star-row { display: flex; gap: 6px; margin-bottom: 12px; }
+    .star { font-size: 24px; cursor: pointer; color: var(--border); transition: color 0.1s; user-select: none; }
+    .star.on { color: var(--amber); }
+
+    /* 버튼 */
+    .btn-row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+    .btn-primary { padding: 9px 20px; border-radius: var(--radius-md); border: 0.5px solid var(--border-md); background: var(--bg-primary); color: var(--text-primary); font-size: 14px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: background 0.15s; }
+    .btn-primary:hover { background: var(--bg-secondary); }
+    .btn-ghost { padding: 9px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: transparent; color: var(--text-secondary); font-size: 13px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+    .btn-ghost:hover { background: var(--bg-secondary); }
+    .btn-danger { padding: 9px 14px; border-radius: var(--radius-md); border: 0.5px solid #f7c1c1; background: transparent; color: #A32D2D; font-size: 13px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; display: flex; align-items: center; gap: 5px; }
+    .btn-sm { padding: 5px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+
+    /* 진행률 바 */
+    .progress-bar { height: 4px; background: var(--bg-secondary); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+    .progress-fill { height: 100%; background: #4CAF50; border-radius: 2px; transition: width 0.3s; }
+
+    /* 목록 */
+    .record-list { display: flex; flex-direction: column; gap: 10px; }
+    .record-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; cursor: pointer; transition: border-color 0.15s; }
+    .record-card:hover { border-color: var(--border-md); }
+    .record-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .record-meta { font-size: 12px; color: var(--text-secondary); }
+    .record-stars { font-size: 13px; color: var(--amber); }
+    .badge { font-size: 11px; padding: 2px 9px; border-radius: var(--radius-md); background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); display: inline-block; }
+
+    /* 회차 진행 뱃지 */
+    .session-badges { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .s-badge { font-size: 11px; padding: 2px 9px; border-radius: var(--radius-md); font-weight: 500; }
+    .s-badge-0 { background: var(--c1); color: var(--c1t); }
+    .s-badge-1 { background: var(--c2); color: var(--c2t); }
+    .s-badge-2 { background: var(--c3); color: var(--c3t); }
+    .s-badge-3 { background: var(--c4); color: var(--c4t); }
+    .s-badge-4 { background: var(--c5); color: var(--c5t); }
+
+    .empty-state { text-align: center; padding: 3.5rem 1rem; color: var(--text-secondary); font-size: 14px; }
+    .empty-state i { font-size: 40px; display: block; margin-bottom: 12px; color: var(--text-tertiary); }
+
+    .wrapper { position: relative; }
+    .detail-overlay { position: absolute; top: 0; left: 0; right: 0; background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; z-index: 10; display: none; }
+    .detail-overlay.open { display: block; }
+    .detail-back { font-size: 13px; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 5px; margin-bottom: 1.25rem; }
+    .detail-section { margin-bottom: 1.1rem; }
+    .detail-section h3 { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 7px; }
+    .detail-section p { font-size: 14px; line-height: 1.75; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+    .stat-box { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1.1rem; text-align: center; }
+    .stat-num { font-size: 26px; font-weight: 700; }
+    .stat-lbl { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+    .search-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .search-bar input { margin-bottom: 0; flex: 1; }
+
+    .session-header { padding: 12px 14px; border-radius: var(--radius-md); margin-bottom: 14px; }
+    .session-header-0 { background: var(--c1); color: var(--c1t); }
+    .session-header-1 { background: var(--c2); color: var(--c2t); }
+    .session-header-2 { background: var(--c3); color: var(--c3t); }
+    .session-header-3 { background: var(--c4); color: var(--c4t); }
+    .session-header-4 { background: var(--c5); color: var(--c5t); }
+    .session-header .sh-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .session-header .sh-desc { font-size: 12px; opacity: 0.75; }
+
+
+
+    .quote-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; position: relative; }
+    .quote-card .q-mark { font-size: 48px; line-height: 1; color: var(--bg-secondary); font-family: Georgia, serif; position: absolute; top: 10px; left: 14px; user-select: none; }
+    .quote-card .q-text { font-size: 15px; line-height: 1.85; font-style: italic; padding: 18px 0 12px 28px; color: var(--text-primary); border-left: 3px solid var(--border-md); margin-left: 8px; }
+    .quote-card .q-meta { font-size: 12px; color: var(--text-secondary); margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+    .quote-card .q-book { display: flex; align-items: center; gap: 6px; }
+    .quote-card .q-reason { font-size: 13px; color: var(--text-secondary); margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); line-height: 1.65; }
+    .q-book-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--c1); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--c1t); flex-shrink: 0; }
+
+
+    /* 로그인 오버레이 */
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: var(--bg-tertiary);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .login-box {
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem 1.75rem;
+      width: 100%; max-width: 400px;
+    }
+    .login-box h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.5rem; }
+    .student-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    .student-chip {
+      padding: 6px 14px; border-radius: 999px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 13px; cursor: pointer; color: var(--text-secondary);
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: all 0.15s;
+    }
+    .student-chip:hover { border-color: var(--border-md); color: var(--text-primary); }
+    .login-divider { text-align: center; font-size: 12px; color: var(--text-tertiary); margin: 12px 0; }
+    /* 상단 학생 표시 */
+    .student-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 13px; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .student-badge:hover { background: var(--bg-tertiary); }
+    .student-badge .avatar-sm {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--c1); color: var(--c1t);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    /* 선생님 패널 */
+    .teacher-panel { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ti-spin { animation: spin 1s linear infinite; display: inline-block; }
+    .shelf-filter-btn { padding: 6px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13px; font-family: "Noto Sans KR", sans-serif; cursor: pointer; color: var(--text-secondary); transition: all 0.15s; }
+    .shelf-filter-btn.active { background: var(--bg-secondary); color: var(--text-primary); font-weight: 500; border-color: var(--border-md); }
+    .shelf-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .shelf-cat-badge { font-size: 11px; padding: 3px 9px; border-radius: var(--radius-md); font-weight: 500; white-space: nowrap; }
+    .shelf-cat-done { background: #E1F5EE; color: #085041; }
+    .shelf-cat-reading { background: #EEEDFE; color: #3C3489; }
+    .shelf-cat-want { background: #FAEEDA; color: #633806; }
+
+    @media (max-width: 520px) {
+      .row3 { grid-template-columns: 1fr 1fr; }
+      .steps-grid { grid-template-columns: repeat(3, 1fr) !important; }
+      .session-tab .s-label { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- 로그인 오버레이 -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-box">
+      <h2><i class="ti ti-book-2" style="color:var(--c1t);"></i> 교과독서 기록장</h2>
+      <p>이름을 입력하거나 아래에서 선택하세요.<br>입력한 이름으로 내 기록이 저장돼요.</p>
+      <div id="existing-students" class="student-chips"></div>
+      <div class="login-divider" id="login-divider" style="display:none;">또는 새 이름 입력</div>
+      <input type="text" id="login-name" placeholder="이름을 입력하세요 (예: 홍길동)" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') doLogin()">
+      <button class="btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">
+        <i class="ti ti-arrow-right"></i> 시작하기
+      </button>
+      <div id="teacher-login-area" style="margin-top:14px; padding-top:14px; border-top:0.5px solid var(--border);">
+        <button class="btn-ghost" style="width:100%; font-size:12px; color:var(--text-tertiary);" onclick="toggleTeacherLogin()">
+          <i class="ti ti-shield"></i> 선생님 전체 보기
+        </button>
+        <div id="teacher-pw-area" style="display:none; margin-top:8px;">
+          <input type="password" id="teacher-pw" placeholder="선생님 비밀번호" style="margin-bottom:6px;" onkeydown="if(event.key==='Enter') doTeacherLogin()">
+          <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="doTeacherLogin()">선생님으로 접속</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <h1><i class="ti ti-book-2"></i> 교과독서 기록장</h1>
+    <div class="student-badge" onclick="showLoginOverlay()" title="학생 변경">
+      <div class="avatar-sm" id="top-avatar">?</div>
+      <span id="top-name" style="font-weight:500;">-</span>
+      <i class="ti ti-chevron-down" style="font-size:12px;color:var(--text-tertiary);"></i>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
+    <button class="tab-btn" onclick="showTab('shelf', this)"><i class="ti ti-books"></i> 나의 서재</button>
+    <button class="tab-btn" onclick="showTab('list', this)"><i class="ti ti-list"></i> 독서 기록 목록</button>
+    <button class="tab-btn" onclick="showTab('quotes', this)"><i class="ti ti-quote"></i> 인상 깊은 구절</button>
+    <button class="tab-btn" onclick="showTab('stats', this)"><i class="ti ti-chart-bar"></i> 통계</button>
+  </div>
+
+  <!-- 새 독서 기록 -->
+  <div id="tab-write" class="panel active">
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-info-circle"></i> 책 정보</div>
+      <div class="row3">
+        <div><label>책 제목 *</label><input type="text" id="f-title" placeholder="예) 마당을 나온 암탉"></div>
+        <div><label>작가</label><input type="text" id="f-author" placeholder="예) 황선미"></div>
+        <div><label>출판사</label><input type="text" id="f-pub" placeholder="예) 사계절"></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>학년</label>
+          <select id="f-grade">
+            <option value="">선택하세요</option>
+            <option>1학년</option><option>2학년</option><option>3학년</option>
+            <option>4학년</option><option>5학년</option><option>6학년</option>
+          </select>
+        </div>
+        <div><label>이름</label><input type="text" id="f-name" placeholder="예) 홍길동"></div>
+      </div>
+    </div>
+
+    <!-- 진행률 -->
+    <div class="card" style="padding: 1rem 1.25rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:500;">독서 진행률</span>
+        <span id="progress-text" style="font-size:12px; color:var(--text-secondary);">0 / 5 회차 완료</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- 회차 탭 -->
+    <div class="session-tabs">
+      <button class="session-tab active" data-s="0" onclick="showSession(0)">
+        <span class="s-num">1회차</span>
+        <span class="s-label">구성 단계<br>요약</span>
+        <span class="done-dot"></span>
+      </button>
+      <button class="session-tab" data-s="1" onclick="showSession(1)">
+        <span class="s-num">2회차</span>
+        <span class="s-label">주요 사건<br>간추리기</span>
+        <span class="done-dot"></span>
+      </button>
+      <button class="session-tab" data-s="2" onclick="showSession(2)">
+        <span class="s-num">3회차</span>
+        <span class="s-label">인물 감정·<br>행동 변화</span>
+        <span class="done-dot"></span>
+      </button>
+      <button class="session-tab" data-s="3" onclick="showSession(3)">
+        <span class="s-num">4회차</span>
+        <span class="s-label">인상 깊은<br>내용·인물</span>
+        <span class="done-dot"></span>
+      </button>
+      <button class="session-tab" data-s="4" onclick="showSession(4)">
+        <span class="s-num">5회차</span>
+        <span class="s-label">전체 느낌<br>과 평가</span>
+        <span class="done-dot"></span>
+      </button>
+    </div>
+
+    <!-- 1회차: 구성 단계 요약 -->
+    <div id="session-0" class="session-panel active">
+      <div class="card">
+        <div class="session-header session-header-0">
+          <div class="sh-title">1회차 — 이야기의 구성 단계에 따른 요약</div>
+          <div class="sh-desc">이야기를 5단계로 나눠서 각 단계의 내용을 정리해 보세요.</div>
+        </div>
+        <div class="steps-grid">
+          <div class="step-item">
+            <div class="step-label">발단</div>
+            <div class="step-dot filled" id="dot-0">1</div>
+            <textarea class="step-textarea" id="step-0" placeholder="이야기가 시작되는 부분" oninput="updateDot(0)"></textarea>
+          </div>
+          <div class="step-item">
+            <div class="step-label">전개</div>
+            <div class="step-dot" id="dot-1">2</div>
+            <textarea class="step-textarea" id="step-1" placeholder="사건이 펼쳐지는 부분" oninput="updateDot(1)"></textarea>
+          </div>
+          <div class="step-item">
+            <div class="step-label">위기</div>
+            <div class="step-dot" id="dot-2">3</div>
+            <textarea class="step-textarea" id="step-2" placeholder="가장 긴장되는 부분" oninput="updateDot(2)"></textarea>
+          </div>
+          <div class="step-item">
+            <div class="step-label">절정</div>
+            <div class="step-dot" id="dot-3">4</div>
+            <textarea class="step-textarea" id="step-3" placeholder="사건이 최고조인 부분" oninput="updateDot(3)"></textarea>
+          </div>
+          <div class="step-item">
+            <div class="step-label">결말</div>
+            <div class="step-dot" id="dot-4">5</div>
+            <textarea class="step-textarea" id="step-4" placeholder="이야기가 끝나는 부분" oninput="updateDot(4)"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="showSession(1)">다음 회차 →</button>
+        <button class="btn-primary" onclick="saveSession(0)"><i class="ti ti-device-floppy"></i> 1회차 저장</button>
+      </div>
+    </div>
+
+    <!-- 2회차: 주요 사건 및 내용 간추리기 -->
+    <div id="session-1" class="session-panel">
+      <div class="card">
+        <div class="session-header session-header-1">
+          <div class="sh-title">2회차 — 주요 사건 및 내용 간추리기</div>
+          <div class="sh-desc">책에서 일어난 중요한 사건들을 순서대로 정리해 보세요.</div>
+        </div>
+        <label>주요 사건 1</label>
+        <textarea id="s2-event1" placeholder="첫 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+        <label>주요 사건 2</label>
+        <textarea id="s2-event2" placeholder="두 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+        <label>주요 사건 3</label>
+        <textarea id="s2-event3" placeholder="세 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+        <label>전체 내용 간추리기</label>
+        <textarea id="s2-summary" placeholder="위의 사건들을 바탕으로 책의 전체 내용을 간단하게 정리해 보세요." style="min-height:80px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="showSession(0)">← 이전 회차</button>
+        <button class="btn-sm" onclick="showSession(2)">다음 회차 →</button>
+        <button class="btn-primary" onclick="saveSession(1)"><i class="ti ti-device-floppy"></i> 2회차 저장</button>
+      </div>
+    </div>
+
+    <!-- 3회차: 인물 감정·행동 변화 -->
+    <div id="session-2" class="session-panel">
+      <div class="card">
+        <div class="session-header session-header-2">
+          <div class="sh-title">3회차 — 인물들의 감정 또는 행동 변화와 관련 사건</div>
+          <div class="sh-desc">등장인물들이 어떻게 변화했는지, 그 이유가 된 사건은 무엇인지 써 보세요.</div>
+        </div>
+        <label>인물 이름 1</label>
+        <input type="text" id="s3-char1" placeholder="예) 잎싹">
+        <label>감정 또는 행동 변화</label>
+        <textarea id="s3-change1" placeholder="이 인물의 감정이나 행동이 어떻게 바뀌었나요?" style="min-height:64px;"></textarea>
+        <label>변화와 관련된 사건</label>
+        <textarea id="s3-event1" placeholder="그런 변화가 일어나게 된 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+
+        <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
+
+        <label>인물 이름 2 (선택)</label>
+        <input type="text" id="s3-char2" placeholder="예) 나그네">
+        <label>감정 또는 행동 변화</label>
+        <textarea id="s3-change2" placeholder="이 인물의 감정이나 행동이 어떻게 바뀌었나요?" style="min-height:64px;"></textarea>
+        <label>변화와 관련된 사건</label>
+        <textarea id="s3-event2" placeholder="그런 변화가 일어나게 된 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="showSession(1)">← 이전 회차</button>
+        <button class="btn-sm" onclick="showSession(3)">다음 회차 →</button>
+        <button class="btn-primary" onclick="saveSession(2)"><i class="ti ti-device-floppy"></i> 3회차 저장</button>
+      </div>
+    </div>
+
+    <!-- 4회차: 인상 깊은 내용·인물 -->
+    <div id="session-3" class="session-panel">
+      <div class="card">
+        <div class="session-header session-header-3">
+          <div class="sh-title">4회차 — 인상 깊은 내용이나 사건·인물과 이유</div>
+          <div class="sh-desc">가장 기억에 남는 내용, 사건, 인물을 골라 그 이유와 함께 써 보세요.</div>
+        </div>
+        <label>인상 깊은 내용 또는 사건</label>
+        <textarea id="s4-content" placeholder="가장 기억에 남는 장면이나 사건을 써 보세요." style="min-height:72px;"></textarea>
+        <label>그 이유</label>
+        <textarea id="s4-reason1" placeholder="왜 그 장면이나 사건이 인상 깊었나요?" style="min-height:64px;"></textarea>
+
+        <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
+
+        <label>인상 깊은 인물</label>
+        <input type="text" id="s4-char" placeholder="예) 잎싹">
+        <label>그 이유</label>
+        <textarea id="s4-reason2" placeholder="왜 그 인물이 인상 깊었나요? 어떤 점이 마음에 남았나요?" style="min-height:64px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="showSession(2)">← 이전 회차</button>
+        <button class="btn-sm" onclick="showSession(4)">다음 회차 →</button>
+        <button class="btn-primary" onclick="saveSession(3)"><i class="ti ti-device-floppy"></i> 4회차 저장</button>
+      </div>
+    </div>
+
+    <!-- 5회차: 전체 느낌과 평가 -->
+    <div id="session-4" class="session-panel">
+      <div class="card">
+        <div class="session-header session-header-4">
+          <div class="sh-title">5회차 — 전체 책에 대한 느낌과 평가</div>
+          <div class="sh-desc">책을 다 읽고 나서 든 생각과 느낌을 자유롭게 써 보세요.</div>
+        </div>
+        <label>이 책에서 가장 중요한 메시지나 주제는 무엇인가요?</label>
+        <textarea id="s5-theme" placeholder="작가가 이 책을 통해 전달하려는 것은 무엇일까요?" style="min-height:72px;"></textarea>
+        <label>책을 읽고 나서 든 생각이나 느낌</label>
+        <textarea id="s5-feeling" placeholder="어떤 감정을 느꼈나요? 무엇을 새롭게 알게 되었나요?" style="min-height:72px;"></textarea>
+        <label>이 책을 다른 친구에게 추천하고 싶나요? 그 이유는?</label>
+        <textarea id="s5-recommend" placeholder="추천하고 싶다면 그 이유를, 추천하고 싶지 않다면 그 이유도 써 보세요." style="min-height:72px;"></textarea>
+        <label style="margin-bottom:8px;">이 책의 별점은?</label>
+        <div class="star-row" id="stars">
+          <span class="star" data-v="1">★</span>
+          <span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span>
+          <span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="showSession(3)">← 이전 회차</button>
+        <button class="btn-primary" onclick="saveSession(4)"><i class="ti ti-device-floppy"></i> 5회차 저장</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:1rem;">
+      <button class="btn-ghost" onclick="resetForm()">초기화</button>
+      <button class="btn-primary" onclick="saveRecord()" style="background:var(--c1);color:var(--c1t);border-color:var(--purple-border);">
+        <i class="ti ti-check"></i> 전체 완료 저장
+      </button>
+    </div>
+  </div>
+
+
+  <!-- 나의 서재 -->
+  <div id="tab-shelf" class="panel">
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+      <button class="shelf-filter-btn active" data-cat="all" onclick="filterShelf(this)">전체</button>
+      <button class="shelf-filter-btn" data-cat="done" onclick="filterShelf(this)">읽은 책 📗</button>
+      <button class="shelf-filter-btn" data-cat="reading" onclick="filterShelf(this)">읽는 중 📖</button>
+      <button class="shelf-filter-btn" data-cat="want" onclick="filterShelf(this)">읽고 싶은 책 📌</button>
+    </div>
+    <!-- 책 추가 폼 -->
+    <div class="card" id="shelf-add-form">
+      <div class="card-title"><i class="ti ti-plus"></i> 책 추가하기</div>
+      <div class="row3">
+        <div><label>책 제목 *</label><input type="text" id="sh-title" placeholder="예) 어린왕자"></div>
+        <div><label>작가</label><input type="text" id="sh-author" placeholder="예) 생텍쥐페리"></div>
+        <div><label>출판사</label><input type="text" id="sh-pub" placeholder="예) 민음사"></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>독서 상태</label>
+          <select id="sh-cat">
+            <option value="want">읽고 싶은 책 📌</option>
+            <option value="reading">읽는 중 📖</option>
+            <option value="done">읽은 책 📗</option>
+          </select>
+        </div>
+        <div><label>메모 (선택)</label><input type="text" id="sh-memo" placeholder="간단한 메모"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="addShelfBook()"><i class="ti ti-plus"></i> 추가</button>
+      </div>
+    </div>
+    <div id="shelf-list" class="record-list"></div>
+  </div>
+
+  <!-- 나의 독서 목록 -->
+  <div id="tab-list" class="panel">
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="책 제목, 작가, 이름으로 검색..." oninput="renderList()">
+    </div>
+    <div class="wrapper" id="list-wrapper">
+      <div id="record-list" class="record-list"></div>
+      <div class="detail-overlay" id="detail-panel"></div>
+    </div>
+  </div>
+
+
+  <!-- 인상 깊은 구절 -->
+  <div id="tab-quotes" class="panel">
+    <!-- 구절 추가 폼 -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-quote"></i> 새 구절 추가</div>
+      <div class="row3">
+        <div><label>책 제목 *</label><input type="text" id="qt-title" placeholder="예) 어린왕자"></div>
+        <div><label>작가</label><input type="text" id="qt-author" placeholder="예) 생텍쥐페리"></div>
+        <div><label>출판사</label><input type="text" id="qt-pub" placeholder="예) 민음사"></div>
+      </div>
+      <label>인상 깊은 구절 *</label>
+      <textarea id="qt-quote" placeholder="마음에 남는 문장이나 구절을 그대로 써 보세요." style="min-height:80px;"></textarea>
+      <label>이 구절이 좋은 이유 (선택)</label>
+      <textarea id="qt-reason" placeholder="왜 이 문장이 마음에 남았나요?" style="min-height:56px;"></textarea>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="addQuote()"><i class="ti ti-bookmark-plus"></i> 구절 저장</button>
+      </div>
+    </div>
+
+    <!-- 구절 검색 -->
+    <div class="search-bar">
+      <input type="text" id="qt-search" placeholder="책 제목, 작가, 구절로 검색..." oninput="renderQuotes()">
+    </div>
+
+    <!-- 구절 목록 -->
+    <div id="qt-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+  </div>
+
+  <!-- 통계 -->
+  <div id="tab-stats" class="panel">
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">읽은 책 수</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-avg">-</div><div class="stat-lbl">평균 별점</div></div>
+      <div class="stat-box"><div class="stat-num" id="st-top">-</div><div class="stat-lbl">가장 많이 읽은 학년</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock"></i> 최근 기록한 책</div>
+      <div id="st-recent" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-star"></i> 별점 높은 책 TOP 3</div>
+      <div id="st-top3" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-category"></i> KDC 한국십진분류 — 분야별 독서 현황</div>
+      <div id="st-kdc-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
+        <i class="ti ti-loader ti-spin"></i> 도서 분야를 분석하는 중...
+      </div>
+      <div id="st-kdc-chart" style="font-size:14px;color:var(--text-secondary);">독서 기록을 저장하면 분야별 현황을 확인할 수 있어요.</div>
+    </div>
+
+    <div class="card" id="st-recommend-card" style="display:none;">
+      <div class="card-title"><i class="ti ti-sparkles"></i> AI 맞춤 도서 추천</div>
+      <div id="st-recommend-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
+        <i class="ti ti-loader ti-spin"></i> 맞춤 도서를 추천하는 중...
+      </div>
+      <div id="st-recommend-result"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SESSION_LABELS = ['구성단계 요약','주요사건 간추리기','인물 변화','인상 깊은 내용·인물','전체 느낌과 평가'];
+const TEACHER_PW = 'teacher1234'; // 선생님 비밀번호 (필요시 변경)
+
+let currentStudent = null; // 현재 로그인한 학생 이름
+let records = [];
+let shelfBooks = [];
+let quoteBooks = [];
+let rating = 0;
+let currentSession = 0;
+
+// 학생별 localStorage 키 생성
+function skey(base) { return base + '__' + (currentStudent || '__global'); }
+
+// 학생 목록 관리
+function getStudentList() {
+  try { return JSON.parse(localStorage.getItem('student_list_v1') || '[]'); } catch(e) { return []; }
+}
+function addStudentToList(name) {
+  const list = getStudentList();
+  if (!list.includes(name)) { list.push(name); localStorage.setItem('student_list_v1', JSON.stringify(list)); }
+}
+
+// 데이터 로드 (학생별)
+function loadStudentData(name) {
+  try { records    = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) { records = []; }
+  // 마이그레이션: 기존 __global 데이터가 있으면 처음 한 번 가져옴
+  if (records.length === 0) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem('reading_records_v3') || '[]');
+      if (legacy.length > 0) { records = legacy; persist(); }
+    } catch(e) {}
+  }
+  try { shelfBooks  = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) { shelfBooks = []; }
+  if (shelfBooks.length === 0) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem('reading_shelf_v1') || '[]');
+      if (legacy.length > 0) { shelfBooks = legacy; persistShelf(); }
+    } catch(e) {}
+  }
+  try { quoteBooks  = JSON.parse(localStorage.getItem('reading_quotes_v1__' + name) || '[]'); } catch(e) { quoteBooks = []; }
+  if (quoteBooks.length === 0) {
+    try {
+      const legacy = JSON.parse(localStorage.getItem('reading_quotes_v1') || '[]');
+      if (legacy.length > 0) { quoteBooks = legacy; persistQuotes(); }
+    } catch(e) {}
+  }
+}
+
+function persist() {
+  try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
+  updateCount();
+}
+function persistShelf() {
+  try { localStorage.setItem('reading_shelf_v1__' + currentStudent, JSON.stringify(shelfBooks)); } catch(e) {}
+}
+function persistQuotes() {
+  try { localStorage.setItem('reading_quotes_v1__' + currentStudent, JSON.stringify(quoteBooks)); } catch(e) {}
+}
+
+// ── 로그인 함수들 ──
+function showLoginOverlay() {
+  // 기존 학생 목록 칩 렌더
+  const list = getStudentList();
+  const chips = document.getElementById('existing-students');
+  const divider = document.getElementById('login-divider');
+  if (list.length > 0) {
+    chips.innerHTML = list.map(n =>
+      `<div style="display:flex;align-items:center;gap:0;border:0.5px solid var(--border);border-radius:999px;background:var(--bg-secondary);overflow:hidden;">
+        <button class="student-chip" style="border:none;border-radius:0;background:transparent;" onclick="selectStudent('${n}')">${n}</button>
+        <button onclick="removeStudentFromLogin('${n}')" style="background:transparent;border:none;border-left:0.5px solid var(--border);padding:6px 10px;cursor:pointer;color:var(--text-tertiary);font-size:13px;font-family:sans-serif;" title="삭제">✕</button>
+      </div>`
+    ).join('');
+    divider.style.display = 'block';
+  } else {
+    chips.innerHTML = '';
+    divider.style.display = 'none';
+  }
+  document.getElementById('login-name').value = '';
+  document.getElementById('login-overlay').style.display = 'flex';
+}
+
+function removeStudentFromLogin(name) {
+  if (!confirm(`"${name}" 학생을 목록에서 삭제할까요?\n(독서 기록도 함께 삭제돼요)`)) return;
+  removeStudentData(name);
+  showLoginOverlay();
+}
+
+function removeStudentData(name) {
+  // 학생 목록에서 제거
+  let list = getStudentList();
+  list = list.filter(n => n !== name);
+  localStorage.setItem('student_list_v1', JSON.stringify(list));
+  // 해당 학생 데이터 삭제
+  localStorage.removeItem('reading_records_v3__' + name);
+  localStorage.removeItem('reading_shelf_v1__' + name);
+  localStorage.removeItem('reading_quotes_v1__' + name);
+  // 마지막 로그인 학생이 삭제된 경우
+  if (localStorage.getItem('last_student_v1') === name) {
+    localStorage.removeItem('last_student_v1');
+  }
+}
+
+function renameStudent(oldName, newName) {
+  if (!newName || newName === oldName) return;
+  // 데이터 복사
+  const keys = ['reading_records_v3', 'reading_shelf_v1', 'reading_quotes_v1'];
+  keys.forEach(k => {
+    const data = localStorage.getItem(k + '__' + oldName);
+    if (data) localStorage.setItem(k + '__' + newName, data);
+    localStorage.removeItem(k + '__' + oldName);
+  });
+  // 목록 업데이트
+  let list = getStudentList();
+  const idx = list.indexOf(oldName);
+  if (idx !== -1) list[idx] = newName;
+  localStorage.setItem('student_list_v1', JSON.stringify(list));
+  if (localStorage.getItem('last_student_v1') === oldName) {
+    localStorage.setItem('last_student_v1', newName);
+  }
+}
+
+function selectStudent(name) {
+  document.getElementById('login-name').value = name;
+  doLogin();
+}
+
+function doLogin() {
+  const name = document.getElementById('login-name').value.trim();
+  if (!name) { alert('이름을 입력해 주세요!'); return; }
+  currentStudent = name;
+  addStudentToList(name);
+  loadStudentData(name);
+  // 상단 배지 업데이트
+  document.getElementById('top-name').textContent = name;
+  document.getElementById('top-avatar').textContent = name[0];
+  document.getElementById('login-overlay').style.display = 'none';
+  updateCount();
+  updateStats();
+}
+
+function toggleTeacherLogin() {
+  const area = document.getElementById('teacher-pw-area');
+  area.style.display = area.style.display === 'none' ? 'block' : 'none';
+}
+
+function doTeacherLogin() {
+  const pw = document.getElementById('teacher-pw').value;
+  if (pw !== TEACHER_PW) { alert('비밀번호가 틀렸어요.'); return; }
+  currentStudent = '__teacher__';
+  document.getElementById('top-name').textContent = '선생님';
+  document.getElementById('top-avatar').textContent = '👩‍🏫';
+  document.getElementById('login-overlay').style.display = 'none';
+  showTeacherView();
+}
+
+function showTeacherView() {
+  // 통계 탭으로 이동 후 전체 학생 현황 표시
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-stats').classList.add('active');
+  document.querySelectorAll('.tab-btn')[4]?.classList.add('active');
+
+  const list = getStudentList();
+  const el = document.getElementById('st-total');
+  el.textContent = list.length;
+  document.getElementById('st-avg').textContent = '-';
+  document.getElementById('st-top').textContent = '-';
+
+  let html = '<div style="margin-bottom:1rem;">';
+  list.forEach((name, idx) => {
+    let recs = [];
+    try { recs = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) {}
+    const colors = ['--c1','--c2','--c3','--c4','--c5'];
+    const texts  = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
+    const ci = idx % 5;
+    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:32px;height:32px;border-radius:50%;background:var(${colors[ci]});color:var(${texts[ci]});display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">${name[0]}</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;">${name}</div>
+          <div style="font-size:12px;color:var(--text-secondary);">독서 기록 ${recs.length}권</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sm" onclick="viewAsStudent('${name}')">기록 보기</button>
+        <button class="btn-sm" onclick="teacherRenameStudent('${name}')" style="color:var(--text-secondary);">이름수정</button>
+        <button class="btn-sm" onclick="teacherRemoveStudent('${name}')" style="color:#A32D2D;border-color:#f7c1c1;">삭제</button>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // 선생님 학생 추가 폼 추가
+  html += `<div style="display:flex;gap:8px;margin-top:4px;">
+    <input type="text" id="teacher-add-name" placeholder="새 학생 이름 입력" style="margin-bottom:0;flex:1;font-size:13px;padding:7px 10px;">
+    <button class="btn-primary" style="white-space:nowrap;font-size:13px;" onclick="teacherAddStudent()"><i class="ti ti-plus"></i> 추가</button>
+  </div>`;
+
+  document.getElementById('st-recent').innerHTML = list.length === 0
+    ? html  // 학생 없어도 추가 폼은 보여줌
+    : html;
+  document.getElementById('st-top3').textContent = '선생님 모드에서는 개인 통계가 표시되지 않아요.';
+  document.getElementById('st-kdc-chart').textContent = '학생을 선택하면 분야별 현황을 볼 수 있어요.';
+  document.getElementById('st-recommend-card').style.display = 'none';
+}
+
+function teacherAddStudent() {
+  const name = document.getElementById('teacher-add-name')?.value.trim();
+  if (!name) { alert('이름을 입력해 주세요!'); return; }
+  const list = getStudentList();
+  if (list.includes(name)) { alert('이미 있는 학생이에요!'); return; }
+  addStudentToList(name);
+  alert(`"${name}" 학생이 추가됐어요!`);
+  showTeacherView();
+}
+
+function teacherRenameStudent(oldName) {
+  const newName = prompt(`"${oldName}" 학생의 새 이름을 입력하세요:`, oldName);
+  if (!newName || newName.trim() === oldName) return;
+  renameStudent(oldName, newName.trim());
+  alert(`"${oldName}" → "${newName.trim()}"으로 이름이 변경됐어요.`);
+  showTeacherView();
+}
+
+function teacherRemoveStudent(name) {
+  if (!confirm(`"${name}" 학생을 삭제할까요?\n독서 기록, 서재, 구절이 모두 삭제돼요.`)) return;
+  removeStudentData(name);
+  alert(`"${name}" 학생이 삭제됐어요.`);
+  showTeacherView();
+}
+
+function viewAsStudent(name) {
+  currentStudent = name;
+  loadStudentData(name);
+  document.getElementById('top-name').textContent = name + ' (보기)';
+  document.getElementById('top-avatar').textContent = name[0];
+  updateCount();
+  updateStats();
+  // 독서 기록 목록으로 이동
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-list').classList.add('active');
+  document.querySelectorAll('.tab-btn')[2]?.classList.add('active');
+  renderList();
+}
+
+function addQuote() {
+  const title = document.getElementById('qt-title').value.trim();
+  const quote = document.getElementById('qt-quote').value.trim();
+  if (!title) { alert('책 제목을 입력해 주세요!'); return; }
+  if (!quote) { alert('구절을 입력해 주세요!'); return; }
+  quoteBooks.unshift({
+    id: Date.now(),
+    title,
+    author: document.getElementById('qt-author').value.trim(),
+    publisher: document.getElementById('qt-pub').value.trim(),
+    quote,
+    reason: document.getElementById('qt-reason').value.trim(),
+    date: new Date().toLocaleDateString('ko-KR')
+  });
+  persistQuotes();
+  ['qt-title','qt-author','qt-pub','qt-quote','qt-reason'].forEach(id => document.getElementById(id).value = '');
+  renderQuotes();
+}
+
+function renderQuotes() {
+  const el = document.getElementById('qt-list');
+  const q = (document.getElementById('qt-search')?.value || '').trim().toLowerCase();
+  let list = quoteBooks;
+  if (q) list = quoteBooks.filter(x =>
+    x.title.toLowerCase().includes(q) ||
+    (x.author||'').toLowerCase().includes(q) ||
+    x.quote.toLowerCase().includes(q)
+  );
+  if (list.length === 0) {
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-bookmark" style="font-size:40px;display:block;margin-bottom:12px;"></i>' + (q ? '검색 결과가 없어요.' : '아직 저장된 구절이 없어요.<br>마음에 남는 문장을 기록해 보세요!') + '</div>';
+    return;
+  }
+  const colors = [['--c1','--c1t'],['--c2','--c2t'],['--c3','--c3t'],['--c4','--c4t'],['--c5','--c5t']];
+  el.innerHTML = list.map((x, idx) => {
+    const [bg, fg] = colors[idx % colors.length];
+    return `<div class="quote-card">
+      <div class="q-mark">"</div>
+      <div class="q-text">${x.quote}</div>
+      ${x.reason ? `<div class="q-reason">💬 ${x.reason}</div>` : ''}
+      <div class="q-meta">
+        <div class="q-book">
+          <div class="q-book-icon" style="background:var(${bg});color:var(${fg});"><i class="ti ti-book-2"></i></div>
+          <div>
+            <div style="font-size:13px;font-weight:700;">${x.title}</div>
+            <div style="font-size:11px;color:var(--text-tertiary);">${[x.author,x.publisher].filter(Boolean).join(' · ')}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:11px;color:var(--text-tertiary);">${x.date}</span>
+          <button onclick="deleteQuote(${x.id})" style="font-size:11px;padding:3px 8px;border-radius:6px;border:0.5px solid #f7c1c1;background:transparent;color:#A32D2D;cursor:pointer;font-family:sans-serif;">삭제</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteQuote(id) {
+  if (!confirm('이 구절을 삭제할까요?')) return;
+  quoteBooks = quoteBooks.filter(x => x.id !== id);
+  persistQuotes();
+  renderQuotes();
+}
+
+function addShelfBook() {
+  const title = document.getElementById('sh-title').value.trim();
+  if (!title) { alert('책 제목을 입력해 주세요!'); return; }
+  shelfBooks.unshift({
+    id: Date.now(),
+    title,
+    author: document.getElementById('sh-author').value.trim(),
+    publisher: document.getElementById('sh-pub').value.trim(),
+    cat: document.getElementById('sh-cat').value,
+    memo: document.getElementById('sh-memo').value.trim(),
+    date: new Date().toLocaleDateString('ko-KR')
+  });
+  persistShelf();
+  ['sh-title','sh-author','sh-pub','sh-memo'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('sh-cat').value = 'want';
+  renderShelf();
+}
+
+let shelfFilter = 'all';
+function filterShelf(btn) {
+  document.querySelectorAll('.shelf-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  shelfFilter = btn.dataset.cat;
+  renderShelf();
+}
+
+function renderShelf() {
+  const el = document.getElementById('shelf-list');
+  const filtered = shelfFilter === 'all' ? shelfBooks : shelfBooks.filter(b => b.cat === shelfFilter);
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty-state"><i class="ti ti-books"></i>아직 추가한 책이 없어요.</div>';
+    return;
+  }
+  const catLabel = { done:'읽은 책 📗', reading:'읽는 중 📖', want:'읽고 싶은 책 📌' };
+  const catClass = { done:'shelf-cat-done', reading:'shelf-cat-reading', want:'shelf-cat-want' };
+  el.innerHTML = filtered.map(b => `
+    <div class="shelf-card">
+      <div style="flex:1;">
+        <div style="font-size:15px;font-weight:700;margin-bottom:2px;">${b.title}</div>
+        <div style="font-size:12px;color:var(--text-secondary);">${[b.author,b.publisher].filter(Boolean).join(' · ')}</div>
+        ${b.memo ? `<div style="font-size:12px;color:var(--text-tertiary);margin-top:3px;">${b.memo}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <span class="shelf-cat-badge ${catClass[b.cat]}">${catLabel[b.cat]}</span>
+        <select onchange="changeShelfCat(${b.id}, this.value)" style="font-size:11px;padding:3px 6px;border-radius:6px;border:0.5px solid var(--border);background:var(--bg-secondary);color:var(--text-secondary);font-family:sans-serif;margin-bottom:0;width:auto;">
+          <option value="want" ${b.cat==='want'?'selected':''}>읽고 싶은 책</option>
+          <option value="reading" ${b.cat==='reading'?'selected':''}>읽는 중</option>
+          <option value="done" ${b.cat==='done'?'selected':''}>읽은 책</option>
+        </select>
+        <button onclick="deleteShelfBook(${b.id})" style="font-size:11px;padding:3px 8px;border-radius:6px;border:0.5px solid #f7c1c1;background:transparent;color:#A32D2D;cursor:pointer;font-family:sans-serif;">삭제</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function changeShelfCat(id, cat) {
+  const b = shelfBooks.find(x => x.id === id);
+  if (b) { b.cat = cat; persistShelf(); renderShelf(); }
+}
+function deleteShelfBook(id) {
+  if (!confirm('이 책을 서재에서 삭제할까요?')) return;
+  shelfBooks = shelfBooks.filter(b => b.id !== id);
+  persistShelf(); renderShelf();
+}
+
+function updateCount() {
+  document.getElementById('record-count').textContent = `저장된 기록 ${records.length}권`;
+}
+
+function showTab(t, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  btn.classList.add('active');
+  if (t === 'list') renderList();
+  if (t === 'shelf') renderShelf();
+  if (t === 'quotes') renderQuotes();
+  if (t === 'stats') updateStats();
+}
+
+function showSession(n) {
+  currentSession = n;
+  document.querySelectorAll('.session-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.session-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('session-' + n).classList.add('active');
+  document.querySelector(`.session-tab[data-s="${n}"]`).classList.add('active');
+  updateProgress();
+}
+
+function updateDot(i) {
+  const val = document.getElementById('step-' + i).value.trim();
+  document.getElementById('dot-' + i).classList.toggle('filled', val.length > 0);
+  updateProgress();
+}
+
+function getSessionDone() {
+  const s0 = [0,1,2,3,4].some(i => document.getElementById('step-'+i)?.value.trim());
+  const s1 = document.getElementById('s2-summary')?.value.trim() || document.getElementById('s2-event1')?.value.trim();
+  const s2 = document.getElementById('s3-change1')?.value.trim();
+  const s3 = document.getElementById('s4-content')?.value.trim();
+  const s4 = document.getElementById('s5-feeling')?.value.trim();
+  return [!!s0, !!s1, !!s2, !!s3, !!s4];
+}
+
+function updateProgress() {
+  const done = getSessionDone();
+  const cnt = done.filter(Boolean).length;
+  document.getElementById('progress-fill').style.width = (cnt / 5 * 100) + '%';
+  document.getElementById('progress-text').textContent = `${cnt} / 5 회차 완료`;
+  done.forEach((d, i) => {
+    document.querySelector(`.session-tab[data-s="${i}"]`).classList.toggle('done', d);
+  });
+}
+
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('click', () => {
+    rating = parseInt(s.dataset.v);
+    document.querySelectorAll('.star').forEach((st, i) => st.classList.toggle('on', i < rating));
+  });
+});
+
+document.querySelectorAll('.step-textarea').forEach((ta, i) => {
+  ta.addEventListener('input', () => updateDot(i));
+});
+
+['s2-event1','s2-event2','s2-event3','s2-summary',
+ 's3-change1','s3-event1','s3-change2','s3-event2',
+ 's4-content','s4-reason1','s4-reason2',
+ 's5-theme','s5-feeling','s5-recommend'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateProgress);
+});
+
+// ── 회차별 임시저장 (draft) ──
+function getDraftKey() {
+  const title = document.getElementById('f-title').value.trim();
+  return 'draft__' + currentStudent + '__' + (title || '__untitled__');
+}
+
+function saveDraft() {
+  // 현재 폼 전체를 draft로 저장
+  const draft = collectFormData();
+  try { localStorage.setItem(getDraftKey(), JSON.stringify(draft)); } catch(e) {}
+}
+
+function loadDraftIfExists(title) {
+  // 같은 제목의 draft가 있으면 폼에 복원
+  const key = 'draft__' + currentStudent + '__' + title;
+  try {
+    const d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!d) return false;
+    applyFormData(d);
+    return true;
+  } catch(e) { return false; }
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(getDraftKey()); } catch(e) {}
+}
+
+function collectFormData() {
+  return {
+    title:   document.getElementById('f-title').value.trim(),
+    author:  document.getElementById('f-author').value.trim(),
+    publisher: document.getElementById('f-pub').value.trim(),
+    grade:   document.getElementById('f-grade').value,
+    name:    document.getElementById('f-name').value.trim(),
+    steps:   [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
+    s2: { event1: document.getElementById('s2-event1').value.trim(), event2: document.getElementById('s2-event2').value.trim(), event3: document.getElementById('s2-event3').value.trim(), summary: document.getElementById('s2-summary').value.trim() },
+    s3: { char1: document.getElementById('s3-char1').value.trim(), change1: document.getElementById('s3-change1').value.trim(), event1: document.getElementById('s3-event1').value.trim(), char2: document.getElementById('s3-char2').value.trim(), change2: document.getElementById('s3-change2').value.trim(), event2: document.getElementById('s3-event2').value.trim() },
+    s4: { content: document.getElementById('s4-content').value.trim(), reason1: document.getElementById('s4-reason1').value.trim(), char: document.getElementById('s4-char').value.trim(), reason2: document.getElementById('s4-reason2').value.trim() },
+    s5: { theme: document.getElementById('s5-theme').value.trim(), feeling: document.getElementById('s5-feeling').value.trim(), recommend: document.getElementById('s5-recommend').value.trim() },
+    rating
+  };
+}
+
+function applyFormData(d) {
+  if (d.title)     document.getElementById('f-title').value = d.title;
+  if (d.author)    document.getElementById('f-author').value = d.author;
+  if (d.publisher) document.getElementById('f-pub').value = d.publisher;
+  if (d.grade)     document.getElementById('f-grade').value = d.grade;
+  if (d.name)      document.getElementById('f-name').value = d.name;
+  if (d.steps)     d.steps.forEach((s,i) => { document.getElementById('step-'+i).value = s; updateDot(i); });
+  if (d.s2) { ['event1','event2','event3','summary'].forEach(k => { if(d.s2[k]) document.getElementById('s2-'+k).value = d.s2[k]; }); }
+  if (d.s3) { ['char1','change1','event1','char2','change2','event2'].forEach(k => { if(d.s3[k]) document.getElementById('s3-'+k).value = d.s3[k]; }); }
+  if (d.s4) { ['content','reason1','char','reason2'].forEach(k => { if(d.s4[k]) document.getElementById('s4-'+k).value = d.s4[k]; }); }
+  if (d.s5) { ['theme','feeling','recommend'].forEach(k => { if(d.s5[k]) document.getElementById('s5-'+k).value = d.s5[k]; }); }
+  if (d.rating) {
+    rating = d.rating;
+    document.querySelectorAll('.star').forEach((st,i) => st.classList.toggle('on', i < rating));
+  }
+  updateProgress();
+}
+
+// 회차별 저장 버튼 핸들러
+const SESSION_SAVE_LABELS = ['1회차 (구성 단계)', '2회차 (주요 사건)', '3회차 (인물 변화)', '4회차 (인상 깊은 내용)', '5회차 (전체 느낌)'];
+
+// ── 서재 자동 연동 ──
+function syncToShelf(title, cat, author, publisher) {
+  // 이미 서재에 같은 제목 책이 있으면 상태만 업데이트
+  const existing = shelfBooks.find(b => b.title === title);
+  if (existing) {
+    // 이미 '읽은 책'이면 더 이상 바꾸지 않음
+    if (existing.cat === 'done' && cat !== 'done') return;
+    existing.cat = cat;
+    if (author && !existing.author) existing.author = author;
+    if (publisher && !existing.publisher) existing.publisher = publisher;
+  } else {
+    // 새로 추가
+    shelfBooks.unshift({
+      id: Date.now(),
+      title,
+      author: author || '',
+      publisher: publisher || '',
+      cat,
+      memo: '',
+      date: new Date().toLocaleDateString('ko-KR')
+    });
+  }
+  persistShelf();
+}
+
+function saveSession(sessionIdx) {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('먼저 책 제목을 입력해 주세요!'); return; }
+
+  // draft에 현재 내용 저장
+  saveDraft();
+
+  // 완료 표시 업데이트
+  updateProgress();
+
+  // 탭 done 표시 강조
+  const tab = document.querySelector(`.session-tab[data-s="${sessionIdx}"]`);
+  if (tab) tab.classList.add('done');
+
+  // 1회차 저장 시 → 서재에 '읽는 중 📖' 자동 추가
+  if (sessionIdx === 0) {
+    syncToShelf(title, 'reading');
+  }
+
+  // 저장 완료 토스트 메시지
+  const shelfMsg = sessionIdx === 0 ? ' (서재에 읽는 중 📖 추가됨)' : '';
+  showToast(`✅ "${title}" — ${SESSION_SAVE_LABELS[sessionIdx]} 저장됐어요!${shelfMsg}`);
+}
+
+// 토스트 메시지
+function showToast(msg) {
+  let toast = document.getElementById('toast-msg');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'toast-msg';
+    toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a18;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;z-index:9999;opacity:0;transition:opacity 0.3s;white-space:nowrap;font-family:'Noto Sans KR',sans-serif;";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { toast.style.opacity = '0'; }, 2500);
+}
+
+// f-title 변경 시 draft 자동 로드
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-title')?.addEventListener('blur', () => {
+    const title = document.getElementById('f-title').value.trim();
+    if (title) loadDraftIfExists(title);
+  });
+});
+
+function saveRecord() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('책 제목을 입력해 주세요!'); return; }
+  const rec = {
+    id: Date.now(),
+    title,
+    author: document.getElementById('f-author').value.trim(),
+    publisher: document.getElementById('f-pub').value.trim(),
+    grade: document.getElementById('f-grade').value,
+    name: document.getElementById('f-name').value.trim(),
+    // 1회차
+    steps: [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
+    // 2회차
+    s2: {
+      event1: document.getElementById('s2-event1').value.trim(),
+      event2: document.getElementById('s2-event2').value.trim(),
+      event3: document.getElementById('s2-event3').value.trim(),
+      summary: document.getElementById('s2-summary').value.trim()
+    },
+    // 3회차
+    s3: {
+      char1: document.getElementById('s3-char1').value.trim(),
+      change1: document.getElementById('s3-change1').value.trim(),
+      event1: document.getElementById('s3-event1').value.trim(),
+      char2: document.getElementById('s3-char2').value.trim(),
+      change2: document.getElementById('s3-change2').value.trim(),
+      event2: document.getElementById('s3-event2').value.trim()
+    },
+    // 4회차
+    s4: {
+      content: document.getElementById('s4-content').value.trim(),
+      reason1: document.getElementById('s4-reason1').value.trim(),
+      char: document.getElementById('s4-char').value.trim(),
+      reason2: document.getElementById('s4-reason2').value.trim()
+    },
+    // 5회차
+    s5: {
+      theme: document.getElementById('s5-theme').value.trim(),
+      feeling: document.getElementById('s5-feeling').value.trim(),
+      recommend: document.getElementById('s5-recommend').value.trim()
+    },
+    rating,
+    date: new Date().toLocaleDateString('ko-KR'),
+    doneSessions: getSessionDone().filter(Boolean).length
+  };
+  records.unshift(rec);
+  persist();
+  clearDraft();
+
+  // 전체 완료 저장 시 → 서재에서 '읽은 책 📗'으로 자동 변경
+  syncToShelf(title, 'done',
+    document.getElementById('f-author').value.trim(),
+    document.getElementById('f-pub').value.trim()
+  );
+
+  showToast(`📚 "${title}" 전체 독서 기록 저장 완료! (서재에 읽은 책 📗 으로 업데이트됨)`);
+  resetForm();
+}
+
+function resetForm() {
+  ['f-title','f-author','f-pub','f-name',
+   's2-event1','s2-event2','s2-event3','s2-summary',
+   's3-char1','s3-change1','s3-event1','s3-char2','s3-change2','s3-event2',
+   's4-content','s4-reason1','s4-char','s4-reason2',
+   's5-theme','s5-feeling','s5-recommend'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('f-grade').value = '';
+  [0,1,2,3,4].forEach(i => {
+    document.getElementById('step-'+i).value = '';
+    document.getElementById('dot-'+i).className = 'step-dot' + (i===0?' filled':'');
+  });
+  rating = 0;
+  document.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
+  showSession(0);
+  updateProgress();
+}
+
+function starsHTML(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+
+function renderList() {
+  const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+  const el = document.getElementById('record-list');
+  document.getElementById('detail-panel').classList.remove('open');
+  let filtered = records;
+  if (query) filtered = records.filter(r =>
+    r.title.toLowerCase().includes(query) ||
+    (r.author||'').toLowerCase().includes(query) ||
+    (r.name||'').toLowerCase().includes(query)
+  );
+  if (filtered.length === 0) {
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-books"></i>${query ? '검색 결과가 없어요.' : '아직 독서 기록이 없어요.<br>새 독서 기록 탭에서 첫 번째 책을 기록해 보세요!'}</div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(r => `
+    <div class="record-card" onclick="showDetail(${r.id})">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div>
+          <div class="record-title">${r.title}</div>
+          <div class="record-meta">${r.author||'작가 미입력'} · ${r.publisher||'출판사 미입력'} · ${r.date}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+          ${r.grade?`<span class="badge">${r.grade}</span>`:''}
+          ${r.name?`<span class="badge">${r.name}</span>`:''}
+          ${r.rating>0?`<span class="record-stars">${starsHTML(r.rating)}</span>`:''}
+        </div>
+      </div>
+      <div class="session-badges">
+        ${SESSION_LABELS.map((l,i) => {
+          const done = checkSessionDone(r, i);
+          return done ? `<span class="s-badge s-badge-${i}">${i+1}회차</span>` : '';
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function checkSessionDone(r, i) {
+  if (i===0) return r.steps && r.steps.some(s=>s);
+  if (i===1) return r.s2 && (r.s2.summary||r.s2.event1);
+  if (i===2) return r.s3 && r.s3.change1;
+  if (i===3) return r.s4 && r.s4.content;
+  if (i===4) return r.s5 && r.s5.feeling;
+  return false;
+}
+
+function showDetail(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  const dp = document.getElementById('detail-panel');
+  const STEP_NAMES = ['발단','전개','위기','절정','결말'];
+  const colors = ['--c1','--c2','--c3','--c4','--c5'];
+  const texts = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
+
+  let html = `
+    <div class="detail-back" onclick="closeDetail()"><i class="ti ti-arrow-left"></i> 목록으로</div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:1rem;">
+      <div>
+        <div style="font-size:19px;font-weight:700;margin-bottom:4px;">${r.title}</div>
+        <div style="font-size:13px;color:var(--text-secondary);">${[r.author,r.publisher,r.date].filter(Boolean).join(' · ')}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-direction:column;align-items:flex-end;">
+        ${r.grade?`<span class="badge">${r.grade}</span>`:''}
+        ${r.name?`<span class="badge">${r.name}</span>`:''}
+      </div>
+    </div>
+    ${r.rating>0?`<div style="font-size:20px;color:var(--amber);margin-bottom:1rem;">${starsHTML(r.rating)}</div>`:''}
+  `;
+
+  const sections = [
+    { title:'1회차 — 이야기 구성 단계', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
+    { title:'2회차 — 주요 사건 및 내용 간추리기', idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>주요 사건 1</h3><p>${r.s2.event1}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>주요 사건 2</h3><p>${r.s2.event2}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>주요 사건 3</h3><p>${r.s2.event3}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>전체 내용 간추리기</h3><p>${r.s2.summary}</p></div>`].filter(Boolean).join('') : null },
+    { title:'3회차 — 인물 감정·행동 변화', idx:2, content: r.s3&&r.s3.change1 ? [r.s3.char1&&`<div class="detail-section"><h3>인물: ${r.s3.char1}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change1}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event1}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>인물: ${r.s3.char2}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change2}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event2}</p></div>`].filter(Boolean).join('') : null },
+    { title:'4회차 — 인상 깊은 내용·인물', idx:3, content: r.s4&&r.s4.content ? [r.s4.content&&`<div class="detail-section"><h3>인상 깊은 내용·사건</h3><p>${r.s4.content}</p></div>`, r.s4.reason1&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason1}</p></div>`, r.s4.char&&`<div class="detail-section"><h3>인상 깊은 인물: ${r.s4.char}</h3></div>`, r.s4.reason2&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason2}</p></div>`].filter(Boolean).join('') : null },
+    { title:'5회차 — 전체 느낌과 평가', idx:4, content: r.s5&&r.s5.feeling ? [r.s5.theme&&`<div class="detail-section"><h3>책의 주제·메시지</h3><p>${r.s5.theme}</p></div>`, r.s5.feeling&&`<div class="detail-section"><h3>느낌과 생각</h3><p>${r.s5.feeling}</p></div>`, r.s5.recommend&&`<div class="detail-section"><h3>추천 여부와 이유</h3><p>${r.s5.recommend}</p></div>`].filter(Boolean).join('') : null }
+  ];
+
+  sections.forEach(sec => {
+    if (!sec.content) return;
+    html += `<div style="margin-bottom:1.25rem;">
+      <div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(${colors[sec.idx]});color:var(${texts[sec.idx]});margin-bottom:10px;">${sec.title}</div>
+      ${sec.content}
+    </div>`;
+  });
+
+  html += `<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border);">
+    <button class="btn-danger" onclick="deleteRecord(${r.id})"><i class="ti ti-trash"></i> 삭제</button>
+  </div>`;
+
+  dp.innerHTML = html;
+  dp.classList.add('open');
+}
+
+function closeDetail() { document.getElementById('detail-panel').classList.remove('open'); }
+
+function deleteRecord(id) {
+  if (!confirm('이 기록을 삭제할까요?')) return;
+  records = records.filter(r => r.id !== id);
+  persist();
+  renderList();
+}
+
+// KDC 분류표 (0~9류)
+const KDC_CLASSES = {
+  '0': '총류 (백과사전·컴퓨터·도서관)', '1': '철학·심리학·윤리학', '2': '종교',
+  '3': '사회과학 (정치·경제·교육·법)', '4': '자연과학 (수학·물리·화학·생물)',
+  '5': '기술과학 (의학·공학·농학)', '6': '예술 (건축·회화·음악·체육)',
+  '7': '언어 (국어·영어·외국어)', '8': '문학 (소설·시·희곡)', '9': '역사·지리·전기'
+};
+const KDC_COLORS = ['--c1','--c2','--c3','--c4','--c5','--c1','--c2','--c3','--c4','--c5'];
+const KDC_TEXTS  = ['--c1t','--c2t','--c3t','--c4t','--c5t','--c1t','--c2t','--c3t','--c4t','--c5t'];
+let kdcCache = {};
+
+async function classifyBook(title, author) {
+  const key = title + '|' + (author||'');
+  if (kdcCache[key] !== undefined) return kdcCache[key];
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 50,
+        messages: [{ role: 'user', content:
+          `다음 책의 KDC(한국십진분류표) 대분류 번호(0~9 중 하나)만 숫자 하나로 답하세요. 설명 없이 숫자만.
+책 제목: "${title}"
+작가: "${author||'미상'}"` }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text?.trim() || '';
+    const num = text.match(/[0-9]/)?.[0] || null;
+    kdcCache[key] = num;
+    return num;
+  } catch(e) { return null; }
+}
+
+async function updateStats() {
+  const n = records.length;
+  document.getElementById('st-total').textContent = n;
+  if (n===0) {
+    ['st-avg','st-top'].forEach(id => document.getElementById(id).textContent = '-');
+    document.getElementById('st-recent').textContent = '아직 기록이 없어요.';
+    document.getElementById('st-top3').textContent = '아직 기록이 없어요.';
+    document.getElementById('st-kdc-chart').textContent = '독서 기록을 저장하면 분야별 현황을 확인할 수 있어요.';
+    document.getElementById('st-recommend-card').style.display = 'none';
+    return;
+  }
+  const rated = records.filter(r=>r.rating>0);
+  const avg = rated.length ? (rated.reduce((a,r)=>a+r.rating,0)/rated.length).toFixed(1) : '-';
+  document.getElementById('st-avg').textContent = avg!=='-' ? avg+'★' : '-';
+  const gc={};
+  records.forEach(r=>{if(r.grade)gc[r.grade]=(gc[r.grade]||0)+1;});
+  const tg=Object.entries(gc).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('st-top').textContent = tg ? tg[0] : '-';
+  const rec = records[0];
+  document.getElementById('st-recent').textContent = `"${rec.title}"${rec.name?' — '+rec.name:''} (${rec.date})`;
+  const top3 = [...records].filter(r=>r.rating>0).sort((a,b)=>b.rating-a.rating).slice(0,3);
+  document.getElementById('st-top3').innerHTML = top3.length===0
+    ? '별점을 입력한 기록이 없어요.'
+    : top3.map((r,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;${i<top3.length-1?'border-bottom:0.5px solid var(--border);':''}"><span style="font-size:14px;font-weight:500;">${i+1}. ${r.title}</span><span style="color:var(--amber);font-size:13px;">${starsHTML(r.rating)}</span></div>`).join('');
+
+  // KDC 분류 분석
+  document.getElementById('st-kdc-loading').style.display = 'block';
+  document.getElementById('st-kdc-chart').style.display = 'none';
+  const kdcMap = {};
+  for (const r of records) {
+    const cls = await classifyBook(r.title, r.author);
+    if (cls !== null) kdcMap[cls] = (kdcMap[cls]||0) + 1;
+  }
+  document.getElementById('st-kdc-loading').style.display = 'none';
+  document.getElementById('st-kdc-chart').style.display = 'block';
+
+  const sorted = Object.entries(kdcMap).sort((a,b)=>b[1]-a[1]);
+  const total = Object.values(kdcMap).reduce((a,b)=>a+b,0);
+  if (sorted.length === 0) {
+    document.getElementById('st-kdc-chart').textContent = '분야 분석 결과를 가져올 수 없어요.';
+  } else {
+    document.getElementById('st-kdc-chart').innerHTML = sorted.map(([cls, cnt], i) => {
+      const pct = Math.round(cnt/total*100);
+      return `<div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:13px;font-weight:500;">${cls}류 ${KDC_CLASSES[cls]||''}</span>
+          <span style="font-size:12px;color:var(--text-secondary);">${cnt}권 (${pct}%)</span>
+        </div>
+        <div style="height:8px;background:var(--bg-secondary);border-radius:4px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:var(${KDC_COLORS[i%10]});border-radius:4px;transition:width 0.5s;"></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // AI 도서 추천
+    document.getElementById('st-recommend-card').style.display = 'block';
+    document.getElementById('st-recommend-loading').style.display = 'block';
+    document.getElementById('st-recommend-result').innerHTML = '';
+    const topKdc = sorted.slice(0,2).map(([cls])=> cls+'류 '+KDC_CLASSES[cls]).join(', ');
+    const otherKdc = Object.keys(KDC_CLASSES).filter(k => !kdcMap[k]).slice(0,3).map(k=> k+'류 '+KDC_CLASSES[k]).join(', ');
+    const readTitles = records.map(r=>r.title).join(', ');
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 700,
+          messages: [{ role: 'user', content:
+            `초등학생 독자가 지금까지 읽은 책: ${readTitles}
+주요 관심 분야(KDC): ${topKdc}
+아직 읽지 않은 분야: ${otherKdc}
+
+다음 JSON 형식으로만 답하세요 (마크다운 없이):
+{"interest":[{"title":"제목","author":"작가","reason":"추천이유(1문장)"},{"title":"제목","author":"작가","reason":"추천이유"}],"other":[{"title":"제목","author":"작가","kdc":"분야명","reason":"추천이유"},{"title":"제목","author":"작가","kdc":"분야명","reason":"추천이유"}]}
+관심분야 2권, 다른분야 2권 추천. 초등학생 수준에 맞는 책으로.` }]
+        })
+      });
+      const data = await res.json();
+      const text = (data.content?.[0]?.text||'').replace(/```json|```/g,'').trim();
+      const rec2 = JSON.parse(text);
+      document.getElementById('st-recommend-loading').style.display = 'none';
+      let html = '';
+      if (rec2.interest?.length) {
+        html += `<div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;">📚 관심 분야 추천 (${topKdc})</div>`;
+        html += rec2.interest.map(b=>`<div style="padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;">
+          <div style="font-size:14px;font-weight:700;">${b.title}</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin:2px 0;">${b.author||''}</div>
+          <div style="font-size:13px;color:var(--text-primary);margin-top:4px;">💡 ${b.reason}</div>
+        </div>`).join('');
+      }
+      if (rec2.other?.length) {
+        html += `<div style="font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.07em;margin:14px 0 10px;">🌏 새로운 분야 도전 추천</div>`;
+        html += rec2.other.map(b=>`<div style="padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="font-size:11px;padding:2px 7px;border-radius:4px;background:var(--c3);color:var(--c3t);font-weight:600;">${b.kdc||'새분야'}</span>
+            <span style="font-size:14px;font-weight:700;">${b.title}</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">${b.author||''}</div>
+          <div style="font-size:13px;color:var(--text-primary);">💡 ${b.reason}</div>
+        </div>`).join('');
+      }
+      document.getElementById('st-recommend-result').innerHTML = html || '추천 결과를 가져오지 못했어요.';
+    } catch(e) {
+      document.getElementById('st-recommend-loading').style.display = 'none';
+      document.getElementById('st-recommend-result').textContent = '추천 기능을 사용하려면 네트워크 연결이 필요해요.';
+    }
+  }
+}
+
+// 앱 시작: 로그인 오버레이 표시
+window.addEventListener('DOMContentLoaded', () => {
+  // 마지막 로그인 학생 자동 복원
+  const lastStudent = localStorage.getItem('last_student_v1');
+  if (lastStudent) {
+    currentStudent = lastStudent;
+    loadStudentData(lastStudent);
+    document.getElementById('top-name').textContent = lastStudent;
+    document.getElementById('top-avatar').textContent = lastStudent[0];
+    document.getElementById('login-overlay').style.display = 'none';
+    updateCount();
+    updateStats();
+  } else {
+    showLoginOverlay();
+  }
+});
+
+// persist에서 마지막 학생 저장
+const _origPersist = persist;
+function persist() {
+  try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
+  try { localStorage.setItem('last_student_v1', currentStudent); } catch(e) {}
+  updateCount();
+}
+</script>
+</body>
+</html>
