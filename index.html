@@ -4,7 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>교과독서 기록장</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style id="tabler-embedded">
+@font-face{font-family:"tabler-icons";font-style:normal;font-weight:400;font-display:block;src:url("data:font/woff2;base64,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") format("woff2")}
+.ti{font-family:"tabler-icons"!important;speak:none;font-style:normal;font-weight:400;font-variant:normal;text-transform:none;line-height:1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;display:inline-block}
+.ti-arrow-left:before{content:"\ea19"}
+.ti-arrow-right:before{content:"\ea1f"}
+.ti-book:before{content:"\ea39"}
+.ti-book-2:before{content:"\efc5"}
+.ti-bookmark:before{content:"\ea3a"}
+.ti-bookmark-plus:before{content:"\fa60"}
+.ti-books:before{content:"\eff2"}
+.ti-category:before{content:"\f1f6"}
+.ti-chart-bar:before{content:"\ea59"}
+.ti-check:before{content:"\ea5e"}
+.ti-chevron-down:before{content:"\ea5f"}
+.ti-clock:before{content:"\ea70"}
+.ti-device-floppy:before{content:"\eb62"}
+.ti-info-circle:before{content:"\eac5"}
+.ti-list:before{content:"\eb6b"}
+.ti-list-search:before{content:"\eea9"}
+.ti-loader:before{content:"\eca3"}
+.ti-pencil:before{content:"\eb04"}
+.ti-plus:before{content:"\eb0b"}
+.ti-quote:before{content:"\efbe"}
+.ti-shield:before{content:"\eb24"}
+.ti-sparkles:before{content:"\f6d7"}
+.ti-star:before{content:"\eb2e"}
+.ti-trash:before{content:"\eb41"}
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,7 +53,7 @@
       --c4: #FBEAF0; --c4t: #72243E;
       --c5: #E6F1FB; --c5t: #0C447C;
     }
-    body { font-family: 'Noto Sans KR', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; }
+    body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; }
     .app { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
 
     .top-bar {
@@ -181,7 +208,7 @@
       border: 0.5px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 2rem 1.75rem;
-      width: 100%; max-width: 400px;
+      width: 100%; max-width: 540px;
     }
     .login-box h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
     .login-box p { font-size: 13px; color: var(--text-secondary); margin-bottom: 1.5rem; }
@@ -215,6 +242,109 @@
     /* 선생님 패널 */
     .teacher-panel { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
 
+    /* 독서계획 모드 버튼 */
+    .plan-mode-btn {
+      padding: 5px 14px; border-radius: var(--radius-md);
+      border: 0.5px solid var(--border); background: var(--bg-primary);
+      font-size: 13px; font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+    }
+    .plan-mode-btn.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; font-weight: 500; }
+
+    /* 완독 미만/이후 모드 전환 */
+    .mode-switch { display: flex; gap: 8px; margin-bottom: 1rem; }
+    .mode-switch-btn {
+      flex: 1; padding: 12px 10px; border-radius: var(--radius-md);
+      border: 0.5px solid var(--border); background: var(--bg-primary);
+      font-size: 13px; font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer; color: var(--text-secondary); transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .mode-switch-btn.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; font-weight: 700; }
+
+    /* 가로형 아코디언 (첫 화면) */
+    .h-accordion {
+      display: flex; gap: 6px;
+      height: 220px;
+      width: 100%;
+    }
+    .h-panel {
+      flex: 1 1 0;               /* 접힌 칸: 균등 (약 1/14 느낌) */
+      min-width: 0;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: flex-grow 0.4s cubic-bezier(0.4,0,0.2,1), background 0.3s;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+    }
+    .h-panel.open {
+      flex-grow: 10;             /* 펼친 칸: 약 5/7 비율로 넓어짐 */
+    }
+    /* 칸별 색상 */
+    .h-panel[data-i="0"] { background: var(--c1); }
+    .h-panel[data-i="1"] { background: var(--c2); }
+    .h-panel[data-i="2"] { background: var(--c3); }
+    .h-panel[data-i="3"] { background: var(--c4); }
+    .h-panel[data-i="4"] { background: var(--c5); }
+    .h-panel[data-i="0"].open { border-color: #AFA9EC; }
+    .h-panel[data-i="1"].open { border-color: #8FD4BE; }
+    .h-panel[data-i="2"].open { border-color: #E8C583; }
+    .h-panel[data-i="3"].open { border-color: #E9A7BE; }
+    .h-panel[data-i="4"].open { border-color: #9DC3EC; }
+
+    /* 접힌 상태: 숫자만 세로로 */
+    .h-panel-collapsed {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.2s;
+    }
+    .h-panel.open .h-panel-collapsed { opacity: 0; pointer-events: none; }
+    .h-num {
+      font-size: 15px; font-weight: 700;
+      color: var(--text-secondary);
+      writing-mode: vertical-rl;
+    }
+    .h-panel[data-i="0"] .h-num { color: var(--c1t); }
+    .h-panel[data-i="1"] .h-num { color: var(--c2t); }
+    .h-panel[data-i="2"] .h-num { color: var(--c3t); }
+    .h-panel[data-i="3"] .h-num { color: var(--c4t); }
+    .h-panel[data-i="4"] .h-num { color: var(--c5t); }
+
+    /* 펼친 상태: 명언 표시 */
+    .h-panel-content {
+      position: absolute; inset: 0;
+      padding: 20px 18px;
+      display: none;               /* 접힌 칸: 완전히 숨김 */
+      flex-direction: column; justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s 0.2s;
+      overflow: hidden;
+    }
+    .h-panel.open .h-panel-content {
+      display: flex;               /* 열린 칸에서만 표시 */
+      opacity: 1;
+    }
+    .h-panel.open .h-panel-collapsed { display: none; }  /* 열린 칸은 숫자 숨김 */
+    .h-quote-mark {
+      font-size: 26px; opacity: 0.85; margin-bottom: 10px;
+      flex-shrink: 0; display: block; line-height: 1;
+    }
+    .h-panel[data-i="0"] .h-quote-mark, .h-panel[data-i="0"] .h-quote-text, .h-panel[data-i="0"] .h-start-hint { color: var(--c1t); }
+    .h-panel[data-i="1"] .h-quote-mark, .h-panel[data-i="1"] .h-quote-text, .h-panel[data-i="1"] .h-start-hint { color: var(--c2t); }
+    .h-panel[data-i="2"] .h-quote-mark, .h-panel[data-i="2"] .h-quote-text, .h-panel[data-i="2"] .h-start-hint { color: var(--c3t); }
+    .h-panel[data-i="3"] .h-quote-mark, .h-panel[data-i="3"] .h-quote-text, .h-panel[data-i="3"] .h-start-hint { color: var(--c4t); }
+    .h-panel[data-i="4"] .h-quote-mark, .h-panel[data-i="4"] .h-quote-text, .h-panel[data-i="4"] .h-start-hint { color: var(--c5t); }
+    .h-quote-text {
+      font-size: 14px; line-height: 1.7; font-style: italic; font-weight: 500;
+      white-space: normal; word-break: keep-all;
+    }
+    .h-start-hint {
+      margin-top: 14px; font-size: 12px; font-weight: 600; opacity: 0.75;
+      display: flex; align-items: center; gap: 5px;
+    }
+
     @keyframes spin { to { transform: rotate(360deg); } }
     .ti-spin { animation: spin 1s linear infinite; display: inline-block; }
     .shelf-filter-btn { padding: 6px 14px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13px; font-family: "Noto Sans KR", sans-serif; cursor: pointer; color: var(--text-secondary); transition: all 0.15s; }
@@ -229,29 +359,58 @@
       .row3 { grid-template-columns: 1fr 1fr; }
       .steps-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .session-tab .s-label { font-size: 9px; }
+      .h-accordion { height: 260px; gap: 4px; }
+      .h-panel-content { padding: 14px 12px; }
+      .h-quote-text { font-size: 13px; line-height: 1.6; }
+      .h-quote-mark { font-size: 20px; margin-bottom: 6px; }
     }
   </style>
 </head>
 <body>
 <div class="app">
-  <!-- 로그인 오버레이 -->
+  <!-- 로그인 오버레이 (가로형 아코디언 명언 첫 화면) -->
   <div class="login-overlay" id="login-overlay">
-    <div class="login-box">
-      <h2><i class="ti ti-book-2" style="color:var(--c1t);"></i> 교과독서 기록장</h2>
-      <p>이름을 입력하거나 아래에서 선택하세요.<br>입력한 이름으로 내 기록이 저장돼요.</p>
-      <div id="existing-students" class="student-chips"></div>
-      <div class="login-divider" id="login-divider" style="display:none;">또는 새 이름 입력</div>
-      <input type="text" id="login-name" placeholder="이름을 입력하세요 (예: 홍길동)" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') doLogin()">
-      <button class="btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">
-        <i class="ti ti-arrow-right"></i> 시작하기
-      </button>
-      <div id="teacher-login-area" style="margin-top:14px; padding-top:14px; border-top:0.5px solid var(--border);">
-        <button class="btn-ghost" style="width:100%; font-size:12px; color:var(--text-tertiary);" onclick="toggleTeacherLogin()">
-          <i class="ti ti-shield"></i> 선생님 전체 보기
+    <div class="login-box" id="login-box">
+      <!-- 가로형 아코디언 (5칸) -->
+      <div class="h-accordion" id="h-accordion">
+        <div class="h-panel open" data-i="0" onclick="openHPanel(0)">
+          <div class="h-panel-collapsed"><span class="h-num">1</span></div>
+          <div class="h-panel-content"><span class="h-quote-mark">📚</span><div class="h-quote-text"></div><div class="h-start-hint"><i class="ti ti-arrow-right"></i> 눌러서 시작하기</div></div>
+        </div>
+        <div class="h-panel" data-i="1" onclick="openHPanel(1)">
+          <div class="h-panel-collapsed"><span class="h-num">2</span></div>
+          <div class="h-panel-content"><span class="h-quote-mark">📚</span><div class="h-quote-text"></div><div class="h-start-hint"><i class="ti ti-arrow-right"></i> 눌러서 시작하기</div></div>
+        </div>
+        <div class="h-panel" data-i="2" onclick="openHPanel(2)">
+          <div class="h-panel-collapsed"><span class="h-num">3</span></div>
+          <div class="h-panel-content"><span class="h-quote-mark">📚</span><div class="h-quote-text"></div><div class="h-start-hint"><i class="ti ti-arrow-right"></i> 눌러서 시작하기</div></div>
+        </div>
+        <div class="h-panel" data-i="3" onclick="openHPanel(3)">
+          <div class="h-panel-collapsed"><span class="h-num">4</span></div>
+          <div class="h-panel-content"><span class="h-quote-mark">📚</span><div class="h-quote-text"></div><div class="h-start-hint"><i class="ti ti-arrow-right"></i> 눌러서 시작하기</div></div>
+        </div>
+        <div class="h-panel" data-i="4" onclick="openHPanel(4)">
+          <div class="h-panel-collapsed"><span class="h-num">5</span></div>
+          <div class="h-panel-content"><span class="h-quote-mark">📚</span><div class="h-quote-text"></div><div class="h-start-hint"><i class="ti ti-arrow-right"></i> 눌러서 시작하기</div></div>
+        </div>
+      </div>
+
+      <!-- 이름 입력 영역 (명언 클릭 후 노출) -->
+      <div id="login-name-area" style="margin-top:1.25rem; display:none;">
+        <div id="existing-students" class="student-chips"></div>
+        <div class="login-divider" id="login-divider" style="display:none;">또는 새 이름 입력</div>
+        <input type="text" id="login-name" placeholder="이름을 입력하세요 (예: 홍길동)" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') doLogin()">
+        <button class="btn-primary" style="width:100%;justify-content:center;" onclick="doLogin()">
+          <i class="ti ti-arrow-right"></i> 시작하기
         </button>
-        <div id="teacher-pw-area" style="display:none; margin-top:8px;">
-          <input type="password" id="teacher-pw" placeholder="선생님 비밀번호" style="margin-bottom:6px;" onkeydown="if(event.key==='Enter') doTeacherLogin()">
-          <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="doTeacherLogin()">선생님으로 접속</button>
+        <div id="teacher-login-area" style="margin-top:14px; padding-top:14px; border-top:0.5px solid var(--border);">
+          <button class="btn-ghost" style="width:100%; font-size:12px; color:var(--text-tertiary);" onclick="toggleTeacherLogin()">
+            <i class="ti ti-shield"></i> 선생님 전체 보기
+          </button>
+          <div id="teacher-pw-area" style="display:none; margin-top:8px;">
+            <input type="password" id="teacher-pw" placeholder="선생님 비밀번호" style="margin-bottom:6px;" onkeydown="if(event.key==='Enter') doTeacherLogin()">
+            <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="doTeacherLogin()">선생님으로 접속</button>
+          </div>
         </div>
       </div>
     </div>
@@ -277,35 +436,145 @@
   <!-- 새 독서 기록 -->
   <div id="tab-write" class="panel active">
 
-    <div class="card">
-      <div class="card-title"><i class="ti ti-info-circle"></i> 책 정보</div>
+    <!-- 1. 기본정보 (완독 전까지 상단 고정 요약) -->
+    <div class="card" id="book-info-summary" style="display:none; background:var(--c1); border-color:#AFA9EC;">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+        <div>
+          <div style="font-size:16px; font-weight:700; color:var(--c1t);" id="bis-title">-</div>
+          <div style="font-size:12px; color:var(--c1t); opacity:0.8; margin-top:2px;" id="bis-meta">-</div>
+        </div>
+        <button class="btn-sm" style="background:rgba(255,255,255,0.6);" onclick="toggleBookInfoEdit()">정보 수정</button>
+      </div>
+    </div>
+
+    <div class="card" id="book-info-card">
+      <div class="card-title"><i class="ti ti-info-circle"></i> 1. 기본정보</div>
       <div class="row3">
         <div><label>책 제목 *</label><input type="text" id="f-title" placeholder="예) 마당을 나온 암탉"></div>
-        <div><label>작가</label><input type="text" id="f-author" placeholder="예) 황선미"></div>
+        <div><label>지은이</label><input type="text" id="f-author" placeholder="예) 황선미"></div>
         <div><label>출판사</label><input type="text" id="f-pub" placeholder="예) 사계절"></div>
       </div>
-      <div class="row2">
-        <div>
-          <label>학년</label>
-          <select id="f-grade">
+      <div class="row3">
+        <div><label>전체 쪽수</label><input type="text" id="f-pages" placeholder="예) 180" inputmode="numeric" oninput="calcDaily()"></div>
+        <div><label>관련 교과</label>
+          <select id="f-subject">
             <option value="">선택하세요</option>
+            <option>국어</option><option>도덕</option><option>사회</option>
+            <option>과학</option><option>수학</option><option>실과</option>
+            <option>예술(음악/미술)</option><option>체육</option><option>영어</option>
+            <option>창의적 체험활동</option><option>기타</option>
+          </select>
+        </div>
+        <div><label>학년</label>
+          <select id="f-grade">
+            <option value="">선택</option>
             <option>1학년</option><option>2학년</option><option>3학년</option>
             <option>4학년</option><option>5학년</option><option>6학년</option>
           </select>
         </div>
+      </div>
+      <div class="row2">
         <div><label>이름</label><input type="text" id="f-name" placeholder="예) 홍길동"></div>
       </div>
     </div>
 
-    <!-- 진행률 -->
-    <div class="card" style="padding: 1rem 1.25rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:13px; font-weight:500;">독서 진행률</span>
-        <span id="progress-text" style="font-size:12px; color:var(--text-secondary);">0 / 5 회차 완료</span>
+    <!-- 2. 살펴보기 (독서계획) -->
+    <div class="card" id="plan-card">
+      <div class="card-title"><i class="ti ti-list-search"></i> 2. 살펴보기 (독서계획)</div>
+      <label>차례 (목차를 보고 적어보기)</label>
+      <textarea id="p-toc" placeholder="책의 차례(목차)를 살펴보고 적어보세요." style="min-height:70px;"></textarea>
+      <label>내용 예상해보기</label>
+      <textarea id="p-guess" placeholder="제목과 차례를 보고 어떤 내용일지 예상해보세요." style="min-height:70px;"></textarea>
+
+      <label>지금까지 이 책을 다 읽은 횟수 (완독 횟수)</label>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+        <input type="text" id="p-completed" placeholder="0" inputmode="numeric" style="margin-bottom:0; width:90px;" oninput="autoSelectReadMode()">
+        <span style="font-size:13px; color:var(--text-secondary);">번 완독</span>
       </div>
-      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+      <label>하루 동안 읽을 분량 정하기</label>
+      <div style="background:var(--bg-secondary); border-radius:var(--radius-md); padding:12px; margin-bottom:4px;">
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <button class="plan-mode-btn active" id="pm-auto" onclick="setPlanMode('auto')">자동 계산</button>
+          <button class="plan-mode-btn" id="pm-manual" onclick="setPlanMode('manual')">직접 입력</button>
+        </div>
+
+        <!-- 자동 계산 -->
+        <div id="plan-auto">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:13px; color:var(--text-secondary);">전체</span>
+            <input type="text" id="p-pages-ref" placeholder="쪽수" inputmode="numeric" readonly style="margin-bottom:0; width:70px; background:var(--bg-tertiary);">
+            <span style="font-size:13px; color:var(--text-secondary);">쪽 ÷</span>
+            <input type="text" id="p-target-times" placeholder="회" inputmode="numeric" value="5" style="margin-bottom:0; width:60px;" oninput="calcDaily()">
+            <span style="font-size:13px; color:var(--text-secondary);">회에 나눠 읽기</span>
+          </div>
+          <div id="daily-result" style="margin-top:10px; font-size:14px; font-weight:700; color:var(--c1t);">
+            하루 분량: 전체 쪽수를 입력하면 자동 계산돼요
+          </div>
+        </div>
+
+        <!-- 직접 입력 -->
+        <div id="plan-manual" style="display:none;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:13px; color:var(--text-secondary);">하루에</span>
+            <input type="text" id="p-manual-pages" placeholder="쪽수" inputmode="numeric" style="margin-bottom:0; width:70px;" oninput="calcManual()">
+            <span style="font-size:13px; color:var(--text-secondary);">쪽씩,</span>
+            <input type="text" id="p-manual-times" placeholder="회" inputmode="numeric" style="margin-bottom:0; width:60px;" oninput="calcManual()">
+            <span style="font-size:13px; color:var(--text-secondary);">회에 걸쳐</span>
+          </div>
+          <div id="manual-result" style="margin-top:10px; font-size:14px; font-weight:700; color:var(--c1t);">
+            하루 분량과 회수를 입력해보세요
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn-primary" onclick="savePlan()"><i class="ti ti-device-floppy"></i> 독서계획 저장</button>
+      </div>
     </div>
 
+    <!-- 읽은 쪽수 진행 표시 (완독 전까지 고정) -->
+    <div class="card" style="padding: 1rem 1.25rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:13px; font-weight:500;">읽은 분량</span>
+        <span style="font-size:13px; color:var(--c1t); font-weight:700;">
+          <input type="text" id="read-pages" placeholder="0" inputmode="numeric" style="width:56px; text-align:right; margin-bottom:0; padding:3px 6px; font-size:13px; display:inline-block;" oninput="updatePageProgress()">
+          <span id="total-pages-label"> / 0쪽</span>
+        </span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="page-progress-fill" style="width:0%"></div></div>
+      <div id="page-progress-text" style="font-size:11px; color:var(--text-secondary); margin-top:6px; text-align:right;">전체 쪽수를 기본정보에 입력하면 진행률이 표시돼요</div>
+    </div>
+
+    <!-- 완독 미만 / 완독 이후 모드 전환 -->
+    <div class="mode-switch">
+      <button class="mode-switch-btn active" id="ms-before" onclick="setReadMode('before')">
+        <i class="ti ti-book"></i> 완독 1회 미만
+      </button>
+      <button class="mode-switch-btn" id="ms-after" onclick="setReadMode('after')">
+        <i class="ti ti-book-2"></i> 완독 1회 이후 (톺아보기)
+      </button>
+    </div>
+
+    <!-- ===== 완독 1회 미만 영역 ===== -->
+    <div id="mode-before">
+      <div class="card">
+        <div class="session-header session-header-2">
+          <div class="sh-title">완독 전 — 읽으면서 기록하기</div>
+          <div class="sh-desc">책을 처음 읽는 중이에요. 인상 깊은 부분과 중심내용을 적어보세요.</div>
+        </div>
+        <label>인상 깊은 구절(문장) 또는 내용</label>
+        <textarea id="b-impressive" placeholder="읽으면서 마음에 남는 구절이나 내용을 적어보세요." style="min-height:80px;"></textarea>
+        <label>중심내용</label>
+        <textarea id="b-main" placeholder="오늘 읽은 부분의 중심내용은 무엇인가요?" style="min-height:80px;"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="saveBeforeRecord()"><i class="ti ti-device-floppy"></i> 기록 저장</button>
+      </div>
+    </div>
+
+    <!-- ===== 완독 1회 이후 영역 (기존 5회차) ===== -->
+    <div id="mode-after" style="display:none;">
     <!-- 회차 탭 -->
     <div class="session-tabs">
       <button class="session-tab active" data-s="0" onclick="showSession(0)">
@@ -489,6 +758,7 @@
         <i class="ti ti-check"></i> 전체 완료 저장
       </button>
     </div>
+    </div><!-- /mode-after -->
   </div>
 
 
@@ -606,6 +876,195 @@
 const SESSION_LABELS = ['구성단계 요약','주요사건 간추리기','인물 변화','인상 깊은 내용·인물','전체 느낌과 평가'];
 const TEACHER_PW = 'teacher1234'; // 선생님 비밀번호 (필요시 변경)
 
+// 독서 명언 모음
+const READING_QUOTES = [
+  '"책은 가장 조용하고 변함없는 친구이다." — 찰스 W. 엘리엇',
+  '"오늘의 나를 있게 한 것은 우리 마을 도서관이었다." — 빌 게이츠',
+  '"한 권의 책을 읽음으로써 자신의 삶에서 새 시대를 본 사람이 참 많다." — 헨리 데이비드 소로',
+  '"좋은 책을 읽는 것은 과거의 가장 훌륭한 사람들과 대화하는 것이다." — 데카르트',
+  '"독서는 정신적으로 충실한 사람을 만든다." — 프랜시스 베이컨',
+  '"책 없는 방은 영혼 없는 몸과 같다." — 키케로',
+  '"독서는 앉아서 하는 여행이고, 여행은 서서 하는 독서다."',
+  '"하루라도 책을 읽지 않으면 입에 가시가 돋친다." — 안중근',
+  '"책은 넓은 세상을 향해 열린 창문이다."',
+  '"많이 읽어라, 그러면 네 생각이 넓어질 것이다."',
+  '"좋은 책은 읽을 때마다 새로운 것을 알려준다."',
+  '"책 속에 길이 있다."'
+];
+
+let accUsedQuotes = [];
+function pickRandomQuote() {
+  if (accUsedQuotes.length >= READING_QUOTES.length) accUsedQuotes = [];
+  let idx;
+  do { idx = Math.floor(Math.random() * READING_QUOTES.length); }
+  while (accUsedQuotes.includes(idx));
+  accUsedQuotes.push(idx);
+  return READING_QUOTES[idx];
+}
+
+function toggleAcc() {} // (구버전 호환용 빈 함수)
+
+// 가로 아코디언: 열린 칸에만 명언 표시, 나머지는 비움
+function fillHPanelQuotes() {
+  accUsedQuotes = [];
+  document.querySelectorAll('.h-panel').forEach(panel => {
+    const t = panel.querySelector('.h-quote-text');
+    if (!t) return;
+    if (panel.classList.contains('open')) {
+      t.textContent = pickRandomQuote();
+    } else {
+      t.textContent = '';
+    }
+  });
+}
+
+function showQuoteOnStart() {
+  fillHPanelQuotes();
+}
+
+// 칸 클릭 로직:
+// - 접힌 칸 클릭 → 그 칸만 열고 명언 표시(매번 바뀜). 이름 영역은 아직 숨김
+// - 이미 열린 칸을 다시 클릭 → 이름 입력/선생님 보기 영역 노출
+function openHPanel(i) {
+  const panel = document.querySelector(`.h-panel[data-i="${i}"]`);
+  if (!panel) return;
+  const alreadyOpen = panel.classList.contains('open');
+
+  if (alreadyOpen) {
+    // 열린 명언 칸을 다시 누르면 → 이름 입력 영역 노출
+    const area = document.getElementById('login-name-area');
+    area.style.display = 'block';
+    area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    setTimeout(() => document.getElementById('login-name').focus(), 300);
+    return;
+  }
+
+  // 다른 칸 모두 닫고 명언 제거
+  document.querySelectorAll('.h-panel').forEach(p => {
+    p.classList.remove('open');
+    const qt = p.querySelector('.h-quote-text');
+    if (qt) qt.textContent = '';
+  });
+  // 이 칸만 열고 새 명언 표시
+  panel.querySelector('.h-quote-text').textContent = pickRandomQuote();
+  panel.classList.add('open');
+  // 이름 영역은 아직 숨김 (명언을 한 번 더 눌러야 나옴)
+  document.getElementById('login-name-area').style.display = 'none';
+}
+
+function openNameArea() {
+  document.getElementById('login-name-area').style.display = 'block';
+  document.getElementById('login-name').focus();
+}
+
+// ── 독서계획 ──
+let planMode = 'auto';
+function setPlanMode(mode) {
+  planMode = mode;
+  document.getElementById('pm-auto').classList.toggle('active', mode === 'auto');
+  document.getElementById('pm-manual').classList.toggle('active', mode === 'manual');
+  document.getElementById('plan-auto').style.display = mode === 'auto' ? 'block' : 'none';
+  document.getElementById('plan-manual').style.display = mode === 'manual' ? 'block' : 'none';
+}
+
+function calcDaily() {
+  const pages = parseInt(document.getElementById('f-pages').value) || 0;
+  document.getElementById('p-pages-ref').value = pages || '';
+  const times = parseInt(document.getElementById('p-target-times').value) || 0;
+  const el = document.getElementById('daily-result');
+  if (pages > 0 && times > 0) {
+    const perDay = Math.ceil(pages / times);
+    el.innerHTML = `하루 분량: 약 <span style="font-size:17px;">${perDay}쪽</span>씩 ${times}회에 나눠 읽기`;
+  } else {
+    el.textContent = '하루 분량: 전체 쪽수를 입력하면 자동 계산돼요';
+  }
+  if (typeof updatePageProgress === 'function') updatePageProgress();
+}
+
+function calcManual() {
+  const pages = parseInt(document.getElementById('p-manual-pages').value) || 0;
+  const times = parseInt(document.getElementById('p-manual-times').value) || 0;
+  const el = document.getElementById('manual-result');
+  if (pages > 0 && times > 0) {
+    el.innerHTML = `계획: 하루 <span style="font-size:17px;">${pages}쪽</span>씩 ${times}회 → 총 ${pages * times}쪽 읽기`;
+  } else {
+    el.textContent = '하루 분량과 회수를 입력해보세요';
+  }
+}
+
+function toggleBookInfoEdit() {
+  const card = document.getElementById('book-info-card');
+  card.style.display = card.style.display === 'none' ? 'block' : 'none';
+}
+
+function updateBookInfoSummary() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('book-info-summary').style.display = 'none'; return; }
+  document.getElementById('bis-title').textContent = title;
+  const author = document.getElementById('f-author').value.trim();
+  const pub = document.getElementById('f-pub').value.trim();
+  const pages = document.getElementById('f-pages').value.trim();
+  const subject = document.getElementById('f-subject').value;
+  const parts = [author, pub, pages ? pages + '쪽' : '', subject].filter(Boolean);
+  document.getElementById('bis-meta').textContent = parts.join(' · ');
+  document.getElementById('book-info-summary').style.display = 'block';
+}
+
+function savePlan() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('먼저 책 제목을 입력해 주세요!'); return; }
+  updateBookInfoSummary();
+  // 기본정보 카드 접기 (요약만 상단 고정)
+  document.getElementById('book-info-card').style.display = 'none';
+  saveDraft();
+  syncToShelf(title, 'reading',
+    document.getElementById('f-author').value.trim(),
+    document.getElementById('f-pub').value.trim());
+  showToast(`📖 "${title}" 독서계획 저장! 서재에 읽는 중으로 추가됐어요`);
+}
+
+// ── 완독 미만/이후 모드 ──
+let readMode = 'before';
+function setReadMode(mode) {
+  readMode = mode;
+  document.getElementById('ms-before').classList.toggle('active', mode === 'before');
+  document.getElementById('ms-after').classList.toggle('active', mode === 'after');
+  document.getElementById('mode-before').style.display = mode === 'before' ? 'block' : 'none';
+  document.getElementById('mode-after').style.display = mode === 'after' ? 'block' : 'none';
+}
+
+// 완독 횟수에 따라 자동으로 모드 추천
+function autoSelectReadMode() {
+  const completed = parseInt(document.getElementById('p-completed').value) || 0;
+  setReadMode(completed >= 1 ? 'after' : 'before');
+}
+
+// 읽은 쪽수 진행 표시
+function updatePageProgress() {
+  const total = parseInt(document.getElementById('f-pages').value) || 0;
+  const read = parseInt(document.getElementById('read-pages').value) || 0;
+  document.getElementById('total-pages-label').textContent = ` / ${total}쪽`;
+  const fill = document.getElementById('page-progress-fill');
+  const txt = document.getElementById('page-progress-text');
+  if (total > 0) {
+    const pct = Math.min(100, Math.round(read / total * 100));
+    fill.style.width = pct + '%';
+    txt.textContent = `${read} / ${total}쪽 읽음 (${pct}%)`;
+  } else {
+    fill.style.width = '0%';
+    txt.textContent = '전체 쪽수를 기본정보에 입력하면 진행률이 표시돼요';
+  }
+}
+
+// 완독 전 기록 저장
+function saveBeforeRecord() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('먼저 책 제목을 입력해 주세요!'); return; }
+  saveDraft();
+  const read = document.getElementById('read-pages').value.trim();
+  showToast(`✅ "${title}" 완독 전 기록 저장됐어요!${read ? ' ('+read+'쪽까지)' : ''}`);
+}
+
 let currentStudent = null; // 현재 로그인한 학생 이름
 let records = [];
 let shelfBooks = [];
@@ -681,6 +1140,9 @@ function showLoginOverlay() {
     divider.style.display = 'none';
   }
   document.getElementById('login-name').value = '';
+  // 명언 새로 표시 + 이름영역 다시 숨김
+  showQuoteOnStart();
+  document.getElementById('login-name-area').style.display = 'none';
   document.getElementById('login-overlay').style.display = 'flex';
 }
 
@@ -1019,10 +1481,13 @@ function getSessionDone() {
 function updateProgress() {
   const done = getSessionDone();
   const cnt = done.filter(Boolean).length;
-  document.getElementById('progress-fill').style.width = (cnt / 5 * 100) + '%';
-  document.getElementById('progress-text').textContent = `${cnt} / 5 회차 완료`;
+  const pf = document.getElementById('progress-fill');
+  const pt = document.getElementById('progress-text');
+  if (pf) pf.style.width = (cnt / 5 * 100) + '%';
+  if (pt) pt.textContent = `${cnt} / 5 회차 완료`;
   done.forEach((d, i) => {
-    document.querySelector(`.session-tab[data-s="${i}"]`).classList.toggle('done', d);
+    const tab = document.querySelector(`.session-tab[data-s="${i}"]`);
+    if (tab) tab.classList.toggle('done', d);
   });
 }
 
@@ -1076,8 +1541,25 @@ function collectFormData() {
     title:   document.getElementById('f-title').value.trim(),
     author:  document.getElementById('f-author').value.trim(),
     publisher: document.getElementById('f-pub').value.trim(),
+    pages:   document.getElementById('f-pages').value.trim(),
+    subject: document.getElementById('f-subject').value,
     grade:   document.getElementById('f-grade').value,
     name:    document.getElementById('f-name').value.trim(),
+    plan: {
+      toc: document.getElementById('p-toc').value.trim(),
+      guess: document.getElementById('p-guess').value.trim(),
+      completed: document.getElementById('p-completed').value.trim(),
+      mode: planMode,
+      targetTimes: document.getElementById('p-target-times').value.trim(),
+      manualPages: document.getElementById('p-manual-pages').value.trim(),
+      manualTimes: document.getElementById('p-manual-times').value.trim()
+    },
+    readPages: document.getElementById('read-pages').value.trim(),
+    readMode: readMode,
+    before: {
+      impressive: document.getElementById('b-impressive').value.trim(),
+      main: document.getElementById('b-main').value.trim()
+    },
     steps:   [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
     s2: { event1: document.getElementById('s2-event1').value.trim(), event2: document.getElementById('s2-event2').value.trim(), event3: document.getElementById('s2-event3').value.trim(), summary: document.getElementById('s2-summary').value.trim() },
     s3: { char1: document.getElementById('s3-char1').value.trim(), change1: document.getElementById('s3-change1').value.trim(), event1: document.getElementById('s3-event1').value.trim(), char2: document.getElementById('s3-char2').value.trim(), change2: document.getElementById('s3-change2').value.trim(), event2: document.getElementById('s3-event2').value.trim() },
@@ -1091,8 +1573,28 @@ function applyFormData(d) {
   if (d.title)     document.getElementById('f-title').value = d.title;
   if (d.author)    document.getElementById('f-author').value = d.author;
   if (d.publisher) document.getElementById('f-pub').value = d.publisher;
+  if (d.pages)     document.getElementById('f-pages').value = d.pages;
+  if (d.subject)   document.getElementById('f-subject').value = d.subject;
   if (d.grade)     document.getElementById('f-grade').value = d.grade;
   if (d.name)      document.getElementById('f-name').value = d.name;
+  if (d.plan) {
+    const p = d.plan;
+    if (p.toc)       document.getElementById('p-toc').value = p.toc;
+    if (p.guess)     document.getElementById('p-guess').value = p.guess;
+    if (p.completed) document.getElementById('p-completed').value = p.completed;
+    if (p.targetTimes) document.getElementById('p-target-times').value = p.targetTimes;
+    if (p.manualPages) document.getElementById('p-manual-pages').value = p.manualPages;
+    if (p.manualTimes) document.getElementById('p-manual-times').value = p.manualTimes;
+    if (p.mode) setPlanMode(p.mode);
+    calcDaily(); calcManual();
+    updateBookInfoSummary();
+  }
+  if (d.readPages) { document.getElementById('read-pages').value = d.readPages; updatePageProgress(); }
+  if (d.before) {
+    if (d.before.impressive) document.getElementById('b-impressive').value = d.before.impressive;
+    if (d.before.main) document.getElementById('b-main').value = d.before.main;
+  }
+  if (d.readMode) setReadMode(d.readMode); else autoSelectReadMode();
   if (d.steps)     d.steps.forEach((s,i) => { document.getElementById('step-'+i).value = s; updateDot(i); });
   if (d.s2) { ['event1','event2','event3','summary'].forEach(k => { if(d.s2[k]) document.getElementById('s2-'+k).value = d.s2[k]; }); }
   if (d.s3) { ['char1','change1','event1','char2','change2','event2'].forEach(k => { if(d.s3[k]) document.getElementById('s3-'+k).value = d.s3[k]; }); }
@@ -1188,8 +1690,24 @@ function saveRecord() {
     title,
     author: document.getElementById('f-author').value.trim(),
     publisher: document.getElementById('f-pub').value.trim(),
+    pages: document.getElementById('f-pages').value.trim(),
+    subject: document.getElementById('f-subject').value,
     grade: document.getElementById('f-grade').value,
     name: document.getElementById('f-name').value.trim(),
+    plan: {
+      toc: document.getElementById('p-toc').value.trim(),
+      guess: document.getElementById('p-guess').value.trim(),
+      completed: document.getElementById('p-completed').value.trim(),
+      mode: planMode,
+      targetTimes: document.getElementById('p-target-times').value.trim(),
+      manualPages: document.getElementById('p-manual-pages').value.trim(),
+      manualTimes: document.getElementById('p-manual-times').value.trim()
+    },
+    readPages: document.getElementById('read-pages').value.trim(),
+    before: {
+      impressive: document.getElementById('b-impressive').value.trim(),
+      main: document.getElementById('b-main').value.trim()
+    },
     // 1회차
     steps: [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
     // 2회차
@@ -1240,7 +1758,9 @@ function saveRecord() {
 }
 
 function resetForm() {
-  ['f-title','f-author','f-pub','f-name',
+  ['f-title','f-author','f-pub','f-pages','f-name',
+   'p-toc','p-guess','p-completed','p-manual-pages','p-manual-times','p-pages-ref',
+   'read-pages','b-impressive','b-main',
    's2-event1','s2-event2','s2-event3','s2-summary',
    's3-char1','s3-change1','s3-event1','s3-char2','s3-change2','s3-event2',
    's4-content','s4-reason1','s4-char','s4-reason2',
@@ -1249,6 +1769,15 @@ function resetForm() {
     if (el) el.value = '';
   });
   document.getElementById('f-grade').value = '';
+  document.getElementById('f-subject').value = '';
+  document.getElementById('p-target-times').value = '5';
+  setPlanMode('auto');
+  setReadMode('before');
+  calcDaily(); calcManual();
+  updatePageProgress();
+  // 기본정보 카드 다시 펼치고 요약 숨기기
+  document.getElementById('book-info-card').style.display = 'block';
+  document.getElementById('book-info-summary').style.display = 'none';
   [0,1,2,3,4].forEach(i => {
     document.getElementById('step-'+i).value = '';
     document.getElementById('dot-'+i).className = 'step-dot' + (i===0?' filled':'');
@@ -1320,17 +1849,27 @@ function showDetail(id) {
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:1rem;">
       <div>
         <div style="font-size:19px;font-weight:700;margin-bottom:4px;">${r.title}</div>
-        <div style="font-size:13px;color:var(--text-secondary);">${[r.author,r.publisher,r.date].filter(Boolean).join(' · ')}</div>
+        <div style="font-size:13px;color:var(--text-secondary);">${[r.author,r.publisher,r.pages?r.pages+'쪽':'',r.date].filter(Boolean).join(' · ')}</div>
       </div>
       <div style="display:flex;gap:5px;flex-direction:column;align-items:flex-end;">
+        ${r.subject?`<span class="badge" style="background:var(--c2);color:var(--c2t);">${r.subject}</span>`:''}
         ${r.grade?`<span class="badge">${r.grade}</span>`:''}
         ${r.name?`<span class="badge">${r.name}</span>`:''}
       </div>
     </div>
     ${r.rating>0?`<div style="font-size:20px;color:var(--amber);margin-bottom:1rem;">${starsHTML(r.rating)}</div>`:''}
+    ${r.plan&&(r.plan.toc||r.plan.guess||r.plan.completed)?`<div style="margin-bottom:1.25rem;">
+      <div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c1);color:var(--c1t);margin-bottom:10px;">독서계획 (살펴보기)</div>
+      ${r.plan.toc?`<div class="detail-section"><h3>차례</h3><p>${r.plan.toc}</p></div>`:''}
+      ${r.plan.guess?`<div class="detail-section"><h3>내용 예상</h3><p>${r.plan.guess}</p></div>`:''}
+      ${r.plan.completed?`<div class="detail-section"><h3>완독 횟수</h3><p>${r.plan.completed}번</p></div>`:''}
+      ${r.plan.mode==='auto'&&r.plan.targetTimes&&r.pages?`<div class="detail-section"><h3>하루 분량</h3><p>약 ${Math.ceil(parseInt(r.pages)/parseInt(r.plan.targetTimes))}쪽씩 ${r.plan.targetTimes}회</p></div>`:''}
+      ${r.plan.mode==='manual'&&r.plan.manualPages?`<div class="detail-section"><h3>하루 분량</h3><p>하루 ${r.plan.manualPages}쪽씩 ${r.plan.manualTimes||'?'}회</p></div>`:''}
+    </div>`:''}
   `;
 
   const sections = [
+    { title:'완독 전 — 읽으면서 기록하기', idx:2, content: r.before&&(r.before.impressive||r.before.main) ? [r.before.impressive&&`<div class="detail-section"><h3>인상 깊은 구절·내용</h3><p>${r.before.impressive}</p></div>`, r.before.main&&`<div class="detail-section"><h3>중심내용</h3><p>${r.before.main}</p></div>`].filter(Boolean).join('') : null },
     { title:'1회차 — 이야기 구성 단계', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
     { title:'2회차 — 주요 사건 및 내용 간추리기', idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>주요 사건 1</h3><p>${r.s2.event1}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>주요 사건 2</h3><p>${r.s2.event2}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>주요 사건 3</h3><p>${r.s2.event3}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>전체 내용 간추리기</h3><p>${r.s2.summary}</p></div>`].filter(Boolean).join('') : null },
     { title:'3회차 — 인물 감정·행동 변화', idx:2, content: r.s3&&r.s3.change1 ? [r.s3.char1&&`<div class="detail-section"><h3>인물: ${r.s3.char1}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change1}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event1}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>인물: ${r.s3.char2}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change2}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event2}</p></div>`].filter(Boolean).join('') : null },
@@ -1510,6 +2049,7 @@ async function updateStats() {
 
 // 앱 시작: 로그인 오버레이 표시
 window.addEventListener('DOMContentLoaded', () => {
+  showQuoteOnStart(); // 첫 명언 표시
   // 마지막 로그인 학생 자동 복원
   const lastStudent = localStorage.getItem('last_student_v1');
   if (lastStudent) {
