@@ -1220,6 +1220,30 @@ function doTeacherLogin() {
   showTeacherView();
 }
 
+// 한 학생의 진행 상황 요약 계산
+function getStudentSummary(name) {
+  let recs = [];
+  try { recs = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) {}
+  let shelf = [];
+  try { shelf = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) {}
+  // 가장 최근 기록 기준 진행도
+  const total = recs.length;
+  let doneBooks = 0, readingBooks = 0, totalSessions = 0;
+  recs.forEach(r => {
+    const sessions = [0,1,2,3,4].filter(i => checkSessionDone(r, i)).length;
+    totalSessions += sessions;
+    if (sessions >= 5) doneBooks++;
+    else if (sessions > 0 || (r.before && (r.before.impressive || r.before.main))) readingBooks++;
+  });
+  // 서재 기준 읽은 책/읽는 중
+  const shelfDone = shelf.filter(b => b.cat === 'done').length;
+  const shelfReading = shelf.filter(b => b.cat === 'reading').length;
+  const shelfWant = shelf.filter(b => b.cat === 'want').length;
+  // 최근 기록
+  const recent = recs[0];
+  return { total, doneBooks, readingBooks, totalSessions, shelfDone, shelfReading, shelfWant, recent, recs };
+}
+
 function showTeacherView() {
   // 통계 탭으로 이동 후 전체 학생 현황 표시
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -1228,47 +1252,112 @@ function showTeacherView() {
   document.querySelectorAll('.tab-btn')[4]?.classList.add('active');
 
   const list = getStudentList();
-  const el = document.getElementById('st-total');
-  el.textContent = list.length;
-  document.getElementById('st-avg').textContent = '-';
-  document.getElementById('st-top').textContent = '-';
 
-  let html = '<div style="margin-bottom:1rem;">';
-  list.forEach((name, idx) => {
-    let recs = [];
-    try { recs = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) {}
-    const colors = ['--c1','--c2','--c3','--c4','--c5'];
-    const texts  = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
-    const ci = idx % 5;
-    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:32px;height:32px;border-radius:50%;background:var(${colors[ci]});color:var(${texts[ci]});display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;">${name[0]}</div>
-        <div>
-          <div style="font-size:14px;font-weight:700;">${name}</div>
-          <div style="font-size:12px;color:var(--text-secondary);">독서 기록 ${recs.length}권</div>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn-sm" onclick="viewAsStudent('${name}')">기록 보기</button>
-        <button class="btn-sm" onclick="teacherRenameStudent('${name}')" style="color:var(--text-secondary);">이름수정</button>
-        <button class="btn-sm" onclick="teacherRemoveStudent('${name}')" style="color:#A32D2D;border-color:#f7c1c1;">삭제</button>
-      </div>
-    </div>`;
+  // 상단 요약 통계: 전체 학생 / 전체 독서기록 / 완독 책 합계
+  let allRecords = 0, allDone = 0;
+  list.forEach(name => {
+    const s = getStudentSummary(name);
+    allRecords += s.total;
+    allDone += s.doneBooks;
   });
-  html += '</div>';
+  document.getElementById('st-total').textContent = list.length;
+  document.getElementById('st-avg').textContent = allRecords;
+  document.getElementById('st-top').textContent = allDone;
+  // 라벨 변경
+  const boxes = document.querySelectorAll('#tab-stats .stat-lbl');
+  if (boxes[0]) boxes[0].textContent = '전체 학생 수';
+  if (boxes[1]) boxes[1].textContent = '전체 독서기록';
+  if (boxes[2]) boxes[2].textContent = '완독한 책 합계';
 
-  // 선생님 학생 추가 폼 추가
-  html += `<div style="display:flex;gap:8px;margin-top:4px;">
-    <input type="text" id="teacher-add-name" placeholder="새 학생 이름 입력" style="margin-bottom:0;flex:1;font-size:13px;padding:7px 10px;">
-    <button class="btn-primary" style="white-space:nowrap;font-size:13px;" onclick="teacherAddStudent()"><i class="ti ti-plus"></i> 추가</button>
+  // ── 학생 명단 관리 (추가/일괄등록) ──
+  let mgmt = `<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+    <button class="btn-sm" id="tm-tab-single" onclick="setTeacherAddMode('single')" style="background:var(--c1);color:var(--c1t);border-color:#AFA9EC;font-weight:600;">한 명씩 추가</button>
+    <button class="btn-sm" id="tm-tab-bulk" onclick="setTeacherAddMode('bulk')">명단 한꺼번에</button>
+  </div>`;
+  // 한 명씩
+  mgmt += `<div id="tm-single">
+    <div style="display:flex;gap:8px;">
+      <input type="text" id="teacher-add-name" placeholder="새 학생 이름 입력" style="margin-bottom:0;flex:1;font-size:13px;padding:7px 10px;" onkeydown="if(event.key==='Enter') teacherAddStudent()">
+      <button class="btn-primary" style="white-space:nowrap;font-size:13px;" onclick="teacherAddStudent()"><i class="ti ti-plus"></i> 추가</button>
+    </div>
+  </div>`;
+  // 일괄 등록
+  mgmt += `<div id="tm-bulk" style="display:none;">
+    <textarea id="teacher-bulk-names" placeholder="학생 이름을 한 줄에 한 명씩 붙여넣거나 입력하세요.&#10;예)&#10;김민준&#10;이서연&#10;박지호&#10;(쉼표로 구분해도 돼요: 김민준, 이서연, 박지호)" style="min-height:120px;margin-bottom:8px;font-size:13px;"></textarea>
+    <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="teacherBulkAdd()"><i class="ti ti-users-plus"></i> 명단 한꺼번에 등록</button>
   </div>`;
 
-  document.getElementById('st-recent').innerHTML = list.length === 0
-    ? html  // 학생 없어도 추가 폼은 보여줌
-    : html;
-  document.getElementById('st-top3').textContent = '선생님 모드에서는 개인 통계가 표시되지 않아요.';
-  document.getElementById('st-kdc-chart').textContent = '학생을 선택하면 분야별 현황을 볼 수 있어요.';
+  document.getElementById('st-recent').innerHTML = mgmt;
+
+  // ── 학생별 진행 현황 대시보드 ──
+  if (list.length === 0) {
+    document.getElementById('st-top3').innerHTML = '<div style="font-size:13px;color:var(--text-secondary);text-align:center;padding:1rem 0;">아직 등록된 학생이 없어요.<br>위에서 학생을 추가해 주세요.</div>';
+  } else {
+    // 정렬: 이름순
+    const sorted = [...list].sort((a,b)=>a.localeCompare(b,'ko'));
+    let rows = `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">
+      <thead><tr style="border-bottom:1.5px solid var(--border-md);text-align:left;color:var(--text-secondary);font-size:12px;">
+        <th style="padding:8px 6px;">이름</th>
+        <th style="padding:8px 6px;text-align:center;">기록</th>
+        <th style="padding:8px 6px;text-align:center;">완독</th>
+        <th style="padding:8px 6px;text-align:center;">읽는중</th>
+        <th style="padding:8px 6px;">최근 책</th>
+        <th style="padding:8px 6px;"></th>
+      </tr></thead><tbody>`;
+    sorted.forEach((name, idx) => {
+      const s = getStudentSummary(name);
+      const colors = ['--c1','--c2','--c3','--c4','--c5'];
+      const texts  = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
+      const ci = idx % 5;
+      const recentTitle = s.recent ? s.recent.title : '-';
+      // 최근 책 진행 표시 (완독 전/후)
+      let recentBadge = '';
+      if (s.recent) {
+        const sess = [0,1,2,3,4].filter(i => checkSessionDone(s.recent, i)).length;
+        if (sess >= 5) recentBadge = ' <span style="font-size:10px;color:var(--c2t);">✓완독</span>';
+        else if (sess > 0) recentBadge = ` <span style="font-size:10px;color:var(--c1t);">${sess}/5회차</span>`;
+      }
+      rows += `<tr style="border-bottom:0.5px solid var(--border);">
+        <td style="padding:8px 6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:26px;height:26px;border-radius:50%;background:var(${colors[ci]});color:var(${texts[ci]});display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;">${name[0]}</div>
+            <span style="font-weight:600;">${name}</span>
+          </div>
+        </td>
+        <td style="padding:8px 6px;text-align:center;">${s.total}</td>
+        <td style="padding:8px 6px;text-align:center;color:var(--c2t);font-weight:600;">${s.doneBooks || '-'}</td>
+        <td style="padding:8px 6px;text-align:center;color:var(--c1t);">${s.readingBooks || '-'}</td>
+        <td style="padding:8px 6px;color:var(--text-secondary);font-size:12px;">${recentTitle}${recentBadge}</td>
+        <td style="padding:8px 6px;white-space:nowrap;text-align:right;">
+          <button class="btn-sm" onclick="viewAsStudent('${name}')" style="font-size:11px;padding:3px 8px;">보기</button>
+          <button class="btn-sm" onclick="teacherRenameStudent('${name}')" style="font-size:11px;padding:3px 8px;color:var(--text-secondary);">이름</button>
+          <button class="btn-sm" onclick="teacherRemoveStudent('${name}')" style="font-size:11px;padding:3px 8px;color:#A32D2D;border-color:#f7c1c1;">삭제</button>
+        </td>
+      </tr>`;
+    });
+    rows += '</tbody></table></div>';
+    document.getElementById('st-top3').innerHTML = rows;
+  }
+
+  // KDC / 추천 카드 숨김
+  document.getElementById('st-kdc-chart').textContent = '학생 목록에서 "보기"를 누르면 그 학생의 분야별 현황을 볼 수 있어요.';
   document.getElementById('st-recommend-card').style.display = 'none';
+
+  // 카드 제목 변경
+  const titles = document.querySelectorAll('#tab-stats .card-title');
+  if (titles[0]) titles[0].innerHTML = '<i class="ti ti-user-plus"></i> 학생 명단 관리';
+  if (titles[1]) titles[1].innerHTML = '<i class="ti ti-table"></i> 학생별 진행 현황';
+}
+
+let teacherAddMode = 'single';
+function setTeacherAddMode(mode) {
+  teacherAddMode = mode;
+  document.getElementById('tm-single').style.display = mode === 'single' ? 'block' : 'none';
+  document.getElementById('tm-bulk').style.display = mode === 'bulk' ? 'block' : 'none';
+  const s = document.getElementById('tm-tab-single'), b = document.getElementById('tm-tab-bulk');
+  [s,b].forEach(btn => { btn.style.background='var(--bg-secondary)'; btn.style.color='var(--text-secondary)'; btn.style.borderColor='var(--border)'; btn.style.fontWeight='400'; });
+  const active = mode === 'single' ? s : b;
+  active.style.background='var(--c1)'; active.style.color='var(--c1t)'; active.style.borderColor='#AFA9EC'; active.style.fontWeight='600';
 }
 
 function teacherAddStudent() {
@@ -1277,8 +1366,28 @@ function teacherAddStudent() {
   const list = getStudentList();
   if (list.includes(name)) { alert('이미 있는 학생이에요!'); return; }
   addStudentToList(name);
-  alert(`"${name}" 학생이 추가됐어요!`);
+  showToast(`✅ "${name}" 학생이 추가됐어요!`);
   showTeacherView();
+}
+
+function teacherBulkAdd() {
+  const raw = document.getElementById('teacher-bulk-names')?.value || '';
+  // 줄바꿈 또는 쉼표로 구분
+  const names = raw.split(/[\n,]/).map(n => n.trim()).filter(n => n.length > 0);
+  if (names.length === 0) { alert('등록할 이름을 입력해 주세요!'); return; }
+  const list = getStudentList();
+  let added = 0, dup = 0;
+  const dupNames = [];
+  names.forEach(name => {
+    if (list.includes(name)) { dup++; dupNames.push(name); }
+    else { addStudentToList(name); added++; }
+  });
+  let msg = `✅ ${added}명 등록 완료`;
+  if (dup > 0) msg += ` (이미 있던 ${dup}명 제외: ${dupNames.join(', ')})`;
+  showToast(msg);
+  document.getElementById('teacher-bulk-names').value = '';
+  showTeacherView();
+  setTeacherAddMode('bulk');
 }
 
 function teacherRenameStudent(oldName) {
@@ -1937,7 +2046,19 @@ async function classifyBook(title, author) {
   } catch(e) { return null; }
 }
 
+function resetStatsLabels() {
+  // 선생님 모드에서 바뀐 라벨/제목을 개인 통계용으로 되돌림
+  const boxes = document.querySelectorAll('#tab-stats .stat-lbl');
+  if (boxes[0]) boxes[0].textContent = '읽은 책 수';
+  if (boxes[1]) boxes[1].textContent = '평균 별점';
+  if (boxes[2]) boxes[2].textContent = '가장 많이 읽은 학년';
+  const titles = document.querySelectorAll('#tab-stats .card-title');
+  if (titles[0]) titles[0].innerHTML = '<i class="ti ti-clock"></i> 최근 기록한 책';
+  if (titles[1]) titles[1].innerHTML = '<i class="ti ti-star"></i> 별점 높은 책 TOP 3';
+}
+
 async function updateStats() {
+  resetStatsLabels();
   const n = records.length;
   document.getElementById('st-total').textContent = n;
   if (n===0) {
