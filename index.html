@@ -402,6 +402,11 @@
 
       <!-- 이름 입력 영역 (명언 클릭 후 노출) -->
       <div id="login-name-area" style="margin-top:1.25rem; display:none;">
+        <!-- 반코드 (Firebase 연동 시에만 보임) -->
+        <div id="login-class-area" style="display:none; margin-bottom:10px;">
+          <input type="text" id="login-class" placeholder="반코드 (예: 0302rose)" style="margin-bottom:0;" onkeydown="if(event.key==='Enter') document.getElementById('login-name').focus()">
+          <div style="font-size:11px; color:var(--text-tertiary); margin-top:4px;">선생님이 알려준 반코드를 넣으면 반 친구들과 같은 명단을 써요.</div>
+        </div>
         <div id="existing-students" class="student-chips"></div>
         <div class="login-divider" id="login-divider" style="display:none;">또는 새 이름 입력</div>
         <input type="text" id="login-name" placeholder="이름을 입력하세요 (예: 홍길동)" style="margin-bottom:8px;" onkeydown="if(event.key==='Enter') doLogin()">
@@ -1184,50 +1189,162 @@ let currentSession = 0;
 // 학생별 localStorage 키 생성
 function skey(base) { return base + '__' + (currentStudent || '__global'); }
 
+/* ========================================================================
+   Firebase 연동 (명단·독서글을 여러 기기에서 공유)
+   ↓ 아래 FIREBASE_CONFIG 값을 Firebase 콘솔에서 복사해 채우면 켜져요.
+   비어 있으면 지금처럼 이 기기(브라우저)에만 저장됩니다.
+   ===================================================================== */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCUh9hhq8IYoLvzXzLs5mERVfZNC2_d-24",
+  authDomain: "slowreading-8a7f8.firebaseapp.com",
+  projectId: "slowreading-8a7f8",
+  storageBucket: "slowreading-8a7f8.firebasestorage.app",
+  messagingSenderId: "930448750791",
+  appId: "1:930448750791:web:c942e083c78fe4a30226e2"
+};
+
+let currentClassCode = null; // 현재 반코드 (예: 0302rose)
+const Cloud = {
+  ready: false, db: null, F: null, auth: null, uid: null,
+  // Firebase 설정이 채워져 있는지
+  configured() {
+    const c = window.FIREBASE_CONFIG || {};
+    return !!(c.apiKey && c.projectId);
+  },
+  // SDK 로드 + 익명 로그인 (한 번만)
+  async init() {
+    if (this.ready || !this.configured()) return this.ready;
+    try {
+      const V = '10.12.2', base = 'https://www.gstatic.com/firebasejs/' + V + '/';
+      const [App, A, F] = await Promise.all([
+        import(base + 'firebase-app.js'),
+        import(base + 'firebase-auth.js'),
+        import(base + 'firebase-firestore.js')
+      ]);
+      const app = App.initializeApp(window.FIREBASE_CONFIG);
+      this.auth = A.getAuth(app);
+      this.db = F.getFirestore(app);
+      this.F = F;
+      await new Promise((resolve) => {
+        A.onAuthStateChanged(this.auth, (u) => { if (u) { this.uid = u.uid; resolve(); } });
+        A.signInAnonymously(this.auth).catch(() => resolve());
+      });
+      // 오프라인 캐시 (학교망 끊겨도 보관 후 동기화)
+      try { F.enableIndexedDbPersistence(this.db); } catch(e) {}
+      this.ready = true;
+    } catch(e) { console.warn('[Cloud] init 실패:', e && e.message); this.ready = false; }
+    return this.ready;
+  },
+  // 경로 헬퍼: classes/{코드}/students/{이름}/data/{종류}
+  _docRef(cls, name, kind) {
+    return this.F.doc(this.db, 'classes', cls, 'students', name, 'data', kind);
+  },
+  _rosterRef(cls) {
+    return this.F.doc(this.db, 'classes', cls, 'meta', 'roster');
+  },
+  // 명단 저장/불러오기
+  async saveRoster(cls, list) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._rosterRef(cls), { names: list, updated: Date.now() }); } catch(e) { console.warn(e); }
+  },
+  async loadRoster(cls) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._rosterRef(cls)); return s.exists() ? (s.data().names || []) : []; }
+    catch(e) { console.warn(e); return null; }
+  },
+  // 한 학생의 기록/서재/구절 저장
+  async saveStudent(cls, name, kind, arr) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._docRef(cls, name, kind), { items: arr, updated: Date.now() }); }
+    catch(e) { console.warn(e); }
+  },
+  async loadStudent(cls, name, kind) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._docRef(cls, name, kind)); return s.exists() ? (s.data().items || []) : []; }
+    catch(e) { console.warn(e); return null; }
+  },
+  async deleteStudent(cls, name) {
+    if (!this.ready) return;
+    try {
+      await Promise.all(['records','shelf','quotes'].map(k =>
+        this.F.deleteDoc(this._docRef(cls, name, k)).catch(()=>{})));
+    } catch(e) {}
+  },
+  // 반 전체 공개 독서글 모으기 (친구글 탭용)
+  async loadClassSharedRecords(cls) {
+    if (!this.ready) return null;
+    try {
+      const names = await this.loadRoster(cls) || [];
+      const out = [];
+      await Promise.all(names.map(async (nm) => {
+        const recs = await this.loadStudent(cls, nm, 'records');
+        (recs || []).forEach(r => { if (r && r.share) out.push(Object.assign({}, r, { owner: nm })); });
+      }));
+      return out;
+    } catch(e) { console.warn(e); return null; }
+  }
+};
+
 // 학생 목록 관리
 function getStudentList() {
   try { return JSON.parse(localStorage.getItem('student_list_v1') || '[]'); } catch(e) { return []; }
 }
 function addStudentToList(name) {
   const list = getStudentList();
-  if (!list.includes(name)) { list.push(name); localStorage.setItem('student_list_v1', JSON.stringify(list)); }
+  if (!list.includes(name)) {
+    list.push(name);
+    localStorage.setItem('student_list_v1', JSON.stringify(list));
+    // 클라우드에도 명단 반영
+    if (currentClassCode && Cloud.ready) Cloud.saveRoster(currentClassCode, list);
+  }
 }
 
-// 데이터 로드 (학생별)
-function loadStudentData(name) {
+// 데이터 로드 (학생별) — 클라우드가 켜져 있으면 거기서 먼저 받음
+async function loadStudentData(name) {
+  // 1) 로컬에서 먼저 읽기 (오프라인·즉시 표시)
   try { records    = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) { records = []; }
-  // 마이그레이션: 기존 __global 데이터가 있으면 처음 한 번 가져옴
-  if (records.length === 0) {
-    try {
-      const legacy = JSON.parse(localStorage.getItem('reading_records_v3') || '[]');
-      if (legacy.length > 0) { records = legacy; persist(); }
-    } catch(e) {}
-  }
   try { shelfBooks  = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) { shelfBooks = []; }
-  if (shelfBooks.length === 0) {
-    try {
-      const legacy = JSON.parse(localStorage.getItem('reading_shelf_v1') || '[]');
-      if (legacy.length > 0) { shelfBooks = legacy; persistShelf(); }
-    } catch(e) {}
-  }
   try { quoteBooks  = JSON.parse(localStorage.getItem('reading_quotes_v1__' + name) || '[]'); } catch(e) { quoteBooks = []; }
-  if (quoteBooks.length === 0) {
-    try {
-      const legacy = JSON.parse(localStorage.getItem('reading_quotes_v1') || '[]');
-      if (legacy.length > 0) { quoteBooks = legacy; persistQuotes(); }
-    } catch(e) {}
+  // 기존 __global 레거시 1회 이관
+  if (records.length === 0) { try { const l = JSON.parse(localStorage.getItem('reading_records_v3') || '[]'); if (l.length) { records = l; } } catch(e) {} }
+  if (shelfBooks.length === 0) { try { const l = JSON.parse(localStorage.getItem('reading_shelf_v1') || '[]'); if (l.length) { shelfBooks = l; } } catch(e) {} }
+  if (quoteBooks.length === 0) { try { const l = JSON.parse(localStorage.getItem('reading_quotes_v1') || '[]'); if (l.length) { quoteBooks = l; } } catch(e) {} }
+
+  // 2) 클라우드가 켜져 있으면 거기서 받아 덮어씀 (다른 기기 글까지)
+  if (currentClassCode && Cloud.ready) {
+    const [cr, cs, cq] = await Promise.all([
+      Cloud.loadStudent(currentClassCode, name, 'records'),
+      Cloud.loadStudent(currentClassCode, name, 'shelf'),
+      Cloud.loadStudent(currentClassCode, name, 'quotes')
+    ]);
+    if (cr !== null) {
+      // 로컬에만 있고 클라우드엔 없던 글이 있으면 올려줌 (첫 이관)
+      if (cr.length === 0 && records.length > 0) { Cloud.saveStudent(currentClassCode, name, 'records', records); }
+      else { records = cr; try { localStorage.setItem('reading_records_v3__' + name, JSON.stringify(records)); } catch(e) {} }
+    }
+    if (cs !== null) {
+      if (cs.length === 0 && shelfBooks.length > 0) { Cloud.saveStudent(currentClassCode, name, 'shelf', shelfBooks); }
+      else { shelfBooks = cs; try { localStorage.setItem('reading_shelf_v1__' + name, JSON.stringify(shelfBooks)); } catch(e) {} }
+    }
+    if (cq !== null) {
+      if (cq.length === 0 && quoteBooks.length > 0) { Cloud.saveStudent(currentClassCode, name, 'quotes', quoteBooks); }
+      else { quoteBooks = cq; try { localStorage.setItem('reading_quotes_v1__' + name, JSON.stringify(quoteBooks)); } catch(e) {} }
+    }
   }
 }
 
 function persist() {
   try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'records', records);
   updateCount();
 }
 function persistShelf() {
   try { localStorage.setItem('reading_shelf_v1__' + currentStudent, JSON.stringify(shelfBooks)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'shelf', shelfBooks);
 }
 function persistQuotes() {
   try { localStorage.setItem('reading_quotes_v1__' + currentStudent, JSON.stringify(quoteBooks)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'quotes', quoteBooks);
 }
 
 // ── 로그인 함수들 ──
@@ -1249,6 +1366,15 @@ function showLoginOverlay() {
     divider.style.display = 'none';
   }
   document.getElementById('login-name').value = '';
+  // Firebase 설정이 있으면 반코드 입력칸 노출 + 지난 반코드 복원
+  const clsArea = document.getElementById('login-class-area');
+  if (clsArea) {
+    if (Cloud.configured()) {
+      clsArea.style.display = 'block';
+      const last = localStorage.getItem('last_class_v1');
+      if (last) document.getElementById('login-class').value = last;
+    } else { clsArea.style.display = 'none'; }
+  }
   // 명언 새로 표시 + 이름영역 다시 숨김
   showQuoteOnStart();
   document.getElementById('login-name-area').style.display = 'none';
@@ -1274,6 +1400,11 @@ function removeStudentData(name) {
   if (localStorage.getItem('last_student_v1') === name) {
     localStorage.removeItem('last_student_v1');
   }
+  // 클라우드에도 반영
+  if (currentClassCode && Cloud.ready) {
+    Cloud.saveRoster(currentClassCode, list);
+    Cloud.deleteStudent(currentClassCode, name);
+  }
 }
 
 function renameStudent(oldName, newName) {
@@ -1293,6 +1424,15 @@ function renameStudent(oldName, newName) {
   if (localStorage.getItem('last_student_v1') === oldName) {
     localStorage.setItem('last_student_v1', newName);
   }
+  // 클라우드 반영: 명단 교체 + 데이터 이동
+  if (currentClassCode && Cloud.ready) {
+    Cloud.saveRoster(currentClassCode, list);
+    ['records','shelf','quotes'].forEach(async k => {
+      const items = await Cloud.loadStudent(currentClassCode, oldName, k);
+      if (items && items.length) { await Cloud.saveStudent(currentClassCode, newName, k, items); }
+    });
+    Cloud.deleteStudent(currentClassCode, oldName);
+  }
 }
 
 function selectStudent(name) {
@@ -1300,12 +1440,30 @@ function selectStudent(name) {
   doLogin();
 }
 
-function doLogin() {
+async function doLogin() {
   const name = document.getElementById('login-name').value.trim();
   if (!name) { alert('이름을 입력해 주세요!'); return; }
+
+  // 반코드 처리 (Firebase 연동 시)
+  const classInput = document.getElementById('login-class');
+  const cls = classInput ? classInput.value.trim().toLowerCase() : '';
+  if (Cloud.configured() && cls) {
+    const btn = document.querySelector('#login-name-area button.btn-primary');
+    if (btn) { btn.disabled = true; btn.innerHTML = '연결 중...'; }
+    await Cloud.init();
+    currentClassCode = cls;
+    try { localStorage.setItem('last_class_v1', cls); } catch(e) {}
+    // 반 명단을 클라우드에서 받아 로컬에 반영
+    const roster = await Cloud.loadRoster(cls);
+    if (roster && roster.length) {
+      localStorage.setItem('student_list_v1', JSON.stringify(roster));
+    }
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-arrow-right"></i> 시작하기'; }
+  }
+
   currentStudent = name;
   addStudentToList(name);
-  loadStudentData(name);
+  await loadStudentData(name);
   // 상단 배지 업데이트
   document.getElementById('top-name').textContent = name;
   document.getElementById('top-avatar').textContent = name[0];
@@ -1745,7 +1903,7 @@ function showTab(t, btn) {
   btn.classList.add('active');
   if (t === 'list') renderList();
   if (t === 'shelf') renderShelf();
-  if (t === 'friends') renderFriends();
+  if (t === 'friends') { friendCache = null; renderFriends(); }
   if (t === 'quotes') renderQuotes();
   if (t === 'stats') updateStats();
 }
@@ -2141,13 +2299,27 @@ function saveSharedRecord(rec) {
   } catch(e) {}
 }
 
-function renderFriends() {
+let friendCache = null; // 클라우드에서 받은 공개글 캐시
+
+async function renderFriends() {
   const el = document.getElementById('friends-list');
   const dp = document.getElementById('fr-detail-panel');
   if (dp) dp.classList.remove('open');
   if (!el) return;
   const q = (document.getElementById('fr-search')?.value || '').trim().toLowerCase();
-  let shared = collectSharedRecords();
+
+  // 클라우드가 켜져 있으면 반 전체 공개글을 받아옴 (다른 기기 친구 포함)
+  let shared;
+  if (currentClassCode && Cloud.ready) {
+    if (friendCache === null) {
+      el.innerHTML = '<div class="empty-state"><div style="font-size:30px;margin-bottom:10px;">⏳</div>반 친구들의 글을 불러오는 중...</div>';
+      const cloud = await Cloud.loadClassSharedRecords(currentClassCode);
+      friendCache = cloud || [];
+    }
+    shared = friendCache.slice();
+  } else {
+    shared = collectSharedRecords(); // 같은 기기 범위 (Firebase 미설정 시)
+  }
   if (q) shared = shared.filter(r =>
     (r.title||'').toLowerCase().includes(q) || (r.owner||'').toLowerCase().includes(q));
 
@@ -2213,25 +2385,42 @@ function friendCard(r) {
 }
 
 function findSharedRecord(id, owner) {
+  if (currentClassCode && Cloud.ready && friendCache) {
+    return friendCache.find(r => r.id === id && r.owner === owner);
+  }
   return collectSharedRecords().find(r => r.id === id && r.owner === owner);
 }
 
-function likeFriend(id, owner) {
+// 좋아요·응원을 그 글 주인의 클라우드 기록에 반영
+async function saveSharedRecordCloud(rec) {
+  if (!(currentClassCode && Cloud.ready)) return;
+  const recs = await Cloud.loadStudent(currentClassCode, rec.owner, 'records');
+  if (!recs) return;
+  const idx = recs.findIndex(r => r.id === rec.id);
+  if (idx >= 0) {
+    recs[idx].likes = rec.likes; recs[idx].cheers = rec.cheers;
+    await Cloud.saveStudent(currentClassCode, rec.owner, 'records', recs);
+  }
+}
+
+async function likeFriend(id, owner) {
   const r = findSharedRecord(id, owner);
   if (!r) return;
   r.likes = (r.likes || 0) + 1;
-  saveSharedRecord(r);
+  if (currentClassCode && Cloud.ready) await saveSharedRecordCloud(r);
+  else saveSharedRecord(r);
   renderFriends();
 }
 
-function cheerFriend(id, owner) {
+async function cheerFriend(id, owner) {
   const r = findSharedRecord(id, owner);
   if (!r) return;
   const msg = prompt('친구에게 한 줄 응원을 남겨주세요 🙂', '');
   if (!msg || !msg.trim()) return;
   r.cheers = r.cheers || [];
   r.cheers.push(msg.trim().slice(0, 40));
-  saveSharedRecord(r);
+  if (currentClassCode && Cloud.ready) await saveSharedRecordCloud(r);
+  else saveSharedRecord(r);
   renderFriends();
 }
 
@@ -2558,16 +2747,22 @@ async function updateStats() {
 }
 
 // 앱 시작: 로그인 오버레이 표시
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   showQuoteOnStart(); // 첫 명언 표시
+  // 지난 반코드 복원 + 클라우드 초기화
+  const lastClass = localStorage.getItem('last_class_v1');
+  if (Cloud.configured() && lastClass) {
+    currentClassCode = lastClass;
+    await Cloud.init();
+  }
   // 마지막 로그인 학생 자동 복원
   const lastStudent = localStorage.getItem('last_student_v1');
   if (lastStudent) {
     currentStudent = lastStudent;
-    loadStudentData(lastStudent);
     document.getElementById('top-name').textContent = lastStudent;
     document.getElementById('top-avatar').textContent = lastStudent[0];
     document.getElementById('login-overlay').style.display = 'none';
+    await loadStudentData(lastStudent);
     updateCount();
     updateStats();
   } else {
@@ -2575,11 +2770,11 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-// persist에서 마지막 학생 저장
-const _origPersist = persist;
+// persist에서 마지막 학생 저장 (클라우드 반영 포함)
 function persist() {
   try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
   try { localStorage.setItem('last_student_v1', currentStudent); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'records', records);
   updateCount();
 }
 </script>
