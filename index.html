@@ -434,6 +434,7 @@
     <button class="tab-btn active" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
     <button class="tab-btn" onclick="showTab('shelf', this)"><i class="ti ti-books"></i> 나의 서재</button>
     <button class="tab-btn" onclick="showTab('list', this)"><i class="ti ti-list"></i> 독서 기록 목록</button>
+    <button class="tab-btn" onclick="showTab('friends', this)">🧑‍🤝‍🧑 우리 반 글</button>
     <button class="tab-btn" onclick="showTab('quotes', this)"><i class="ti ti-quote"></i> 인상 깊은 구절</button>
     <button class="tab-btn" onclick="showTab('stats', this)"><i class="ti ti-chart-bar"></i> 통계</button>
   </div>
@@ -554,10 +555,10 @@
     <!-- 완독 미만 / 완독 이후 모드 전환 -->
     <div class="mode-switch">
       <button class="mode-switch-btn active" id="ms-before" onclick="setReadMode('before')">
-        <i class="ti ti-book"></i> 완독 1회 미만
+        <i class="ti ti-book"></i> 읽는 중
       </button>
       <button class="mode-switch-btn" id="ms-after" onclick="setReadMode('after')">
-        <i class="ti ti-book-2"></i> 완독 1회 이후 (톺아보기)
+        <i class="ti ti-book-2"></i> 다 읽고 되돌아보기
       </button>
     </div>
 
@@ -565,46 +566,60 @@
     <div id="mode-before">
       <div class="card">
         <div class="session-header session-header-2">
-          <div class="sh-title">완독 전 — 읽으면서 기록하기</div>
-          <div class="sh-desc">책을 처음 읽는 중이에요. 인상 깊은 부분과 중심내용을 적어보세요.</div>
+          <div class="sh-title">📖 오늘 읽은 만큼 기록하기</div>
+          <div class="sh-desc">하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!</div>
+        </div>
+        <label>오늘은 몇 쪽까지 읽었나요? (선택)</label>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <input type="text" id="b-today-page" placeholder="예) 80" inputmode="numeric" style="margin-bottom:0; width:100px;">
+          <span style="font-size:13px; color:var(--text-secondary);">쪽까지</span>
         </div>
         <label>인상 깊은 구절(문장) 또는 내용</label>
-        <textarea id="b-impressive" placeholder="읽으면서 마음에 남는 구절이나 내용을 적어보세요." style="min-height:80px;"></textarea>
+        <textarea id="b-impressive" placeholder="오늘 읽으면서 마음에 남는 구절이나 내용을 적어보세요." style="min-height:72px;"></textarea>
         <label>중심내용</label>
-        <textarea id="b-main" placeholder="오늘 읽은 부분의 중심내용은 무엇인가요?" style="min-height:80px;"></textarea>
+        <textarea id="b-main" placeholder="오늘 읽은 부분은 무슨 내용이었나요?" style="min-height:72px;"></textarea>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn-primary" onclick="saveBeforeEntry()"><i class="ti ti-device-floppy"></i> 오늘 기록 저장</button>
+        </div>
       </div>
-      <div class="btn-row">
-        <button class="btn-primary" onclick="saveBeforeRecord()"><i class="ti ti-device-floppy"></i> 기록 저장</button>
+
+      <!-- 날짜별로 쌓인 기록 -->
+      <div class="card" id="b-entries-card" style="display:none;">
+        <div class="card-title">📅 지금까지 읽은 날들</div>
+        <div id="b-entries-list"></div>
       </div>
     </div>
 
     <!-- ===== 완독 1회 이후 영역 (기존 5회차) ===== -->
     <div id="mode-after" style="display:none;">
+    <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:1rem;">
+      책을 다 읽었네요! 이제 <b>1번부터 5번까지</b> 차근차근 다시 살펴볼 거예요. 하루에 다 안 해도 괜찮아요 🙂
+    </div>
     <!-- 회차 탭 -->
     <div class="session-tabs">
       <button class="session-tab active" data-s="0" onclick="showSession(0)">
-        <span class="s-num">1회차</span>
-        <span class="s-label">구성 단계<br>요약</span>
+        <span class="s-num">1번</span>
+        <span class="s-label">이야기<br>순서</span>
         <span class="done-dot"></span>
       </button>
       <button class="session-tab" data-s="1" onclick="showSession(1)">
-        <span class="s-num">2회차</span>
-        <span class="s-label">주요 사건<br>간추리기</span>
+        <span class="s-num">2번</span>
+        <span class="s-label">무슨 일이<br>있었나</span>
         <span class="done-dot"></span>
       </button>
       <button class="session-tab" data-s="2" onclick="showSession(2)">
-        <span class="s-num">3회차</span>
-        <span class="s-label">인물 감정·<br>행동 변화</span>
+        <span class="s-num">3번</span>
+        <span class="s-label">인물의<br>마음 변화</span>
         <span class="done-dot"></span>
       </button>
       <button class="session-tab" data-s="3" onclick="showSession(3)">
-        <span class="s-num">4회차</span>
-        <span class="s-label">인상 깊은<br>내용·인물</span>
+        <span class="s-num">4번</span>
+        <span class="s-label">기억에<br>남는 것</span>
         <span class="done-dot"></span>
       </button>
       <button class="session-tab" data-s="4" onclick="showSession(4)">
-        <span class="s-num">5회차</span>
-        <span class="s-label">전체 느낌<br>과 평가</span>
+        <span class="s-num">5번</span>
+        <span class="s-label">내 생각<br>·별점</span>
         <span class="done-dot"></span>
       </button>
     </div>
@@ -613,40 +628,40 @@
     <div id="session-0" class="session-panel active">
       <div class="card">
         <div class="session-header session-header-0">
-          <div class="sh-title">1회차 — 이야기의 구성 단계에 따른 요약</div>
-          <div class="sh-desc">이야기를 5단계로 나눠서 각 단계의 내용을 정리해 보세요.</div>
+          <div class="sh-title">1번 · 이야기 순서대로 정리하기</div>
+          <div class="sh-desc">이야기를 처음부터 끝까지 순서대로 떠올려 보세요. 칸마다 한두 문장이면 충분해요!</div>
         </div>
         <div class="steps-grid">
           <div class="step-item">
-            <div class="step-label">발단</div>
+            <div class="step-label">처음</div>
             <div class="step-dot filled" id="dot-0">1</div>
-            <textarea class="step-textarea" id="step-0" placeholder="이야기가 시작되는 부분" oninput="updateDot(0)"></textarea>
+            <textarea class="step-textarea" id="step-0" placeholder="이야기가 어떻게 시작됐나요?" oninput="updateDot(0)"></textarea>
           </div>
           <div class="step-item">
-            <div class="step-label">전개</div>
+            <div class="step-label">일이 생겨요</div>
             <div class="step-dot" id="dot-1">2</div>
-            <textarea class="step-textarea" id="step-1" placeholder="사건이 펼쳐지는 부분" oninput="updateDot(1)"></textarea>
+            <textarea class="step-textarea" id="step-1" placeholder="무슨 일이 일어나기 시작했나요?" oninput="updateDot(1)"></textarea>
           </div>
           <div class="step-item">
-            <div class="step-label">위기</div>
+            <div class="step-label">큰일이 나요</div>
             <div class="step-dot" id="dot-2">3</div>
-            <textarea class="step-textarea" id="step-2" placeholder="가장 긴장되는 부분" oninput="updateDot(2)"></textarea>
+            <textarea class="step-textarea" id="step-2" placeholder="가장 걱정되는 일은?" oninput="updateDot(2)"></textarea>
           </div>
           <div class="step-item">
-            <div class="step-label">절정</div>
+            <div class="step-label">가장 두근두근</div>
             <div class="step-dot" id="dot-3">4</div>
-            <textarea class="step-textarea" id="step-3" placeholder="사건이 최고조인 부분" oninput="updateDot(3)"></textarea>
+            <textarea class="step-textarea" id="step-3" placeholder="가장 긴장되는 장면은?" oninput="updateDot(3)"></textarea>
           </div>
           <div class="step-item">
-            <div class="step-label">결말</div>
+            <div class="step-label">끝</div>
             <div class="step-dot" id="dot-4">5</div>
-            <textarea class="step-textarea" id="step-4" placeholder="이야기가 끝나는 부분" oninput="updateDot(4)"></textarea>
+            <textarea class="step-textarea" id="step-4" placeholder="이야기가 어떻게 끝났나요?" oninput="updateDot(4)"></textarea>
           </div>
         </div>
       </div>
       <div class="btn-row">
         <button class="btn-sm" onclick="showSession(1)">다음 회차 →</button>
-        <button class="btn-primary" onclick="saveSession(0)"><i class="ti ti-device-floppy"></i> 1회차 저장</button>
+        <button class="btn-primary" onclick="saveSession(0)"><i class="ti ti-device-floppy"></i> 1번 저장</button>
       </div>
     </div>
 
@@ -654,22 +669,22 @@
     <div id="session-1" class="session-panel">
       <div class="card">
         <div class="session-header session-header-1">
-          <div class="sh-title">2회차 — 주요 사건 및 내용 간추리기</div>
-          <div class="sh-desc">책에서 일어난 중요한 사건들을 순서대로 정리해 보세요.</div>
+          <div class="sh-title">2번 · 무슨 일이 있었나요?</div>
+          <div class="sh-desc">책에서 일어난 중요한 일을 순서대로 떠올려 보세요. <span style="opacity:0.8;">예: 잎싹이 양계장을 나왔어요 → 알을 품었어요 → 아기 오리를 키웠어요</span></div>
         </div>
-        <label>주요 사건 1</label>
-        <textarea id="s2-event1" placeholder="첫 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
-        <label>주요 사건 2</label>
-        <textarea id="s2-event2" placeholder="두 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
-        <label>주요 사건 3</label>
-        <textarea id="s2-event3" placeholder="세 번째 중요한 사건은 무엇인가요?" style="min-height:64px;"></textarea>
-        <label>전체 내용 간추리기</label>
-        <textarea id="s2-summary" placeholder="위의 사건들을 바탕으로 책의 전체 내용을 간단하게 정리해 보세요." style="min-height:80px;"></textarea>
+        <label>① 먼저 어떤 일이 있었나요?</label>
+        <textarea id="s2-event1" placeholder="가장 먼저 일어난 중요한 일" style="min-height:60px;"></textarea>
+        <label>② 그다음에는요?</label>
+        <textarea id="s2-event2" placeholder="그다음에 일어난 일" style="min-height:60px;"></textarea>
+        <label>③ 또 어떤 일이 있었나요?</label>
+        <textarea id="s2-event3" placeholder="그다음에 일어난 일 (없으면 비워도 돼요)" style="min-height:60px;"></textarea>
+        <label>이 책을 친구에게 짧게 이야기해 준다면?</label>
+        <textarea id="s2-summary" placeholder="위에서 쓴 일들을 이어서 '이 책은 ~한 이야기예요'처럼 짧게 써 보세요." style="min-height:72px;"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn-sm" onclick="showSession(0)">← 이전 회차</button>
         <button class="btn-sm" onclick="showSession(2)">다음 회차 →</button>
-        <button class="btn-primary" onclick="saveSession(1)"><i class="ti ti-device-floppy"></i> 2회차 저장</button>
+        <button class="btn-primary" onclick="saveSession(1)"><i class="ti ti-device-floppy"></i> 2번 저장</button>
       </div>
     </div>
 
@@ -677,29 +692,29 @@
     <div id="session-2" class="session-panel">
       <div class="card">
         <div class="session-header session-header-2">
-          <div class="sh-title">3회차 — 인물들의 감정 또는 행동 변화와 관련 사건</div>
-          <div class="sh-desc">등장인물들이 어떻게 변화했는지, 그 이유가 된 사건은 무엇인지 써 보세요.</div>
+          <div class="sh-title">3번 · 인물의 마음이 어떻게 바뀌었나요?</div>
+          <div class="sh-desc">책 속 인물의 마음이나 행동이 어떻게 달라졌는지, 왜 그렇게 됐는지 생각해 보세요.</div>
         </div>
-        <label>인물 이름 1</label>
+        <label>누구에 대해 쓸까요?</label>
         <input type="text" id="s3-char1" placeholder="예) 잎싹">
-        <label>감정 또는 행동 변화</label>
-        <textarea id="s3-change1" placeholder="이 인물의 감정이나 행동이 어떻게 바뀌었나요?" style="min-height:64px;"></textarea>
-        <label>변화와 관련된 사건</label>
-        <textarea id="s3-event1" placeholder="그런 변화가 일어나게 된 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+        <label>마음이나 행동이 어떻게 바뀌었나요?</label>
+        <textarea id="s3-change1" placeholder="예) 처음엔 무서워했는데 나중에는 용감해졌어요" style="min-height:60px;"></textarea>
+        <label>왜 그렇게 바뀌었을까요? (어떤 일 때문에?)</label>
+        <textarea id="s3-event1" placeholder="예) 아기 오리를 지키려고 마음먹었기 때문이에요" style="min-height:60px;"></textarea>
 
         <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
 
-        <label>인물 이름 2 (선택)</label>
+        <label>또 다른 인물도 있나요? (없으면 비워도 돼요)</label>
         <input type="text" id="s3-char2" placeholder="예) 나그네">
-        <label>감정 또는 행동 변화</label>
-        <textarea id="s3-change2" placeholder="이 인물의 감정이나 행동이 어떻게 바뀌었나요?" style="min-height:64px;"></textarea>
-        <label>변화와 관련된 사건</label>
-        <textarea id="s3-event2" placeholder="그런 변화가 일어나게 된 사건은 무엇인가요?" style="min-height:64px;"></textarea>
+        <label>마음이나 행동이 어떻게 바뀌었나요?</label>
+        <textarea id="s3-change2" placeholder="예) ~" style="min-height:60px;"></textarea>
+        <label>왜 그렇게 바뀌었을까요?</label>
+        <textarea id="s3-event2" placeholder="예) ~" style="min-height:60px;"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn-sm" onclick="showSession(1)">← 이전 회차</button>
         <button class="btn-sm" onclick="showSession(3)">다음 회차 →</button>
-        <button class="btn-primary" onclick="saveSession(2)"><i class="ti ti-device-floppy"></i> 3회차 저장</button>
+        <button class="btn-primary" onclick="saveSession(2)"><i class="ti ti-device-floppy"></i> 3번 저장</button>
       </div>
     </div>
 
@@ -707,25 +722,25 @@
     <div id="session-3" class="session-panel">
       <div class="card">
         <div class="session-header session-header-3">
-          <div class="sh-title">4회차 — 인상 깊은 내용이나 사건·인물과 이유</div>
-          <div class="sh-desc">가장 기억에 남는 내용, 사건, 인물을 골라 그 이유와 함께 써 보세요.</div>
+          <div class="sh-title">4번 · 기억에 남는 것은 무엇인가요?</div>
+          <div class="sh-desc">가장 기억에 남는 장면이나 인물을 고르고, 왜 그런지 이유도 써 보세요.</div>
         </div>
-        <label>인상 깊은 내용 또는 사건</label>
-        <textarea id="s4-content" placeholder="가장 기억에 남는 장면이나 사건을 써 보세요." style="min-height:72px;"></textarea>
-        <label>그 이유</label>
-        <textarea id="s4-reason1" placeholder="왜 그 장면이나 사건이 인상 깊었나요?" style="min-height:64px;"></textarea>
+        <label>가장 기억에 남는 장면이나 일은?</label>
+        <textarea id="s4-content" placeholder="예) 잎싹이 아기 오리를 처음 만난 장면" style="min-height:64px;"></textarea>
+        <label>왜 기억에 남았나요?</label>
+        <textarea id="s4-reason1" placeholder="예) 너무 따뜻하고 감동적이어서요" style="min-height:60px;"></textarea>
 
         <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
 
-        <label>인상 깊은 인물</label>
+        <label>가장 기억에 남는 인물은?</label>
         <input type="text" id="s4-char" placeholder="예) 잎싹">
-        <label>그 이유</label>
-        <textarea id="s4-reason2" placeholder="왜 그 인물이 인상 깊었나요? 어떤 점이 마음에 남았나요?" style="min-height:64px;"></textarea>
+        <label>왜 그 인물이 기억에 남았나요?</label>
+        <textarea id="s4-reason2" placeholder="예) 끝까지 포기하지 않아서 멋있었어요" style="min-height:60px;"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn-sm" onclick="showSession(2)">← 이전 회차</button>
         <button class="btn-sm" onclick="showSession(4)">다음 회차 →</button>
-        <button class="btn-primary" onclick="saveSession(3)"><i class="ti ti-device-floppy"></i> 4회차 저장</button>
+        <button class="btn-primary" onclick="saveSession(3)"><i class="ti ti-device-floppy"></i> 4번 저장</button>
       </div>
     </div>
 
@@ -733,16 +748,16 @@
     <div id="session-4" class="session-panel">
       <div class="card">
         <div class="session-header session-header-4">
-          <div class="sh-title">5회차 — 전체 책에 대한 느낌과 평가</div>
-          <div class="sh-desc">책을 다 읽고 나서 든 생각과 느낌을 자유롭게 써 보세요.</div>
+          <div class="sh-title">5번 · 내 생각과 느낌 (마무리)</div>
+          <div class="sh-desc">책을 다 읽고 든 생각을 자유롭게 써 보세요. 정답은 없어요!</div>
         </div>
-        <label>이 책에서 가장 중요한 메시지나 주제는 무엇인가요?</label>
-        <textarea id="s5-theme" placeholder="작가가 이 책을 통해 전달하려는 것은 무엇일까요?" style="min-height:72px;"></textarea>
-        <label>책을 읽고 나서 든 생각이나 느낌</label>
-        <textarea id="s5-feeling" placeholder="어떤 감정을 느꼈나요? 무엇을 새롭게 알게 되었나요?" style="min-height:72px;"></textarea>
-        <label>이 책을 다른 친구에게 추천하고 싶나요? 그 이유는?</label>
-        <textarea id="s5-recommend" placeholder="추천하고 싶다면 그 이유를, 추천하고 싶지 않다면 그 이유도 써 보세요." style="min-height:72px;"></textarea>
-        <label style="margin-bottom:8px;">이 책의 별점은?</label>
+        <label>이 책이 알려주고 싶은 것은 무엇일까요?</label>
+        <textarea id="s5-theme" placeholder="예) 포기하지 않으면 꿈을 이룰 수 있다" style="min-height:64px;"></textarea>
+        <label>책을 읽고 어떤 생각이나 느낌이 들었나요?</label>
+        <textarea id="s5-feeling" placeholder="예) 잎싹이 대단하다고 느꼈고, 나도 용기를 내고 싶어졌어요" style="min-height:64px;"></textarea>
+        <label>친구에게 이 책을 추천하고 싶나요? 왜요?</label>
+        <textarea id="s5-recommend" placeholder="예) 추천해요! 감동적이고 재미있거든요" style="min-height:64px;"></textarea>
+        <label style="margin-bottom:8px;">이 책은 별 몇 개?</label>
         <div class="star-row" id="stars">
           <span class="star" data-v="1">★</span>
           <span class="star" data-v="2">★</span>
@@ -753,7 +768,17 @@
       </div>
       <div class="btn-row">
         <button class="btn-sm" onclick="showSession(3)">← 이전 회차</button>
-        <button class="btn-primary" onclick="saveSession(4)"><i class="ti ti-device-floppy"></i> 5회차 저장</button>
+        <button class="btn-primary" onclick="saveSession(4)"><i class="ti ti-device-floppy"></i> 5번 저장</button>
+      </div>
+    </div>
+
+    <div class="card" style="background:var(--c2); border-color:#8FD4BE;">
+      <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:0;">
+        <input type="checkbox" id="share-toggle" style="width:20px; height:20px; cursor:pointer; margin:0;">
+        <span style="font-size:14px; font-weight:700; color:var(--c2t);">친구에게 보여주기</span>
+      </label>
+      <div style="font-size:12px; color:var(--c2t); opacity:0.8; margin-top:6px; padding-left:30px;">
+        켜면 이 책 기록이 <b>'우리 반 글'</b>에 올라가 친구들이 볼 수 있어요. 끄면 나만 봐요.
       </div>
     </div>
 
@@ -812,6 +837,25 @@
     </div>
   </div>
 
+
+  <!-- 우리 반 글 (친구 글 공유) -->
+  <div id="tab-friends" class="panel">
+    <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
+      친구들이 <b>"친구에게 보여주기"를 켠 글</b>만 여기에 보여요. 친구 글을 읽고 👍 좋아요와 💬 응원을 남겨보세요!
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+      <button class="shelf-filter-btn active" id="fr-f-recent" onclick="setFriendFilter('recent')">최근 글</button>
+      <button class="shelf-filter-btn" id="fr-f-book" onclick="setFriendFilter('book')">책별로</button>
+      <button class="shelf-filter-btn" id="fr-f-friend" onclick="setFriendFilter('friend')">친구별로</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="fr-search" placeholder="책 제목, 친구 이름으로 찾기..." oninput="renderFriends()">
+    </div>
+    <div class="wrapper" id="fr-wrapper">
+      <div id="friends-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      <div class="detail-overlay" id="fr-detail-panel"></div>
+    </div>
+  </div>
 
   <!-- 인상 깊은 구절 -->
   <div id="tab-quotes" class="panel">
@@ -878,7 +922,7 @@
     <!-- ===== 학급 관리 (상시 표시) ===== -->
     <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:2px solid var(--border-md);">
       <div style="font-size:13px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; display:flex; align-items:center; gap:7px;">
-        <i class="ti ti-users"></i> 학급 관리
+        🧑‍🤝‍🧑 학급 관리
       </div>
 
       <div class="card">
@@ -1082,18 +1126,58 @@ function updatePageProgress() {
 }
 
 // 완독 전 기록 저장
-function saveBeforeRecord() {
+// 오늘 읽은 기록을 날짜별로 추가
+function saveBeforeEntry() {
   const title = document.getElementById('f-title').value.trim();
   if (!title) { alert('먼저 책 제목을 입력해 주세요!'); return; }
+  const page = document.getElementById('b-today-page').value.trim();
+  const impressive = document.getElementById('b-impressive').value.trim();
+  const main = document.getElementById('b-main').value.trim();
+  if (!impressive && !main && !page) { alert('오늘 읽은 내용을 적어주세요!'); return; }
+  const today = new Date().toLocaleDateString('ko-KR'); // 2026. 12. 1.
+  beforeEntries.unshift({ date: today, page, impressive, main });
   saveDraft();
-  const read = document.getElementById('read-pages').value.trim();
-  showToast(`✅ "${title}" 완독 전 기록 저장됐어요!${read ? ' ('+read+'쪽까지)' : ''}`);
+  renderBeforeEntries();
+  // 입력칸 비우기 (다음 날 새로 쓸 수 있게)
+  document.getElementById('b-today-page').value = '';
+  document.getElementById('b-impressive').value = '';
+  document.getElementById('b-main').value = '';
+  // 읽은 쪽수 진행 표시도 갱신
+  if (page) { document.getElementById('read-pages').value = page; updatePageProgress(); }
+  showToast(`✅ ${today} 기록 저장! 지금까지 ${beforeEntries.length}번 기록했어요`);
+}
+
+// 날짜별 기록 목록 렌더
+function renderBeforeEntries() {
+  const card = document.getElementById('b-entries-card');
+  const list = document.getElementById('b-entries-list');
+  if (!card || !list) return;
+  if (!beforeEntries.length) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  list.innerHTML = beforeEntries.map((en, i) => `
+    <div style="padding:12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:10px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:700;color:var(--c3t);">📅 ${en.date}${en.page?` · ${en.page}쪽까지`:''}</span>
+        <button onclick="deleteBeforeEntry(${i})" style="font-size:11px;padding:2px 8px;border-radius:6px;border:0.5px solid #f7c1c1;background:transparent;color:#A32D2D;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">삭제</button>
+      </div>
+      ${en.impressive?`<div style="font-size:13px;line-height:1.6;margin-bottom:4px;"><b style="font-size:11px;color:var(--text-secondary);">💬 인상 깊은 내용 </b><br>${en.impressive}</div>`:''}
+      ${en.main?`<div style="font-size:13px;line-height:1.6;"><b style="font-size:11px;color:var(--text-secondary);">📝 중심내용 </b><br>${en.main}</div>`:''}
+    </div>
+  `).join('');
+}
+
+function deleteBeforeEntry(i) {
+  if (!confirm('이 날의 기록을 삭제할까요?')) return;
+  beforeEntries.splice(i, 1);
+  saveDraft();
+  renderBeforeEntries();
 }
 
 let currentStudent = null; // 현재 로그인한 학생 이름
 let records = [];
 let shelfBooks = [];
 let quoteBooks = [];
+let beforeEntries = []; // 완독 전, 날짜별 기록 [{date,page,impressive,main}]
 let rating = 0;
 let currentSession = 0;
 
@@ -1258,7 +1342,7 @@ function getStudentSummary(name) {
     const sessions = [0,1,2,3,4].filter(i => checkSessionDone(r, i)).length;
     totalSessions += sessions;
     if (sessions >= 5) doneBooks++;
-    else if (sessions > 0 || (r.before && (r.before.impressive || r.before.main))) readingBooks++;
+    else if (sessions > 0 || (r.beforeEntries && r.beforeEntries.length) || (r.before && (r.before.impressive || r.before.main))) readingBooks++;
   });
   // 서재 기준 읽은 책/읽는 중
   const shelfDone = shelf.filter(b => b.cat === 'done').length;
@@ -1661,6 +1745,7 @@ function showTab(t, btn) {
   btn.classList.add('active');
   if (t === 'list') renderList();
   if (t === 'shelf') renderShelf();
+  if (t === 'friends') renderFriends();
   if (t === 'quotes') renderQuotes();
   if (t === 'stats') updateStats();
 }
@@ -1767,20 +1852,19 @@ function collectFormData() {
     },
     readPages: document.getElementById('read-pages').value.trim(),
     readMode: readMode,
-    before: {
-      impressive: document.getElementById('b-impressive').value.trim(),
-      main: document.getElementById('b-main').value.trim()
-    },
+    beforeEntries: beforeEntries.slice(),
     steps:   [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
     s2: { event1: document.getElementById('s2-event1').value.trim(), event2: document.getElementById('s2-event2').value.trim(), event3: document.getElementById('s2-event3').value.trim(), summary: document.getElementById('s2-summary').value.trim() },
     s3: { char1: document.getElementById('s3-char1').value.trim(), change1: document.getElementById('s3-change1').value.trim(), event1: document.getElementById('s3-event1').value.trim(), char2: document.getElementById('s3-char2').value.trim(), change2: document.getElementById('s3-change2').value.trim(), event2: document.getElementById('s3-event2').value.trim() },
     s4: { content: document.getElementById('s4-content').value.trim(), reason1: document.getElementById('s4-reason1').value.trim(), char: document.getElementById('s4-char').value.trim(), reason2: document.getElementById('s4-reason2').value.trim() },
     s5: { theme: document.getElementById('s5-theme').value.trim(), feeling: document.getElementById('s5-feeling').value.trim(), recommend: document.getElementById('s5-recommend').value.trim() },
-    rating
+    rating,
+    share: document.getElementById('share-toggle')?.checked || false
   };
 }
 
 function applyFormData(d) {
+  if (d.share !== undefined) { const t = document.getElementById('share-toggle'); if (t) t.checked = !!d.share; }
   if (d.title)     document.getElementById('f-title').value = d.title;
   if (d.author)    document.getElementById('f-author').value = d.author;
   if (d.publisher) document.getElementById('f-pub').value = d.publisher;
@@ -1801,10 +1885,15 @@ function applyFormData(d) {
     updateBookInfoSummary();
   }
   if (d.readPages) { document.getElementById('read-pages').value = d.readPages; updatePageProgress(); }
-  if (d.before) {
-    if (d.before.impressive) document.getElementById('b-impressive').value = d.before.impressive;
-    if (d.before.main) document.getElementById('b-main').value = d.before.main;
+  // 날짜별 완독 전 기록 복원 (구버전 before 객체도 호환)
+  beforeEntries = [];
+  if (Array.isArray(d.beforeEntries)) {
+    beforeEntries = d.beforeEntries.slice();
+  } else if (d.before && (d.before.impressive || d.before.main)) {
+    // 예전 단일 기록을 날짜 없는 항목 1개로 이관
+    beforeEntries = [{ date: '이전 기록', page: '', impressive: d.before.impressive || '', main: d.before.main || '' }];
   }
+  renderBeforeEntries();
   if (d.readMode) setReadMode(d.readMode); else autoSelectReadMode();
   if (d.steps)     d.steps.forEach((s,i) => { document.getElementById('step-'+i).value = s; updateDot(i); });
   if (d.s2) { ['event1','event2','event3','summary'].forEach(k => { if(d.s2[k]) document.getElementById('s2-'+k).value = d.s2[k]; }); }
@@ -1819,7 +1908,7 @@ function applyFormData(d) {
 }
 
 // 회차별 저장 버튼 핸들러
-const SESSION_SAVE_LABELS = ['1회차 (구성 단계)', '2회차 (주요 사건)', '3회차 (인물 변화)', '4회차 (인상 깊은 내용)', '5회차 (전체 느낌)'];
+const SESSION_SAVE_LABELS = ['1번 (이야기 순서)', '2번 (무슨 일이)', '3번 (마음 변화)', '4번 (기억에 남는 것)', '5번 (내 생각)'];
 
 // ── 서재 자동 연동 ──
 function syncToShelf(title, cat, author, publisher) {
@@ -1915,10 +2004,7 @@ function saveRecord() {
       manualTimes: document.getElementById('p-manual-times').value.trim()
     },
     readPages: document.getElementById('read-pages').value.trim(),
-    before: {
-      impressive: document.getElementById('b-impressive').value.trim(),
-      main: document.getElementById('b-main').value.trim()
-    },
+    beforeEntries: beforeEntries.slice(),
     // 1회차
     steps: [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
     // 2회차
@@ -1951,6 +2037,9 @@ function saveRecord() {
       recommend: document.getElementById('s5-recommend').value.trim()
     },
     rating,
+    share: document.getElementById('share-toggle')?.checked || false,
+    likes: 0,
+    cheers: [],
     date: new Date().toLocaleDateString('ko-KR'),
     doneSessions: getSessionDone().filter(Boolean).length
   };
@@ -1971,7 +2060,7 @@ function saveRecord() {
 function resetForm() {
   ['f-title','f-author','f-pub','f-pages','f-name',
    'p-toc','p-guess','p-completed','p-manual-pages','p-manual-times','p-pages-ref',
-   'read-pages','b-impressive','b-main',
+   'read-pages','b-today-page','b-impressive','b-main',
    's2-event1','s2-event2','s2-event3','s2-summary',
    's3-char1','s3-change1','s3-event1','s3-char2','s3-change2','s3-event2',
    's4-content','s4-reason1','s4-char','s4-reason2',
@@ -1995,11 +2084,198 @@ function resetForm() {
   });
   rating = 0;
   document.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
+  const shareT = document.getElementById('share-toggle'); if (shareT) shareT.checked = false;
+  beforeEntries = [];
+  renderBeforeEntries();
   showSession(0);
   updateProgress();
 }
 
 function starsHTML(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+
+// ───────── 우리 반 글 (친구 글 공유) ─────────
+let friendFilter = 'recent';
+
+function setFriendFilter(f) {
+  friendFilter = f;
+  ['recent','book','friend'].forEach(x => {
+    const b = document.getElementById('fr-f-'+x);
+    if (b) b.classList.toggle('active', x === f);
+  });
+  renderFriends();
+}
+
+// 같은 기기 안의 모든 학생 중 '공개(share)'된 글 모으기
+// (나중에 Firebase를 붙이면 이 함수만 서버 조회로 교체)
+function collectSharedRecords() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || key.indexOf('reading_records_v3__') !== 0) continue;
+      const owner = key.substring('reading_records_v3__'.length);
+      let recs = [];
+      try { recs = JSON.parse(localStorage.getItem(key) || '[]'); } catch(e) {}
+      recs.forEach(r => { if (r && r.share) out.push(Object.assign({}, r, { owner })); });
+    }
+  } catch(e) {}
+  return out;
+}
+
+function saveSharedRecord(rec) {
+  // 친구 글(좋아요·응원)을 그 글 주인의 저장소에 반영
+  const key = 'reading_records_v3__' + rec.owner;
+  try {
+    let recs = JSON.parse(localStorage.getItem(key) || '[]');
+    const idx = recs.findIndex(r => r.id === rec.id);
+    if (idx >= 0) {
+      recs[idx].likes = rec.likes;
+      recs[idx].cheers = rec.cheers;
+      localStorage.setItem(key, JSON.stringify(recs));
+      // 내 글이면 메모리에도 반영
+      if (rec.owner === currentStudent) {
+        const mi = records.findIndex(r => r.id === rec.id);
+        if (mi >= 0) { records[mi].likes = rec.likes; records[mi].cheers = rec.cheers; }
+      }
+    }
+  } catch(e) {}
+}
+
+function renderFriends() {
+  const el = document.getElementById('friends-list');
+  const dp = document.getElementById('fr-detail-panel');
+  if (dp) dp.classList.remove('open');
+  if (!el) return;
+  const q = (document.getElementById('fr-search')?.value || '').trim().toLowerCase();
+  let shared = collectSharedRecords();
+  if (q) shared = shared.filter(r =>
+    (r.title||'').toLowerCase().includes(q) || (r.owner||'').toLowerCase().includes(q));
+
+  if (shared.length === 0) {
+    const emptyMsg = q ? '찾는 글이 없어요.' : '아직 공개된 친구 글이 없어요.<br>독서 기록을 저장할 때 “친구에게 보여주기”를 켜면 여기에 올라와요!';
+    el.innerHTML = `<div class="empty-state"><div style="font-size:40px;margin-bottom:12px;">🧑‍🤝‍🧑</div>${emptyMsg}</div>`;
+    return;
+  }
+
+  if (friendFilter === 'recent') {
+    const sorted = [...shared].sort((a,b) => (b.id||0) - (a.id||0));
+    el.innerHTML = sorted.map(r => friendCard(r)).join('');
+  } else if (friendFilter === 'book') {
+    const byBook = {};
+    shared.forEach(r => { (byBook[r.title] = byBook[r.title] || []).push(r); });
+    el.innerHTML = Object.keys(byBook).sort((a,b)=>a.localeCompare(b,'ko')).map(title => `
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--c1t);">📘 ${title} <span style="font-size:12px;color:var(--text-secondary);font-weight:400;">(친구 ${byBook[title].length}명)</span></div>
+        ${byBook[title].map(r => friendCard(r)).join('')}
+      </div>`).join('<div style="height:8px;"></div>');
+  } else { // friend
+    const byFriend = {};
+    shared.forEach(r => { (byFriend[r.owner] = byFriend[r.owner] || []).push(r); });
+    el.innerHTML = Object.keys(byFriend).sort((a,b)=>a.localeCompare(b,'ko')).map(name => `
+      <div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--c4t);">🙋 ${name} <span style="font-size:12px;color:var(--text-secondary);font-weight:400;">(글 ${byFriend[name].length}개)</span></div>
+        ${byFriend[name].map(r => friendCard(r)).join('')}
+      </div>`).join('<div style="height:8px;"></div>');
+  }
+}
+
+function friendCard(r) {
+  const likes = r.likes || 0;
+  const cheers = r.cheers || [];
+  const mine = r.owner === currentStudent;
+  // 미리보기 글: 중심내용이나 소감 일부
+  let preview = '';
+  if (r.beforeEntries && r.beforeEntries.length) {
+    const b = r.beforeEntries.find(e => e.main) || r.beforeEntries[0];
+    preview = b.main || b.impressive || '';
+  }
+  if (!preview && r.s5 && r.s5.feeling) preview = r.s5.feeling;
+  if (!preview && r.s2 && r.s2.summary) preview = r.s2.summary;
+  if (preview.length > 90) preview = preview.slice(0,90) + '...';
+
+  return `
+    <div class="record-card" style="cursor:default;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div onclick="showFriendDetail(${r.id}, '${r.owner}')" style="cursor:pointer;flex:1;">
+          <div class="record-title">${r.title}${mine?' <span style="font-size:11px;color:var(--c2t);">(내 글)</span>':''}</div>
+          <div class="record-meta">🙋 ${r.owner} · ${r.author||'작가 미입력'} · ${r.date||''}</div>
+          ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:8px;line-height:1.6;">${preview}</div>`:''}
+        </div>
+        ${r.rating>0?`<span style="color:var(--amber);font-size:13px;white-space:nowrap;">${starsHTML(r.rating)}</span>`:''}
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);flex-wrap:wrap;">
+        <button onclick="likeFriend(${r.id},'${r.owner}')" style="font-size:13px;padding:4px 12px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${likes>0?likes:''}</button>
+        <button onclick="cheerFriend(${r.id},'${r.owner}')" style="font-size:13px;padding:4px 12px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">💬 응원</button>
+        ${cheers.length?`<span style="font-size:12px;color:var(--text-secondary);">응원 ${cheers.length}개</span>`:''}
+      </div>
+      ${cheers.length?`<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">${cheers.slice(-3).map(c=>`<div style="font-size:12px;color:var(--text-secondary);background:var(--bg-secondary);padding:5px 10px;border-radius:8px;">💬 ${c}</div>`).join('')}</div>`:''}
+    </div>`;
+}
+
+function findSharedRecord(id, owner) {
+  return collectSharedRecords().find(r => r.id === id && r.owner === owner);
+}
+
+function likeFriend(id, owner) {
+  const r = findSharedRecord(id, owner);
+  if (!r) return;
+  r.likes = (r.likes || 0) + 1;
+  saveSharedRecord(r);
+  renderFriends();
+}
+
+function cheerFriend(id, owner) {
+  const r = findSharedRecord(id, owner);
+  if (!r) return;
+  const msg = prompt('친구에게 한 줄 응원을 남겨주세요 🙂', '');
+  if (!msg || !msg.trim()) return;
+  r.cheers = r.cheers || [];
+  r.cheers.push(msg.trim().slice(0, 40));
+  saveSharedRecord(r);
+  renderFriends();
+}
+
+function showFriendDetail(id, owner) {
+  const r = findSharedRecord(id, owner);
+  if (!r) return;
+  const dp = document.getElementById('fr-detail-panel');
+  const STEP_NAMES = ['처음','일이 생겨요','큰일이 나요','가장 두근두근','끝'];
+  let html = `<div class="detail-back" onclick="closeFriendDetail()"><i class="ti ti-arrow-left"></i> 목록으로</div>
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:19px;font-weight:700;margin-bottom:4px;">${r.title}</div>
+      <div style="font-size:13px;color:var(--text-secondary);">🙋 ${r.owner} · ${[r.author,r.publisher,r.date].filter(Boolean).join(' · ')}</div>
+    </div>
+    ${r.rating>0?`<div style="font-size:20px;color:var(--amber);margin-bottom:1rem;">${starsHTML(r.rating)}</div>`:''}`;
+  // 읽으면서 기록한 날들
+  if (r.beforeEntries && r.beforeEntries.length) {
+    html += `<div style="margin-bottom:1rem;"><div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c3);color:var(--c3t);margin-bottom:10px;">읽으면서 기록한 날들</div>`;
+    html += r.beforeEntries.map(en=>`<div style="margin-bottom:8px;padding:10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><div style="font-size:11px;font-weight:700;color:var(--c3t);margin-bottom:4px;">📅 ${en.date}${en.page?' · '+en.page+'쪽까지':''}</div>${en.impressive?`<div style="font-size:13px;margin-bottom:3px;">💬 ${en.impressive}</div>`:''}${en.main?`<div style="font-size:13px;">📝 ${en.main}</div>`:''}</div>`).join('');
+    html += `</div>`;
+  }
+  // 되돌아보기 요약
+  const after = [];
+  if (r.steps && r.steps.some(s=>s)) after.push(['1번 · 이야기 순서', r.steps.map((s,i)=>s?`<b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b> ${s}`:'').filter(Boolean).join('<br>')]);
+  if (r.s2 && (r.s2.event1||r.s2.summary)) after.push(['2번 · 무슨 일이', [r.s2.event1,r.s2.event2,r.s2.event3,r.s2.summary].filter(Boolean).join('<br>')]);
+  if (r.s4 && r.s4.content) after.push(['4번 · 기억에 남는 것', r.s4.content + (r.s4.reason1?'<br>→ '+r.s4.reason1:'')]);
+  if (r.s5 && r.s5.feeling) after.push(['5번 · 내 생각', r.s5.feeling]);
+  after.forEach(([t,c]) => {
+    html += `<div style="margin-bottom:1rem;"><div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c1);color:var(--c1t);margin-bottom:8px;">${t}</div><div style="font-size:14px;line-height:1.7;padding:0 4px;">${c}</div></div>`;
+  });
+  // 좋아요·응원
+  html += `<div style="margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
+    <button onclick="likeFriend(${r.id},'${r.owner}');showFriendDetail(${r.id},'${r.owner}')" style="font-size:13px;padding:5px 14px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${r.likes||0}</button>
+    <button onclick="cheerFriend(${r.id},'${r.owner}');showFriendDetail(${r.id},'${r.owner}')" style="font-size:13px;padding:5px 14px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">💬 응원하기</button>
+  </div>`;
+  if (r.cheers && r.cheers.length) {
+    html += `<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">${r.cheers.map(c=>`<div style="font-size:13px;color:var(--text-secondary);background:var(--bg-secondary);padding:7px 12px;border-radius:10px;">💬 ${c}</div>`).join('')}</div>`;
+  }
+  dp.innerHTML = html;
+  dp.classList.add('open');
+}
+
+function closeFriendDetail() {
+  document.getElementById('fr-detail-panel').classList.remove('open');
+}
 
 function renderList() {
   const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
@@ -2051,7 +2327,7 @@ function showDetail(id) {
   const r = records.find(x => x.id === id);
   if (!r) return;
   const dp = document.getElementById('detail-panel');
-  const STEP_NAMES = ['발단','전개','위기','절정','결말'];
+  const STEP_NAMES = ['처음','일이 생겨요','큰일이 나요','가장 두근두근','끝'];
   const colors = ['--c1','--c2','--c3','--c4','--c5'];
   const texts = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
 
@@ -2080,12 +2356,21 @@ function showDetail(id) {
   `;
 
   const sections = [
-    { title:'완독 전 — 읽으면서 기록하기', idx:2, content: r.before&&(r.before.impressive||r.before.main) ? [r.before.impressive&&`<div class="detail-section"><h3>인상 깊은 구절·내용</h3><p>${r.before.impressive}</p></div>`, r.before.main&&`<div class="detail-section"><h3>중심내용</h3><p>${r.before.main}</p></div>`].filter(Boolean).join('') : null },
-    { title:'1회차 — 이야기 구성 단계', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
-    { title:'2회차 — 주요 사건 및 내용 간추리기', idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>주요 사건 1</h3><p>${r.s2.event1}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>주요 사건 2</h3><p>${r.s2.event2}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>주요 사건 3</h3><p>${r.s2.event3}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>전체 내용 간추리기</h3><p>${r.s2.summary}</p></div>`].filter(Boolean).join('') : null },
-    { title:'3회차 — 인물 감정·행동 변화', idx:2, content: r.s3&&r.s3.change1 ? [r.s3.char1&&`<div class="detail-section"><h3>인물: ${r.s3.char1}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change1}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event1}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>인물: ${r.s3.char2}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>감정·행동 변화</h3><p>${r.s3.change2}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event2}</p></div>`].filter(Boolean).join('') : null },
-    { title:'4회차 — 인상 깊은 내용·인물', idx:3, content: r.s4&&r.s4.content ? [r.s4.content&&`<div class="detail-section"><h3>인상 깊은 내용·사건</h3><p>${r.s4.content}</p></div>`, r.s4.reason1&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason1}</p></div>`, r.s4.char&&`<div class="detail-section"><h3>인상 깊은 인물: ${r.s4.char}</h3></div>`, r.s4.reason2&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason2}</p></div>`].filter(Boolean).join('') : null },
-    { title:'5회차 — 전체 느낌과 평가', idx:4, content: r.s5&&r.s5.feeling ? [r.s5.theme&&`<div class="detail-section"><h3>책의 주제·메시지</h3><p>${r.s5.theme}</p></div>`, r.s5.feeling&&`<div class="detail-section"><h3>느낌과 생각</h3><p>${r.s5.feeling}</p></div>`, r.s5.recommend&&`<div class="detail-section"><h3>추천 여부와 이유</h3><p>${r.s5.recommend}</p></div>`].filter(Boolean).join('') : null }
+    { title:'읽으면서 기록한 날들', idx:2, content: (() => {
+        const entries = (r.beforeEntries && r.beforeEntries.length) ? r.beforeEntries
+          : (r.before && (r.before.impressive || r.before.main)) ? [{date:'이전 기록', page:'', impressive:r.before.impressive||'', main:r.before.main||''}] : [];
+        if (!entries.length) return null;
+        return entries.map(en => `<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);">
+          <div style="font-size:12px;font-weight:700;color:var(--c3t);margin-bottom:6px;">📅 ${en.date}${en.page?` · ${en.page}쪽까지`:''}</div>
+          ${en.impressive?`<div style="font-size:13px;margin-bottom:4px;"><b style="font-size:11px;color:var(--text-secondary);">인상 깊은 내용 </b>${en.impressive}</div>`:''}
+          ${en.main?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">중심내용 </b>${en.main}</div>`:''}
+        </div>`).join('');
+      })() },
+    { title:'1번 · 이야기 순서', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
+    { title:'2번 · 무슨 일이 있었나', idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>먼저 있었던 일</h3><p>${r.s2.event1}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>그다음 일</h3><p>${r.s2.event2}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>또 있었던 일</h3><p>${r.s2.event3}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>한마디로 말하면</h3><p>${r.s2.summary}</p></div>`].filter(Boolean).join('') : null },
+    { title:'3번 · 인물의 마음 변화', idx:2, content: r.s3&&r.s3.change1 ? [r.s3.char1&&`<div class="detail-section"><h3>인물: ${r.s3.char1}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>마음·행동 변화</h3><p>${r.s3.change1}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event1}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>인물: ${r.s3.char2}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>마음·행동 변화</h3><p>${r.s3.change2}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event2}</p></div>`].filter(Boolean).join('') : null },
+    { title:'4번 · 기억에 남는 것', idx:3, content: r.s4&&r.s4.content ? [r.s4.content&&`<div class="detail-section"><h3>기억에 남는 장면</h3><p>${r.s4.content}</p></div>`, r.s4.reason1&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason1}</p></div>`, r.s4.char&&`<div class="detail-section"><h3>인상 깊은 인물: ${r.s4.char}</h3></div>`, r.s4.reason2&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason2}</p></div>`].filter(Boolean).join('') : null },
+    { title:'5번 · 내 생각과 느낌', idx:4, content: r.s5&&r.s5.feeling ? [r.s5.theme&&`<div class="detail-section"><h3>책이 알려주는 것</h3><p>${r.s5.theme}</p></div>`, r.s5.feeling&&`<div class="detail-section"><h3>내 생각과 느낌</h3><p>${r.s5.feeling}</p></div>`, r.s5.recommend&&`<div class="detail-section"><h3>추천하고 싶나요?</h3><p>${r.s5.recommend}</p></div>`].filter(Boolean).join('') : null }
   ];
 
   sections.forEach(sec => {
