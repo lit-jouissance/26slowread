@@ -374,7 +374,43 @@
     .shelf-cat-reading { background: #EEEDFE; color: #3C3489; }
     .shelf-cat-want { background: #FAEEDA; color: #633806; }
 
+    /* 홈 (환영) 화면 */
+    .home-hero {
+      background: var(--c1); border: 0.5px solid #AFA9EC;
+      border-radius: var(--radius-lg); padding: 1.75rem 1.5rem;
+      text-align: center; margin-bottom: 1.25rem;
+    }
+    .home-greeting { font-size: 24px; font-weight: 700; color: var(--c1t); margin-bottom: 6px; }
+    .home-sub { font-size: 13px; color: var(--c1t); opacity: 0.8; margin-bottom: 14px; }
+    .home-stats { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .home-stat { background: rgba(255,255,255,0.6); border-radius: 999px; padding: 6px 16px; font-size: 13px; font-weight: 600; color: var(--c1t); }
+    .home-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .home-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 1.1rem 0.6rem; border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border); cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .home-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.08); }
+    .home-btn:active { transform: translateY(0); }
+    .home-btn-write { background: var(--c1); border-color: #AFA9EC; }
+    .home-btn-friends { background: var(--c4); border-color: #E9A7BE; }
+    .home-btn-shelf { background: var(--c2); border-color: #8FD4BE; }
+    .home-btn-ico { font-size: 28px; }
+    .home-btn-title { font-size: 14px; font-weight: 700; }
+    .home-btn-write .home-btn-title, .home-btn-write .home-btn-desc { color: var(--c1t); }
+    .home-btn-friends .home-btn-title, .home-btn-friends .home-btn-desc { color: var(--c4t); }
+    .home-btn-shelf .home-btn-title, .home-btn-shelf .home-btn-desc { color: var(--c2t); }
+    .home-btn-desc { font-size: 11px; opacity: 0.8; }
+    .home-feed-title { font-size: 14px; font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; }
+    .home-feed-empty { text-align: center; padding: 1.5rem 1rem; color: var(--text-secondary); font-size: 13px; line-height: 1.7; background: var(--bg-secondary); border-radius: var(--radius-lg); }
+
     @media (max-width: 520px) {
+      .home-actions { gap: 7px; }
+      .home-btn { padding: 0.9rem 0.3rem; }
+      .home-btn-ico { font-size: 24px; }
+      .home-btn-title { font-size: 12px; }
+      .home-btn-desc { font-size: 10px; }
       .row3 { grid-template-columns: 1fr 1fr; }
       .steps-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .session-tab .s-label { font-size: 9px; }
@@ -450,7 +486,8 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
+    <button class="tab-btn active" onclick="showTab('home', this)">🏠 홈</button>
+    <button class="tab-btn" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
     <button class="tab-btn" onclick="showTab('shelf', this)"><i class="ti ti-books"></i> 나의 서재</button>
     <button class="tab-btn" onclick="showTab('list', this)"><i class="ti ti-list"></i> 독서 기록 목록</button>
     <button class="tab-btn" onclick="showTab('friends', this)">🧑‍🤝‍🧑 우리 반 글</button>
@@ -458,8 +495,36 @@
     <button class="tab-btn" onclick="showTab('stats', this)"><i class="ti ti-chart-bar"></i> 통계</button>
   </div>
 
+  <!-- 홈 (환영 화면) -->
+  <div id="tab-home" class="panel active">
+    <div class="home-hero">
+      <div class="home-greeting" id="home-greeting">반가워요! 📚</div>
+      <div class="home-sub" id="home-sub">오늘도 책과 함께 즐거운 시간 보내요</div>
+      <div class="home-stats" id="home-stats"></div>
+    </div>
+    <div class="home-actions">
+      <button class="home-btn home-btn-write" onclick="goTab('write')">
+        <span class="home-btn-ico">✍️</span>
+        <span class="home-btn-title">새 책 기록하기</span>
+        <span class="home-btn-desc">읽은 책을 기록해요</span>
+      </button>
+      <button class="home-btn home-btn-friends" onclick="goTab('friends')">
+        <span class="home-btn-ico">👀</span>
+        <span class="home-btn-title">친구 글 구경하기</span>
+        <span class="home-btn-desc">반 친구들 글 보기</span>
+      </button>
+      <button class="home-btn home-btn-shelf" onclick="goTab('shelf')">
+        <span class="home-btn-ico">📖</span>
+        <span class="home-btn-title">내 서재</span>
+        <span class="home-btn-desc">읽은·읽을 책 모음</span>
+      </button>
+    </div>
+    <div class="home-feed-title">👫 친구들 최근 글</div>
+    <div id="home-feed"></div>
+  </div>
+
   <!-- 새 독서 기록 -->
-  <div id="tab-write" class="panel active">
+  <div id="tab-write" class="panel">
 
     <!-- 1. 기본정보 (완독 전까지 상단 고정 요약) -->
     <div class="card" id="book-info-summary" style="display:none; background:var(--c1); border-color:#AFA9EC;">
@@ -1559,7 +1624,7 @@ async function finishLogin(name) {
   document.getElementById('top-avatar').textContent = name[0];
   document.getElementById('login-overlay').style.display = 'none';
   updateCount();
-  updateStats();
+  showTab('home', null); // 로그인 후 환영 홈 화면 먼저
 }
 
 function toggleTeacherLogin() {
@@ -2104,12 +2169,82 @@ function showTab(t, btn) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + t).classList.add('active');
-  btn.classList.add('active');
+  // 버튼이 없으면(프로그램 전환) 해당 탭 버튼을 찾아 활성화
+  if (btn) btn.classList.add('active');
+  else {
+    const match = Array.from(document.querySelectorAll('.tab-btn')).find(b => (b.getAttribute('onclick')||'').includes("'"+t+"'"));
+    if (match) match.classList.add('active');
+  }
+  if (t === 'home') renderHome();
   if (t === 'list') renderList();
   if (t === 'shelf') renderShelf();
   if (t === 'friends') { friendCache = null; renderFriends(); }
   if (t === 'quotes') renderQuotes();
   if (t === 'stats') updateStats();
+}
+
+// 홈 화면의 큰 버튼 → 탭 이동
+function goTab(t) { showTab(t, null); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+// 홈(환영) 화면 렌더
+async function renderHome() {
+  // 인사말
+  const g = document.getElementById('home-greeting');
+  const sub = document.getElementById('home-sub');
+  if (g) {
+    if (currentStudent && currentStudent !== '__teacher__') {
+      // 이름 끝 글자 받침에 따라 '아/야' 선택
+      const last = currentStudent[currentStudent.length-1];
+      const code = last.charCodeAt(0);
+      let josa = '야';
+      if (code >= 0xAC00 && code <= 0xD7A3) { josa = ((code - 0xAC00) % 28) ? '아' : '야'; }
+      g.textContent = `${currentStudent}${josa}, 반가워! 📚`;
+    } else { g.textContent = '반가워요! 📚'; }
+  }
+  // 내 기록 통계
+  const total = records.length;
+  const done = records.filter(r => [0,1,2,3,4].filter(i => checkSessionDone(r, i)).length >= 5).length;
+  const reading = shelfBooks.filter(b => b.cat === 'reading').length;
+  const st = document.getElementById('home-stats');
+  if (st) {
+    st.innerHTML = `
+      <span class="home-stat">📘 기록한 책 ${total}권</span>
+      <span class="home-stat">✅ 완독 ${done}권</span>
+      ${reading>0?`<span class="home-stat">📖 읽는 중 ${reading}권</span>`:''}`;
+  }
+  if (sub) {
+    sub.textContent = total === 0
+      ? '첫 번째 책을 기록해볼까요? 아래 버튼을 눌러보세요!'
+      : '오늘도 책과 함께 즐거운 시간 보내요';
+  }
+
+  // 친구들 최근 글 미리보기
+  const feed = document.getElementById('home-feed');
+  if (!feed) return;
+  let shared = [];
+  if (currentClassCode && Cloud.ready) {
+    const cloud = await Cloud.loadClassSharedRecords(currentClassCode);
+    shared = cloud || [];
+  } else {
+    shared = (typeof collectSharedRecords === 'function') ? collectSharedRecords() : [];
+  }
+  // 내 글 제외하고 최근 3개
+  const others = shared.filter(r => r.owner !== currentStudent).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,3);
+  if (others.length === 0) {
+    feed.innerHTML = `<div class="home-feed-empty">아직 친구들이 올린 글이 없어요.<br>내가 먼저 책을 기록하고 <b>'친구에게 보여주기'</b>를 켜면<br>우리 반 첫 번째 글이 될 수 있어요! 🌟</div>`;
+    return;
+  }
+  feed.innerHTML = others.map(r => {
+    let preview = '';
+    if (r.beforeEntries && r.beforeEntries.length) { const e = r.beforeEntries.find(x=>x.main)||r.beforeEntries[0]; preview = e.main || e.impressive || ''; }
+    if (!preview && r.s5 && r.s5.feeling) preview = r.s5.feeling;
+    if (preview.length > 60) preview = preview.slice(0,60)+'...';
+    return `<div class="record-card" style="cursor:pointer;margin-bottom:10px;" onclick="goTab('friends')">
+      <div class="record-title">${r.title}</div>
+      <div class="record-meta">🙋 ${r.owner}</div>
+      ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;line-height:1.6;">${preview}</div>`:''}
+    </div>`;
+  }).join('') + `<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:4px;" onclick="goTab('friends')">친구 글 더 보기 →</button>`;
 }
 
 function showSession(n) {
@@ -2979,7 +3114,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('login-overlay').style.display = 'none';
     await loadStudentData(lastStudent);
     updateCount();
-    updateStats();
+    showTab('home', null); // 돌아온 학생도 환영 홈 먼저
   } else {
     showLoginOverlay();
   }
