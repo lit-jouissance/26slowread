@@ -2227,12 +2227,18 @@ function renderShelf() {
   }
   const catLabel = { done:'읽은 책 📗', reading:'읽는 중 📖', want:'읽고 싶은 책 📌' };
   const catClass = { done:'shelf-cat-done', reading:'shelf-cat-reading', want:'shelf-cat-want' };
-  el.innerHTML = filtered.map(b => `
+  el.innerHTML = filtered.map(b => {
+    const rate = getBookRating(b);
+    const starHtml = [1,2,3,4,5].map(v =>
+      `<span onclick="setShelfRating(${b.id},${v})" style="cursor:pointer;font-size:18px;color:${v<=rate?'var(--amber)':'var(--border)'};">★</span>`
+    ).join('');
+    return `
     <div class="shelf-card">
       <div style="flex:1;">
         <div style="font-size:15px;font-weight:700;margin-bottom:2px;">${b.title}</div>
         <div style="font-size:12px;color:var(--text-secondary);">${[b.author,b.publisher].filter(Boolean).join(' · ')}</div>
         ${b.memo ? `<div style="font-size:12px;color:var(--text-tertiary);margin-top:3px;">${b.memo}</div>` : ''}
+        <div style="margin-top:6px;display:flex;align-items:center;gap:4px;">${starHtml}${rate>0?`<span onclick="setShelfRating(${b.id},0)" style="cursor:pointer;font-size:11px;color:var(--text-tertiary);margin-left:4px;">지우기</span>`:''}</div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
         <span class="shelf-cat-badge ${catClass[b.cat]}">${catLabel[b.cat]}</span>
@@ -2243,8 +2249,28 @@ function renderShelf() {
         </select>
         <button onclick="deleteShelfBook(${b.id})" style="font-size:11px;padding:3px 8px;border-radius:6px;border:0.5px solid #f7c1c1;background:transparent;color:#A32D2D;cursor:pointer;font-family:sans-serif;">삭제</button>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+}
+
+// 책의 별점 = 서재 별점이 있으면 그것, 없으면 같은 제목 독서기록의 별점
+function getBookRating(b) {
+  if (typeof b.rating === 'number' && b.rating > 0) return b.rating;
+  const rec = records.find(r => r.title === b.title && r.rating > 0);
+  return rec ? rec.rating : 0;
+}
+
+// 서재에서 별점 주기 → 서재 + 같은 제목 독서기록 둘 다 반영
+function setShelfRating(id, val) {
+  const b = shelfBooks.find(x => x.id === id);
+  if (!b) return;
+  b.rating = val;
+  persistShelf();
+  // 같은 제목의 독서기록에도 반영 (연동)
+  let changed = false;
+  records.forEach(r => { if (r.title === b.title) { r.rating = val; changed = true; } });
+  if (changed) persist();
+  renderShelf();
 }
 
 function changeShelfCat(id, cat) {
@@ -2646,6 +2672,11 @@ function saveRecord() {
     document.getElementById('f-author').value.trim(),
     document.getElementById('f-pub').value.trim()
   );
+  // 독서기록 별점을 서재 책에도 연동
+  if (rating > 0) {
+    const sb = shelfBooks.find(b => b.title === title);
+    if (sb) { sb.rating = rating; persistShelf(); }
+  }
 
   showToast(`📚 "${title}" 전체 독서 기록 저장 완료! (서재에 읽은 책 📗 으로 업데이트됨)`);
   resetForm();
