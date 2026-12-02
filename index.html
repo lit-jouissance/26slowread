@@ -1333,6 +1333,7 @@ window.FIREBASE_CONFIG = {
 
 let currentClassCode = null; // 현재 반코드 (예: 0302rose)
 let loggedInByQR = false; // QR로 들어왔는지 (오늘의 선물 표시용)
+let viewingStudent = null; // 선생님이 보고 있는 학생 (null이면 본인)
 const Cloud = {
   ready: false, db: null, F: null, auth: null, uid: null,
   // Firebase 설정이 채워져 있는지
@@ -1474,15 +1475,18 @@ async function loadStudentData(name) {
 }
 
 function persist() {
+  if (viewingStudent) return; // 선생님이 보는 중엔 저장 금지
   try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
   if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'records', records);
   updateCount();
 }
 function persistShelf() {
+  if (viewingStudent) return;
   try { localStorage.setItem('reading_shelf_v1__' + currentStudent, JSON.stringify(shelfBooks)); } catch(e) {}
   if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'shelf', shelfBooks);
 }
 function persistQuotes() {
+  if (viewingStudent) return;
   try { localStorage.setItem('reading_quotes_v1__' + currentStudent, JSON.stringify(quoteBooks)); } catch(e) {}
   if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'quotes', quoteBooks);
 }
@@ -2114,19 +2118,60 @@ function teacherRemoveStudent(name) {
   renderClassManagement();
 }
 
-function viewAsStudent(name) {
+async function viewAsStudent(name) {
+  viewingStudent = name;
   currentStudent = name;
-  loadStudentData(name);
-  document.getElementById('top-name').textContent = name + ' (보기)';
-  document.getElementById('top-avatar').textContent = name[0];
+  // Firebase에서 그 학생의 모든 기록을 받아옴 (독서기록·서재·구절)
+  if (currentClassCode && Cloud.ready) {
+    showToast(`📂 ${name} 학생의 기록을 불러오는 중...`);
+    const [cr, cs, cq] = await Promise.all([
+      Cloud.loadStudent(currentClassCode, name, 'records'),
+      Cloud.loadStudent(currentClassCode, name, 'shelf'),
+      Cloud.loadStudent(currentClassCode, name, 'quotes')
+    ]);
+    records = cr || [];
+    shelfBooks = cs || [];
+    quoteBooks = cq || [];
+  } else {
+    // 로컬 폴백
+    try { records = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) { records = []; }
+    try { shelfBooks = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) { shelfBooks = []; }
+    try { quoteBooks = JSON.parse(localStorage.getItem('reading_quotes_v1__' + name) || '[]'); } catch(e) { quoteBooks = []; }
+  }
+  document.getElementById('top-name').textContent = name + ' 보는 중';
+  document.getElementById('top-avatar').textContent = '👁';
   updateCount();
-  updateStats();
+  // 선생님이 학생 기록 볼 때 안내 배너
+  showViewingBanner(name);
   // 독서 기록 목록으로 이동
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-list').classList.add('active');
-  document.querySelectorAll('.tab-btn')[2]?.classList.add('active');
-  renderList();
+  showTab('list', null);
+}
+
+// 선생님이 학생 기록 보는 중 안내 배너
+function showViewingBanner(name) {
+  let banner = document.getElementById('viewing-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'viewing-banner';
+    banner.style.cssText = 'position:sticky;top:0;z-index:50;background:#633806;color:#fff;padding:8px 14px;border-radius:0 0 var(--radius-md) var(--radius-md);font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;';
+    const app = document.querySelector('.app');
+    app.insertBefore(banner, app.firstChild);
+  }
+  banner.innerHTML = `<span>👁 <b>${name}</b> 학생의 기록을 보는 중이에요 (읽기 전용)</span>
+    <button onclick="stopViewingStudent()" style="background:rgba(255,255,255,0.25);border:none;color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">선생님 화면으로</button>`;
+  banner.style.display = 'flex';
+}
+
+// 보기 종료 → 선생님 모드로
+function stopViewingStudent() {
+  viewingStudent = null;
+  currentStudent = '__teacher__';
+  records = []; shelfBooks = []; quoteBooks = [];
+  const banner = document.getElementById('viewing-banner');
+  if (banner) banner.style.display = 'none';
+  document.getElementById('top-name').textContent = '선생님';
+  document.getElementById('top-avatar').textContent = '👩‍🏫';
+  showTeacherView();
 }
 
 function addQuote() {
@@ -2952,7 +2997,7 @@ function renderList() {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
         <div>
           <div class="record-title">${r.title}</div>
-          <div class="record-meta">${r.author||'작가 미입력'} · ${r.publisher||'출판사 미입력'} · ${r.date}</div>
+          <div class="record-meta">${[r.author||'작가 미입력', r.publisher||'출판사 미입력', r.date].filter(Boolean).join(' · ')}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
           ${r.grade?`<span class="badge">${r.grade}</span>`:''}
@@ -3251,6 +3296,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 // persist에서 마지막 학생 저장 (클라우드 반영 포함)
 function persist() {
+  if (viewingStudent) return; // 선생님이 보는 중엔 저장 금지
   try { localStorage.setItem('reading_records_v3__' + currentStudent, JSON.stringify(records)); } catch(e) {}
   try { localStorage.setItem('last_student_v1', currentStudent); } catch(e) {}
   if (currentClassCode && Cloud.ready) Cloud.saveStudent(currentClassCode, currentStudent, 'records', records);
