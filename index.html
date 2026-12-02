@@ -349,6 +349,8 @@
     .h-panel.open.door-ready .door-content { display: flex; animation: doorPop 0.5s ease forwards; }
     .h-panel.open.door-ready .h-panel-content { display: none !important; }
     @keyframes doorPop { 0% { opacity: 0; transform: scale(0.8); } 60% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes giftFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes giftPop { 0% { opacity: 0; transform: scale(0.85) translateY(10px); } 60% { transform: scale(1.03); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
     .door-title { font-size: 15px; font-weight: 700; color: var(--c4t); margin-bottom: 10px; text-align: center; animation: sparkle 1.5s ease-in-out infinite; }
     @keyframes sparkle { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
     .door-qr { background: #fff; padding: 8px; border-radius: 10px; box-shadow: 0 2px 10px rgba(114,36,62,0.2); }
@@ -1330,6 +1332,7 @@ window.FIREBASE_CONFIG = {
 };
 
 let currentClassCode = null; // 현재 반코드 (예: 0302rose)
+let loggedInByQR = false; // QR로 들어왔는지 (오늘의 선물 표시용)
 const Cloud = {
   ready: false, db: null, F: null, auth: null, uid: null,
   // Firebase 설정이 채워져 있는지
@@ -1376,6 +1379,17 @@ const Cloud = {
   async loadRoster(cls) {
     if (!this.ready) return null;
     try { const s = await this.F.getDoc(this._rosterRef(cls)); return s.exists() ? (s.data().names || []) : []; }
+    catch(e) { console.warn(e); return null; }
+  },
+  // 오늘의 미션·추천 책 (선생님이 등록, 반 전체 공유)
+  _dailyRef(cls) { return this.F.doc(this.db, 'classes', cls, 'meta', 'daily'); },
+  async saveDaily(cls, data) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._dailyRef(cls), Object.assign({ updated: Date.now() }, data)); } catch(e) { console.warn(e); }
+  },
+  async loadDaily(cls) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._dailyRef(cls)); return s.exists() ? s.data() : {}; }
     catch(e) { console.warn(e); return null; }
   },
   // 한 학생의 기록/서재/구절 저장
@@ -1625,6 +1639,50 @@ async function finishLogin(name) {
   document.getElementById('login-overlay').style.display = 'none';
   updateCount();
   showTab('home', null); // 로그인 후 환영 홈 화면 먼저
+  // QR로 들어온 학생에게만 오늘의 선물 (미션 → 추천 책)
+  if (loggedInByQR) { maybeShowGift(); }
+}
+
+// 오늘의 선물: 미션 → 추천 책 차례로 보여주기 (QR 입장 시)
+async function maybeShowGift() {
+  if (!currentClassCode || !Cloud.ready) return;
+  const d = await Cloud.loadDaily(currentClassCode);
+  if (!d || (!d.mission && !d.bookTitle)) return;
+  const steps = [];
+  if (d.mission) steps.push({ type:'mission', text: d.mission });
+  if (d.bookTitle) steps.push({ type:'book', title: d.bookTitle, author: d.bookAuthor||'', why: d.bookWhy||'' });
+  if (!steps.length) return;
+  showGiftStep(steps, 0);
+}
+
+function showGiftStep(steps, idx) {
+  // 기존 오버레이 제거
+  const prev = document.getElementById('gift-overlay');
+  if (prev) prev.remove();
+  if (idx >= steps.length) return;
+  const s = steps[idx];
+  const isLast = idx === steps.length - 1;
+  const ov = document.createElement('div');
+  ov.id = 'gift-overlay';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(60,52,137,0.5);display:flex;align-items:center;justify-content:center;padding:1.5rem;animation:giftFade 0.3s ease;';
+  let inner = '';
+  if (s.type === 'mission') {
+    inner = `<div style="font-size:40px;margin-bottom:10px;">🎯</div>
+      <div style="font-size:13px;font-weight:700;color:var(--c3t);letter-spacing:0.06em;margin-bottom:10px;">오늘의 독서 미션</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text-primary);line-height:1.6;">${s.text}</div>`;
+  } else {
+    inner = `<div style="font-size:40px;margin-bottom:10px;">📚✨</div>
+      <div style="font-size:13px;font-weight:700;color:var(--c1t);letter-spacing:0.06em;margin-bottom:10px;">오늘의 추천 책</div>
+      <div style="font-size:20px;font-weight:700;color:var(--text-primary);margin-bottom:4px;">${s.title}</div>
+      ${s.author?`<div style="font-size:13px;color:var(--text-secondary);margin-bottom:8px;">${s.author}</div>`:''}
+      ${s.why?`<div style="font-size:14px;color:var(--text-primary);line-height:1.6;background:var(--bg-secondary);padding:10px 14px;border-radius:var(--radius-md);margin-top:8px;">💝 ${s.why}</div>`:''}`;
+  }
+  ov.innerHTML = `<div style="background:var(--bg-primary);border-radius:var(--radius-lg);padding:2rem 1.75rem;max-width:380px;width:100%;text-align:center;animation:giftPop 0.4s ease;">
+    ${inner}
+    <button class="btn-primary" style="width:100%;justify-content:center;margin-top:1.5rem;" onclick="window.__giftNext()">${isLast?'📖 좋아요, 시작할래요!':'다음 선물 보기 →'}</button>
+  </div>`;
+  document.body.appendChild(ov);
+  window.__giftNext = () => showGiftStep(steps, idx + 1);
 }
 
 function toggleTeacherLogin() {
@@ -1689,6 +1747,17 @@ function renderClassRoster() {
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn-sm" onclick="publishRosterToCloud()" style="background:var(--bg-primary);"><i class="ti ti-upload"></i> 명단 올리기(동기화)</button>
           <button class="btn-sm" onclick="showClassMaker(true)" style="background:var(--bg-primary);">반코드 바꾸기</button>
+        </div>
+        <div style="margin-top:12px;padding-top:12px;border-top:0.5px solid #9DC3EC;">
+          <div style="font-size:12px;font-weight:700;color:var(--c5t);margin-bottom:8px;">🎁 QR로 들어온 학생에게 줄 선물 (오늘의 미션 · 추천 책)</div>
+          <input type="text" id="daily-mission" placeholder="오늘의 독서 미션 (예: 10쪽 읽고 중심문장 찾기)" style="margin-bottom:6px;font-size:13px;">
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="daily-book-title" placeholder="추천 책 제목" style="margin-bottom:0;flex:2;font-size:13px;">
+            <input type="text" id="daily-book-author" placeholder="지은이" style="margin-bottom:0;flex:1;font-size:13px;">
+          </div>
+          <input type="text" id="daily-book-why" placeholder="추천 이유 (예: 용기를 주는 이야기예요)" style="margin-top:6px;margin-bottom:6px;font-size:13px;">
+          <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="saveDailyGift()"><i class="ti ti-check"></i> 오늘의 선물 저장</button>
+          <div style="font-size:11px;color:var(--c5t);opacity:0.8;margin-top:6px;">저장하면 QR로 들어온 학생에게 <b>미션 → 추천 책</b>이 차례로 깜짝 등장해요.</div>
         </div>`;
     } else {
       mgmt += `<div style="font-size:12px;color:var(--c5t);opacity:0.85;margin-bottom:8px;">아직 반이 없어요. 반을 만들면 반코드가 생기고, 학생들이 그 코드로 들어와요.</div>
@@ -1755,6 +1824,7 @@ function renderClassRoster() {
     const eng = document.getElementById('cm-eng');
     if (eng) eng.addEventListener('input', updateClassPreview);
     ['cm-grade','cm-room'].forEach(id => { const s=document.getElementById(id); if(s) s.addEventListener('change', updateClassPreview); });
+    loadDailyIntoForm(); // 오늘의 선물 기존값 채우기
   }
 }
 
@@ -1824,6 +1894,33 @@ async function publishRosterToCloud() {
   const list = getStudentList();
   await Cloud.saveRoster(currentClassCode, list);
   showToast(`✅ 명단 ${list.length}명을 "${currentClassCode}" 반에 올렸어요.`);
+}
+
+// 오늘의 선물(미션·추천 책) 저장
+async function saveDailyGift() {
+  if (!currentClassCode) { alert('먼저 반을 만들어 주세요.'); return; }
+  await Cloud.init();
+  if (!Cloud.ready) { alert('인터넷 연결을 확인해 주세요.'); return; }
+  const data = {
+    mission: (document.getElementById('daily-mission')?.value || '').trim(),
+    bookTitle: (document.getElementById('daily-book-title')?.value || '').trim(),
+    bookAuthor: (document.getElementById('daily-book-author')?.value || '').trim(),
+    bookWhy: (document.getElementById('daily-book-why')?.value || '').trim()
+  };
+  await Cloud.saveDaily(currentClassCode, data);
+  showToast('🎁 오늘의 선물을 저장했어요! QR로 들어온 학생이 받아요.');
+}
+
+// 선생님 화면에 기존 오늘의 선물 값 불러오기
+async function loadDailyIntoForm() {
+  if (!currentClassCode || !Cloud.ready) return;
+  const d = await Cloud.loadDaily(currentClassCode);
+  if (!d) return;
+  const set = (id,v) => { const el=document.getElementById(id); if(el&&v) el.value=v; };
+  set('daily-mission', d.mission);
+  set('daily-book-title', d.bookTitle);
+  set('daily-book-author', d.bookAuthor);
+  set('daily-book-why', d.bookWhy);
 }
 
 // ── 학생별 진행 현황 대시보드 카드 (상시 표시) ──
@@ -3105,6 +3202,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
   // QR로 들어왔으면 로그인 화면을 바로 열고 반코드 채워 안내
   const cameByQR = (() => { try { return !!new URLSearchParams(location.search).get('c'); } catch(e){ return false; } })();
+  loggedInByQR = cameByQR; // 이번 세션이 QR 입장인지 기억
   // 마지막 로그인 학생 자동 복원 (단, QR로 새로 들어온 경우는 로그인 화면 우선)
   const lastStudent = localStorage.getItem('last_student_v1');
   if (lastStudent && !cameByQR) {
