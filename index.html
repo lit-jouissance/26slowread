@@ -146,6 +146,9 @@
     /* 우리 반 글 서브탭 */
     .fr-subtab { padding: 9px 8px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13.5px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s; }
     .fr-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
+    .st-subtabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    .st-subtab { flex: 1 0 auto; white-space: nowrap; padding: 9px 10px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s; }
+    .st-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
 
     /* 선생님 관리 하부 탭 */
     .st-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
@@ -526,10 +529,12 @@
     <button class="tab-btn active" onclick="showTab('home', this)">🏠 홈</button>
     <button class="tab-btn" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
     <button class="tab-btn" onclick="showTab('shelf', this)"><i class="ti ti-books"></i> 나의 서재</button>
-    <button class="tab-btn" onclick="showTab('list', this)"><i class="ti ti-list"></i> 독서 기록 목록</button>
-    <button class="tab-btn" onclick="showTab('quotes', this)"><i class="ti ti-quote"></i> 인상 깊은 구절</button>
     <button class="tab-btn" onclick="showTab('friends', this)">🧑‍🤝‍🧑 우리 반 글</button>
-    <button class="tab-btn" onclick="showTab('stats', this)"><i class="ti ti-chart-bar"></i> 통계</button>
+    <!-- 통계(선생님 관리)는 선생님일 때만 표시 -->
+    <button class="tab-btn" id="tabbtn-stats" onclick="showTab('stats', this)" style="display:none;"><i class="ti ti-chart-bar"></i> 통계</button>
+    <!-- 숨김 유지: 독서 기록 목록·인상 깊은 구절은 각각 나의 서재·우리 반 글 안으로 이동 -->
+    <button class="tab-btn" id="tabbtn-list" onclick="showTab('list', this)" style="display:none;"><i class="ti ti-list"></i> 독서 기록 목록</button>
+    <button class="tab-btn" id="tabbtn-quotes" onclick="showTab('quotes', this)" style="display:none;"><i class="ti ti-quote"></i> 인상 깊은 구절</button>
   </div>
 
   <!-- 홈 (환영 화면) -->
@@ -568,6 +573,17 @@
       <div class="mb-name" id="mb-name">📖 독서기록장 · 자유롭게 읽기</div>
       <div class="mb-desc" id="mb-desc">읽은 책을 자유롭게 기록해요. 짧게 소감만 써도 좋고, 며칠에 걸쳐 날짜별로 남겨도 좋아요.</div>
     </div>
+
+    <!-- 새 독서 기록 하부탭 -->
+    <div class="st-subtabs" id="write-subtabs">
+      <button class="st-subtab active" id="wsub-info" onclick="setWriteView('info')">① 기본 정보</button>
+      <button class="st-subtab" id="wsub-today" onclick="setWriteView('today')">② 오늘 읽은 만큼</button>
+      <button class="st-subtab" id="wsub-after" onclick="setWriteView('after')">③ 읽고 나서</button>
+      <button class="st-subtab" id="wsub-quotes" onclick="setWriteView('quotes')">④ 인상 깊은 구절</button>
+    </div>
+
+    <!-- ① 기본 정보 (살펴보기·읽은 분량 포함) -->
+    <div class="write-view" id="wv-info">
 
     <!-- 1. 기본정보 (완독 전까지 상단 고정 요약) -->
     <div class="card" id="book-info-summary" style="display:none; background:var(--c1); border-color:#AFA9EC;">
@@ -684,7 +700,10 @@
       <div class="progress-bar"><div class="progress-fill" id="page-progress-fill" style="width:0%"></div></div>
       <div id="page-progress-text" style="font-size:11px; color:var(--text-secondary); margin-top:6px; text-align:right;">전체 쪽수를 기본정보에 입력하면 진행률이 표시돼요</div>
     </div>
+    </div><!-- /wv-info -->
 
+    <!-- ② 오늘 읽은 만큼 기록하기 -->
+    <div class="write-view" id="wv-today" style="display:none;">
     <!-- ===== 읽는 중: 날짜별 기록 영역 ===== -->
     <div id="mode-before">
       <!-- 슬로리딩 안내 (슬로리딩 모드에서만) -->
@@ -693,7 +712,7 @@
         <div style="font-size:12.5px; color:var(--slow-ink); line-height:1.7; margin-top:6px;">
           슬로리딩은 <b>빨리</b>가 아니라 <b>천천히</b> 읽는 거예요. 조금씩 여러 날에 걸쳐 읽고,
           그날 읽은 부분에서 <b>마음에 남는 문장</b>과 <b>궁금한 점</b>을 날마다 적어보세요.
-          다 읽은 뒤에는 아래 <b>'톺아보기'</b>로 이야기를 더 깊이 들여다봐요.
+          다 읽은 뒤에는 <b>'③ 읽고 나서'</b> 탭에서 더 깊이 들여다봐요.
         </div>
       </div>
       <div class="card">
@@ -720,7 +739,10 @@
         <div id="b-entries-list"></div>
       </div>
     </div>
+    </div><!-- /wv-today -->
 
+    <!-- ③ 읽고 나서 (일반 책=생각과 느낌 / 톺아보기 책=톺아보기) -->
+    <div class="write-view" id="wv-after" style="display:none;">
     <!-- ===== 다 읽은 뒤: 생각 나누기 ===== -->
     <div id="mode-essay">
       <div class="card">
@@ -1059,7 +1081,34 @@
         켜면 이 책 기록이 <b>'우리 반 글'</b>에 올라가 친구들이 볼 수 있어요. 끄면 나만 봐요.
       </div>
     </div>
+    </div><!-- /wv-after -->
 
+    <!-- ④ 인상 깊은 구절 (지금 쓰는 책) -->
+    <div class="write-view" id="wv-quotes" style="display:none;">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-quote"></i> 인상 깊은 구절</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:10px;">
+          <b id="wq-book-name">이 책</b>에서 마음에 남는 문장을 쪽수·고른 까닭과 함께 모아요. 저장한 구절은 아래에 쌓이고, <b>우리 반 글 → 인상 깊은 구절</b>에서 반 전체도 볼 수 있어요.
+        </div>
+        <label>인상 깊은 문장 *</label>
+        <textarea id="wq-quote" placeholder="책에서 마음에 남는 문장을 그대로 적어보세요." style="min-height:72px;"></textarea>
+        <div class="row2">
+          <div><label>쪽수 (선택)</label><input type="text" id="wq-page" placeholder="예) 42" inputmode="numeric"></div>
+          <div></div>
+        </div>
+        <label>고른 까닭 (선택)</label>
+        <textarea id="wq-reason" placeholder="왜 이 문장을 골랐나요?" style="min-height:52px;"></textarea>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="addWriteQuote()"><i class="ti ti-plus"></i> 구절 추가</button>
+        </div>
+      </div>
+      <div class="card" id="wq-list-card" style="display:none;">
+        <div class="card-title">📌 이 책에서 모은 구절</div>
+        <div id="wq-list"></div>
+      </div>
+    </div>
+
+    <!-- 저장 버튼 (모든 하부탭 공통) -->
     <div class="btn-row" style="margin-top:1rem;">
       <button class="btn-ghost" onclick="resetForm()">초기화</button>
       <button class="btn-primary" onclick="saveRecord()" style="background:var(--c1);color:var(--c1t);border-color:var(--purple-border);">
@@ -1071,6 +1120,14 @@
 
   <!-- 나의 서재 -->
   <div id="tab-shelf" class="panel">
+    <!-- 서브탭: 책장 / 독서 기록 -->
+    <div style="display:flex; gap:6px; margin-bottom:14px;">
+      <button class="fr-subtab active" id="shsub-books" onclick="setShelfView('books')" style="flex:1;">📚 내 책장</button>
+      <button class="fr-subtab" id="shsub-records" onclick="setShelfView('records')" style="flex:1;">📋 독서 기록 목록</button>
+    </div>
+
+    <!-- 내 책장 -->
+    <div id="shv-books">
     <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
       <button class="shelf-filter-btn active" data-cat="all" onclick="filterShelf(this)">전체</button>
       <button class="shelf-filter-btn" data-cat="done" onclick="filterShelf(this)">읽은 책 📗</button>
@@ -1110,18 +1167,22 @@
       </div>
     </div>
     <div id="shelf-list" class="record-list"></div>
+    </div><!-- /shv-books -->
+
+    <!-- 독서 기록 목록 -->
+    <div id="shv-records" style="display:none;">
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="책 제목, 작가, 이름으로 검색..." oninput="renderList()">
+      </div>
+      <div class="wrapper" id="list-wrapper">
+        <div id="record-list" class="record-list"></div>
+        <div class="detail-overlay" id="detail-panel"></div>
+      </div>
+    </div>
   </div>
 
-  <!-- 나의 독서 목록 -->
-  <div id="tab-list" class="panel">
-    <div class="search-bar">
-      <input type="text" id="search-input" placeholder="책 제목, 작가, 이름으로 검색..." oninput="renderList()">
-    </div>
-    <div class="wrapper" id="list-wrapper">
-      <div id="record-list" class="record-list"></div>
-      <div class="detail-overlay" id="detail-panel"></div>
-    </div>
-  </div>
+  <!-- (사용 안 함) 옛 독서 기록 목록 탭 자리 -->
+  <div id="tab-list" class="panel" style="display:none;"></div>
 
 
   <!-- 우리 반 글 -->
@@ -1758,6 +1819,8 @@ let longPageThreshold = 100; // 이 쪽수 이상이면 '장편' → 날짜별 �
 
 // 책 제목 정규화 (공백/대소문자 차이 무시하고 비교)
 function normTitle(t) { return (t||'').trim().replace(/\s+/g, ' ').toLowerCase(); }
+// 글쓴이 표시 이름: 선생님 계정은 '선생님 👩‍🏫'으로 보이게
+function ownerLabel(name) { return name === '__teacher__' ? '선생님 👩‍🏫' : (name || ''); }
 function isSlowBook(title) {
   const n = normTitle(title);
   return !!n && slowBooks.some(b => normTitle(b) === n);
@@ -1925,8 +1988,10 @@ const Cloud = {
     if (!this.ready) return null;
     try {
       const names = await this.loadRoster(cls) || [];
+      // 선생님 본인 글도 '우리 반 글'에 함께 보이도록 포함
+      const scan = names.includes('__teacher__') ? names : names.concat(['__teacher__']);
       const out = [];
-      await Promise.all(names.map(async (nm) => {
+      await Promise.all(scan.map(async (nm) => {
         const recs = await this.loadStudent(cls, nm, 'records');
         (recs || []).forEach(r => { if (r && r.share) out.push(Object.assign({}, r, { owner: nm })); });
       }));
@@ -2352,13 +2417,15 @@ function toggleTeacherLogin() {
   area.style.display = area.style.display === 'none' ? 'block' : 'none';
 }
 
-function doTeacherLogin() {
+async function doTeacherLogin() {
   const pw = document.getElementById('teacher-pw').value;
   if (pw !== TEACHER_PW) { alert('비밀번호가 틀렸어요.'); return; }
   currentStudent = '__teacher__';
   document.getElementById('top-name').textContent = '선생님';
   document.getElementById('top-avatar').textContent = '👩‍🏫';
   document.getElementById('login-overlay').style.display = 'none';
+  // 선생님 본인이 쓴 기록도 로컬·클라우드에서 불러와 유지 (어느 기기에서든)
+  try { await loadStudentData('__teacher__'); } catch(e) {}
   showTeacherView();
 }
 
@@ -2390,11 +2457,16 @@ function getStudentSummary(name, recsIn, shelfIn) {
 
 // 선생님 모드로 접속 → 통계 탭 열기 (학급 관리 카드는 상시 표시됨)
 function showTeacherView() {
+  // 선생님에게만 통계(관리) 탭 버튼 노출
+  const sb = document.getElementById('tabbtn-stats');
+  if (sb) sb.style.display = '';
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-stats').classList.add('active');
-  document.querySelectorAll('.tab-btn')[4]?.classList.add('active');
+  if (sb) sb.classList.add('active');
+  currentTabName = 'stats';
   updateStats();
+  setStatsView(statsView || 'dash');
 }
 
 // ── 학생 명단 관리 카드 (상시 표시) ──
@@ -2907,11 +2979,11 @@ async function viewAsStudent(name) {
   updateCount();
   // 선생님이 학생 기록 볼 때 안내 배너
   showViewingBanner(name);
-  // 처음 보기 시작하면 독서 기록 목록으로, 학생만 바꾸는 중이면 보던 탭 유지
-  // (stats·home은 학생별 내용이 아니므로 목록으로)
-  const keepable = ['list','shelf','quotes','friends','write'];
-  const targetTab = (wasViewing && keepable.includes(curTab)) ? curTab : 'list';
-  showTab(targetTab, null); // showTab이 해당 탭을 다시 그림
+  // 처음 보기 시작하면 '나의 서재 → 독서 기록 목록'으로, 학생만 바꾸는 중이면 보던 탭 유지
+  const keepable = ['shelf','friends','write'];
+  const targetTab = (wasViewing && keepable.includes(curTab)) ? curTab : 'shelf';
+  showTab(targetTab, null);
+  if (targetTab === 'shelf' && !(wasViewing && curTab === 'shelf')) setShelfView('records'); // 처음엔 기록 목록
 }
 
 // 선생님이 학생 기록 보는 중 안내 배너
@@ -2940,10 +3012,12 @@ function showViewingBanner(name) {
 }
 
 // 보기 종료 → 선생님 모드로
-function stopViewingStudent() {
+async function stopViewingStudent() {
   viewingStudent = null;
   currentStudent = '__teacher__';
+  // 학생 글을 비운 뒤, 선생님 본인 기록을 다시 불러와 유지 (빈 배열로 두지 않음)
   records = []; shelfBooks = []; quoteBooks = [];
+  try { await loadStudentData('__teacher__'); } catch(e) {}
   const banner = document.getElementById('viewing-banner');
   if (banner) banner.style.display = 'none';
   document.getElementById('top-name').textContent = '선생님';
@@ -3142,8 +3216,9 @@ function showTab(t, btn) {
     if (match) match.classList.add('active');
   }
   if (t === 'home') renderHome();
+  if (t === 'write') setWriteView(writeView || 'info');
   if (t === 'list') renderList();
-  if (t === 'shelf') renderShelf();
+  if (t === 'shelf') setShelfView(shelfView || 'books');
   if (t === 'friends') { friendCache = null; setFriendView(friendView || 'posts'); }
   if (t === 'quotes') renderQuotes();
   if (t === 'stats') { updateStats(); setStatsView(statsView || 'dash'); }
@@ -3208,7 +3283,7 @@ async function renderHome() {
     if (preview.length > 60) preview = preview.slice(0,60)+'...';
     return `<div class="record-card" style="cursor:pointer;margin-bottom:10px;" onclick="goTab('friends')">
       <div class="record-title">${r.title}</div>
-      <div class="record-meta">🙋 ${r.owner}</div>
+      <div class="record-meta">🙋 ${ownerLabel(r.owner)}</div>
       ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;line-height:1.6;">${preview}</div>`:''}
     </div>`;
   }).join('') + `<button class="btn-ghost" style="width:100%;justify-content:center;margin-top:4px;" onclick="goTab('friends')">친구 글 더 보기 →</button>`;
@@ -3691,6 +3766,10 @@ function resetForm() {
   renderBeforeEntries();
   showSession(0);
   updateProgress();
+  // 인상 깊은 구절 입력칸 비우기 + 하부탭 처음(기본 정보)으로
+  ['wq-quote','wq-page','wq-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderWriteQuotes();
+  setWriteView('info');
 }
 
 function starsHTML(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
@@ -3872,10 +3951,93 @@ async function renderFriends() {
     shared.forEach(r => { (byFriend[r.owner] = byFriend[r.owner] || []).push(r); });
     el.innerHTML = Object.keys(byFriend).sort((a,b)=>a.localeCompare(b,'ko')).map(name => `
       <div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--c4t);">🙋 ${name} <span style="font-size:12px;color:var(--text-secondary);font-weight:400;">(글 ${byFriend[name].length}개)</span></div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--c4t);">🙋 ${ownerLabel(name)} <span style="font-size:12px;color:var(--text-secondary);font-weight:400;">(글 ${byFriend[name].length}개)</span></div>
         ${byFriend[name].map(r => friendCard(r)).join('')}
       </div>`).join('<div style="height:8px;"></div>');
   }
+}
+
+// ── 새 독서 기록 하부 탭 전환 ──
+let writeView = 'info';
+function setWriteView(v) {
+  writeView = v;
+  const map = { info:'wv-info', today:'wv-today', after:'wv-after', quotes:'wv-quotes' };
+  Object.keys(map).forEach(k => {
+    const btn = document.getElementById('wsub-'+k);
+    const view = document.getElementById(map[k]);
+    const on = (k === v);
+    if (btn) btn.classList.toggle('active', on);
+    if (view) view.style.display = on ? '' : 'none';
+  });
+  if (v === 'after') {
+    // 책 종류에 맞춰 '생각과 느낌'(일반) 또는 '톺아보기'(지정) 표시
+    try { refreshWriteModeFromTitle(); } catch(e) {}
+    // 탭 이름도 책에 맞게
+    const lbl = document.getElementById('wsub-after');
+    if (lbl) lbl.textContent = currentTopa ? '③ 읽고 나서' : '③ 생각과 느낌';
+  }
+  if (v === 'quotes') renderWriteQuotes();
+}
+
+// 새 독서 기록 '인상 깊은 구절' — 지금 쓰는 책에만
+function addWriteQuote() {
+  const title = (document.getElementById('f-title')?.value || '').trim();
+  if (!title) { showToast('먼저 ① 기본 정보에서 책 제목을 적어주세요'); return; }
+  const quote = (document.getElementById('wq-quote')?.value || '').trim();
+  if (!quote) { showToast('인상 깊은 문장을 적어주세요'); return; }
+  quoteBooks.unshift({
+    id: Date.now(),
+    title,
+    author: (document.getElementById('f-author')?.value || '').trim(),
+    publisher: (document.getElementById('f-pub')?.value || '').trim(),
+    quote,
+    page: (document.getElementById('wq-page')?.value || '').trim(),
+    reason: (document.getElementById('wq-reason')?.value || '').trim(),
+    date: new Date().toLocaleDateString('ko-KR')
+  });
+  persistQuotes();
+  ['wq-quote','wq-page','wq-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderWriteQuotes();
+  showToast('✨ 구절을 모았어요');
+}
+
+function renderWriteQuotes() {
+  const title = (document.getElementById('f-title')?.value || '').trim();
+  const nameEl = document.getElementById('wq-book-name');
+  if (nameEl) nameEl.textContent = title ? `「${title}」` : '이 책';
+  const card = document.getElementById('wq-list-card');
+  const box = document.getElementById('wq-list');
+  if (!box) return;
+  const mine = title ? quoteBooks.filter(x => normTitle(x.title) === normTitle(title)) : [];
+  if (!mine.length) { if (card) card.style.display = 'none'; box.innerHTML = ''; return; }
+  if (card) card.style.display = 'block';
+  box.innerHTML = mine.map(x => `
+    <div style="padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;">
+      <div style="font-size:14px;line-height:1.6;">"${escEssay(x.quote)}"</div>
+      ${x.page?`<div style="font-size:11px;color:var(--text-tertiary);margin-top:3px;">📖 ${escEssay(x.page)}쪽</div>`:''}
+      ${x.reason?`<div style="font-size:13px;color:var(--text-secondary);margin-top:5px;">💬 ${escEssay(x.reason)}</div>`:''}
+      <div style="text-align:right;margin-top:4px;"><button class="btn-sm" onclick="deleteWriteQuote(${x.id})" style="font-size:11px;padding:2px 8px;color:#A32D2D;border-color:#f7c1c1;">삭제</button></div>
+    </div>`).join('');
+}
+function deleteWriteQuote(id) {
+  quoteBooks = quoteBooks.filter(x => x.id !== id);
+  persistQuotes();
+  renderWriteQuotes();
+}
+
+// ── 나의 서재 하부 탭 전환 (책장 / 독서 기록 목록) ──
+let shelfView = 'books';
+function setShelfView(v) {
+  shelfView = v;
+  const on = (k) => k === v;
+  const bb = document.getElementById('shsub-books'); const rb = document.getElementById('shsub-records');
+  const bv = document.getElementById('shv-books'); const rv = document.getElementById('shv-records');
+  if (bb) bb.classList.toggle('active', on('books'));
+  if (rb) rb.classList.toggle('active', on('records'));
+  if (bv) bv.style.display = on('books') ? '' : 'none';
+  if (rv) rv.style.display = on('records') ? '' : 'none';
+  if (v === 'books') { try { renderShelf(); } catch(e) {} }
+  else { try { renderList(); } catch(e) {} }
 }
 
 // ── 선생님 관리 하부 탭 전환 ──
@@ -3934,7 +4096,7 @@ async function renderClassMemos() {
     <div class="record-card" style="cursor:default;">
       <div style="font-size:14px;line-height:1.6;">💬 ${escEssay(r.shelfMemo)}</div>
       <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <b style="color:var(--c1t);">${r.title}</b> · 🙋 ${r.owner}
+        <b style="color:var(--c1t);">${r.title}</b> · 🙋 ${ownerLabel(r.owner)}
         ${r.rating>0?`<span style="color:var(--amber);">${starsHTML(r.rating)}</span>`:''}
       </div>
     </div>`).join('');
@@ -3975,7 +4137,7 @@ async function renderClassQuotes() {
       <div style="font-size:15px;line-height:1.7;">"${escEssay(x.quote)}"</div>
       ${x.page?`<div style="font-size:11px;color:var(--text-tertiary);margin-top:3px;">📖 ${escEssay(x.page)}쪽</div>`:''}
       ${x.reason?`<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;">💬 ${escEssay(x.reason)}</div>`:''}
-      <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);"><b style="color:var(--c1t);">${escEssay(x.title)}</b> · 🙋 ${x.owner}</div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);"><b style="color:var(--c1t);">${escEssay(x.title)}</b> · 🙋 ${ownerLabel(x.owner)}</div>
     </div>`).join('');
 }
 
@@ -4000,7 +4162,7 @@ function friendCard(r) {
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
         <div onclick="showFriendDetail(${r.id}, '${r.owner}')" style="cursor:pointer;flex:1;">
           <div class="record-title">${r.title}${mine?' <span style="font-size:11px;color:var(--c2t);">(내 글)</span>':''}</div>
-          <div class="record-meta">🙋 ${r.owner} · ${r.author||'작가 미입력'} · ${r.date||''}</div>
+          <div class="record-meta">🙋 ${ownerLabel(r.owner)} · ${r.author||'작가 미입력'} · ${r.date||''}</div>
           <div style="margin-top:6px;">${modeBadge(r)}</div>
           ${r.shelfMemo?`<div style="font-size:13px;color:var(--c2t);background:var(--c2);display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;">💬 한 줄 평: ${r.shelfMemo}</div>`:''}
           ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:8px;line-height:1.6;">${preview}</div>`:''}
@@ -4078,7 +4240,7 @@ function showFriendDetail(id, owner) {
   let html = `<div class="detail-back" onclick="closeFriendDetail()"><i class="ti ti-arrow-left"></i> 목록으로</div>
     <div style="margin-bottom:1rem;">
       <div style="font-size:19px;font-weight:700;margin-bottom:4px;">${r.title}</div>
-      <div style="font-size:13px;color:var(--text-secondary);">🙋 ${r.owner} · ${[r.author,r.publisher,r.date].filter(Boolean).join(' · ')}</div>
+      <div style="font-size:13px;color:var(--text-secondary);">🙋 ${ownerLabel(r.owner)} · ${[r.author,r.publisher,r.date].filter(Boolean).join(' · ')}</div>
     </div>
     ${r.rating>0?`<div style="font-size:20px;color:var(--amber);margin-bottom:1rem;">${starsHTML(r.rating)}</div>`:''}`;
   // 읽으면서 기록한 날들
@@ -4538,7 +4700,16 @@ window.addEventListener('DOMContentLoaded', async () => {
   loggedInByQR = cameByQR; // 이번 세션이 QR 입장인지 기억
   // 마지막 로그인 학생 자동 복원 (단, QR로 새로 들어온 경우는 로그인 화면 우선)
   const lastStudent = localStorage.getItem('last_student_v1');
-  if (lastStudent && !cameByQR) {
+  if (lastStudent === '__teacher__' && !cameByQR) {
+    // 선생님으로 되돌아오기: 본인 기록을 불러오고 선생님 화면으로
+    currentStudent = '__teacher__';
+    document.getElementById('top-name').textContent = '선생님';
+    document.getElementById('top-avatar').textContent = '👩‍🏫';
+    document.getElementById('login-overlay').style.display = 'none';
+    await loadStudentData('__teacher__');
+    updateCount();
+    showTeacherView();
+  } else if (lastStudent && !cameByQR) {
     currentStudent = lastStudent;
     document.getElementById('top-name').textContent = lastStudent;
     document.getElementById('top-avatar').textContent = lastStudent[0];
