@@ -137,6 +137,12 @@
     .bk-btn { padding: 9px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 14px; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--text-secondary); transition: all 0.15s; }
     .bk-btn.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
 
+    /* 설명하는 방식 용어 (마우스/포커스 시 설명 툴팁) */
+    .exp-term { position: relative; display: inline-block; font-size: 12.5px; font-weight: 700; color: var(--c1t); background: var(--c1); border-radius: 999px; padding: 3px 11px; cursor: help; border: 0.5px solid #AFA9EC; }
+    .exp-term::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 230px; max-width: 72vw; background: #2c2c2a; color: #f2f0ea; font-size: 12px; font-weight: 400; line-height: 1.55; text-align: left; padding: 9px 11px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 50; pointer-events: none; }
+    .exp-term::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); border: 6px solid transparent; border-top-color: #2c2c2a; opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 50; }
+    .exp-term:hover::after, .exp-term:focus::after, .exp-term:hover::before, .exp-term:focus::before { opacity: 1; visibility: visible; }
+
     /* 구성단계 */
     .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .step-item { text-align: center; }
@@ -592,7 +598,12 @@
         </div>
       </div>
       <div class="row2">
-        <div><label>이름</label><input type="text" id="f-name" placeholder="예) 홍길동"></div>
+        <div><label>책 종류</label>
+          <select id="f-bookkind" onchange="setBookKind(this.value)">
+            <option value="story">📖 이야기책</option>
+            <option value="info">📘 정보를 주는 책</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -687,8 +698,6 @@
           <input type="text" id="b-today-page" placeholder="예) 80" inputmode="numeric" style="margin-bottom:0; width:100px;">
           <span style="font-size:13px; color:var(--text-secondary);">쪽까지</span>
         </div>
-        <label>인상 깊은 구절(문장) 또는 내용</label>
-        <textarea id="b-impressive" placeholder="오늘 읽으면서 마음에 남는 구절이나 내용을 적어보세요." style="min-height:72px;"></textarea>
         <label>중심내용</label>
         <textarea id="b-main" placeholder="오늘 읽은 부분은 무슨 내용이었나요?" style="min-height:72px;"></textarea>
         <div class="btn-row" style="margin-top:4px;">
@@ -703,38 +712,65 @@
       </div>
     </div>
 
-    <!-- ===== 다 읽은 뒤: 감상문 쓰기 ===== -->
+    <!-- ===== 다 읽은 뒤: 생각 나누기 ===== -->
     <div id="mode-essay">
       <div class="card">
         <div class="session-header session-header-4">
-          <div class="sh-title" id="essay-sh-title">✍️ 다 읽고 나서 — 내 생각 쓰기</div>
-          <div class="sh-desc" id="essay-sh-desc">책을 다 읽었다면, 기억에 남는 일 2~3가지와 그 이유, 그리고 전체 소감을 적어보세요. 천천히, 떠오르는 대로 써도 괜찮아요!</div>
+          <div class="sh-title">✍️ 읽고 나서 — 생각 나누기</div>
+          <div class="sh-desc" id="essay-sh-desc">책을 다 읽었다면 아래 칸을 채워 보세요. 2묶음은 꼭, 나머지 1묶음은 선택이에요.</div>
         </div>
 
-        <label id="e-event1-label">기억에 남는 일 ①</label>
-        <textarea id="e-event1" placeholder="가장 기억에 남는 사건이나 장면을 적어보세요." style="min-height:56px;"></textarea>
-        <label id="e-reason1-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
-        <textarea id="e-reason1" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
+        <!-- 이야기책: 기억에 남는 사건·장면/인물 + 까닭 -->
+        <div class="ek-story-only">
+          <label>기억에 남는 사건, 장면이나 인물 ① <span style="color:var(--c1t); font-size:12px;">(필수)</span></label>
+          <textarea id="e-event1" placeholder="가장 기억에 남는 사건·장면, 또는 인물을 적어보세요." style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 그 까닭은?</label>
+          <textarea id="e-reason1" placeholder="왜 기억에 남았는지 까닭을 적어보세요." style="min-height:56px;"></textarea>
+          <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
+          <label>기억에 남는 사건, 장면이나 인물 ② <span style="color:var(--c1t); font-size:12px;">(필수)</span></label>
+          <textarea id="e-event2" placeholder="또 다른 기억에 남는 사건·장면, 또는 인물" style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 그 까닭은?</label>
+          <textarea id="e-reason2" placeholder="왜 기억에 남았는지 까닭을 적어보세요." style="min-height:56px;"></textarea>
+          <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
+          <label>기억에 남는 사건, 장면이나 인물 ③ <span style="color:var(--text-secondary); font-weight:400;">(선택)</span></label>
+          <textarea id="e-event3" placeholder="세 번째로 기억에 남는 것 (없으면 비워도 돼요)" style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 그 까닭은?</label>
+          <textarea id="e-reason3" placeholder="왜 기억에 남았는지 까닭을 적어보세요." style="min-height:56px;"></textarea>
+        </div>
 
-        <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
-
-        <label id="e-event2-label">기억에 남는 일 ②</label>
-        <textarea id="e-event2" placeholder="또 다른 기억에 남는 사건이나 장면" style="min-height:56px;"></textarea>
-        <label id="e-reason2-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
-        <textarea id="e-reason2" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
-
-        <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
-
-        <label id="e-event3-label">기억에 남는 일 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
-        <textarea id="e-event3" placeholder="세 번째로 기억에 남는 일" style="min-height:56px;"></textarea>
-        <label id="e-reason3-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
-        <textarea id="e-reason3" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
+        <!-- 정보책: 주요 내용 + 설명하는 방식 -->
+        <div class="ek-info-only" style="display:none;">
+          <div style="font-size:12px; color:var(--text-secondary); background:var(--bg-secondary); border-radius:8px; padding:9px 12px; margin-bottom:12px; line-height:1.6;">
+            💡 <b>설명하는 방식</b>이란, 글이 내용을 풀어낸 방법이에요. 아래 방식에 마우스를 올리거나 손가락으로 누르면 뜻이 떠요:
+            <span style="display:inline-flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+              <span class="exp-term" tabindex="0" data-tip="뜻을 밝혀 설명하는 방식. 예) '곤충은 몸이 머리·가슴·배로 나뉘는 동물이다.'">정의</span>
+              <span class="exp-term" tabindex="0" data-tip="실제 보기를 들어 설명하는 방식. 예) '예를 들어 나비, 벌이 곤충이다.'">예시</span>
+              <span class="exp-term" tabindex="0" data-tip="둘의 비슷한 점을 들어 설명하는 방식. 예) '고래와 사람은 둘 다 새끼를 낳아 젖을 먹인다.'">비교</span>
+              <span class="exp-term" tabindex="0" data-tip="둘의 다른 점을 들어 설명하는 방식. 예) '곤충은 다리가 6개, 거미는 8개다.'">대조</span>
+              <span class="exp-term" tabindex="0" data-tip="같은 기준으로 묶어서 설명하는 방식. 예) '악기는 관악기·현악기·타악기로 나뉜다.'">분류</span>
+              <span class="exp-term" tabindex="0" data-tip="부분으로 나눠 뜯어보며 설명하는 방식. 예) '꽃은 꽃잎·꽃받침·암술·수술로 이루어진다.'">분석</span>
+            </span>
+          </div>
+          <label>주요 내용 ① <span style="color:var(--c1t); font-size:12px;">(필수)</span></label>
+          <textarea id="i-main1" placeholder="이 책이 알려주는 중요한 내용을 적어보세요." style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 설명하는 방식은? <span style="font-weight:400;">(정의·예시·비교·대조·분류·분석 중)</span></label>
+          <textarea id="i-way1" placeholder="예) 예시 — 나비·벌을 들어 곤충을 설명했어요." style="min-height:52px;"></textarea>
+          <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
+          <label>주요 내용 ② <span style="color:var(--c1t); font-size:12px;">(필수)</span></label>
+          <textarea id="i-main2" placeholder="또 다른 중요한 내용" style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 설명하는 방식은?</label>
+          <textarea id="i-way2" placeholder="예) 대조 — 곤충과 거미의 다리 수를 견주었어요." style="min-height:52px;"></textarea>
+          <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
+          <label>주요 내용 ③ <span style="color:var(--text-secondary); font-weight:400;">(선택)</span></label>
+          <textarea id="i-main3" placeholder="세 번째 중요한 내용 (없으면 비워도 돼요)" style="min-height:56px;"></textarea>
+          <label style="color:var(--text-secondary);">└ 설명하는 방식은?</label>
+          <textarea id="i-way3" placeholder="설명하는 방식" style="min-height:52px;"></textarea>
+        </div>
       </div>
 
       <div class="card">
-        <label id="e-impression-label" style="font-size:15px; font-weight:700;">📝 전체 소감 (책을 다 읽고 든 생각)</label>
-        <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요. 아래 <b>'모아둔 문장 불러오기'</b>로 인상 깊은 문장을 꺼내 쓸 수 있어요.</div>
-        <button type="button" class="btn-ghost" onclick="insertSavedQuotes()" style="width:100%; margin-bottom:8px; font-size:13px;">📌 내가 모아둔 문장 불러오기</button>
+        <label id="e-impression-label" style="font-size:15px; font-weight:700;">📝 이 책을 읽고 든 생각과 느낌</label>
+        <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요.</div>
         <textarea id="e-impression" placeholder="이 책을 읽고 나서 든 생각과 느낌을 자유롭게 적어보세요." style="min-height:460px; line-height:1.9;"></textarea>
         <div style="font-size:12px; color:var(--text-secondary); text-align:right; margin-top:4px;">
           <span id="e-charcount">0</span>자
@@ -1519,10 +1555,16 @@ const TAB_LABELS = {
 function setBookKind(kind) {
   bookKind = (kind === 'info') ? 'info' : 'story';
   const story = bookKind === 'story';
+  // 기본정보의 책 종류 선택칸 동기화
+  const sel = document.getElementById('f-bookkind');
+  if (sel && sel.value !== bookKind) sel.value = bookKind;
+  // 톺아보기 안의 토글 버튼 동기화
   document.getElementById('bk-story')?.classList.toggle('active', story);
   document.getElementById('bk-info')?.classList.toggle('active', !story);
   document.querySelectorAll('.bk-story-only').forEach(el => { el.style.display = story ? '' : 'none'; });
   document.querySelectorAll('.bk-info-only').forEach(el => { el.style.display = story ? 'none' : ''; });
+  // 감상문(생각 나누기) 구조도 책 종류에 맞게
+  applyEssayKind();
   // 5번 탭(비평문)은 이야기책에서만
   const tab4 = document.getElementById('tab-btn-4');
   if (tab4) tab4.style.display = story ? '' : 'none';
@@ -1532,6 +1574,13 @@ function setBookKind(kind) {
   labels.forEach((t, i) => { const el = document.getElementById('tab-label-'+i); if (el) el.innerHTML = t; });
   // 정보책인데 5번 패널이 열려 있으면 4번으로
   if (!story && panel4 && panel4.classList.contains('active')) showSession(3);
+}
+
+// 감상문(생각 나누기) 구조를 책 종류에 맞게 표시
+function applyEssayKind() {
+  const story = bookKind === 'story';
+  document.querySelectorAll('.ek-story-only').forEach(el => { el.style.display = story ? '' : 'none'; });
+  document.querySelectorAll('.ek-info-only').forEach(el => { el.style.display = story ? 'none' : ''; });
 }
 
 // 날짜별 기록 '필수' 여부 안내 (함께읽는책·슬로리딩·톺아보기·장편이면 권장)
@@ -1572,26 +1621,12 @@ const BAND_FORMS = {
     essayDesc: '기억에 남는 일과 그 까닭을 쓰고, 근거를 들어 평가해 보세요. 친구와 나눌 토론 질문도 좋아요.',
     ev: '기억에 남는 일 / 쟁점', evPh: '기억에 남는 사건, 또는 생각해 볼 쟁점을 적어보세요.',
     re: '근거를 들어 평가하기 / 토론 질문', rePh: '왜 그렇게 생각하는지 근거를 들어 쓰거나, 친구와 나눌 토론 질문을 적어보세요.',
-    imp: '📝 전체 평가와 나의 생각', impPh: '책에 대한 평가, 삶과 연결한 생각, 추천 이유 등을 근거를 들어 적어보세요.'
+    imp: '📝 이 책을 읽고 든 생각과 느낌', impPh: '책에 대한 평가, 삶과 연결한 생각, 추천 이유 등을 근거를 들어 적어보세요.'
   }
 };
 
-function applyGradeBandLabels() {
-  const f = BAND_FORMS[gradeBand] || BAND_FORMS.high;
-  const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-  const setPh = (id, t) => { const el = document.getElementById(id); if (el) el.placeholder = t; };
-  setText('essay-sh-title', f.essayTitle);
-  setText('essay-sh-desc', f.essayDesc);
-  // 세 쌍의 '기억에 남는 일 / 이유' 라벨
-  ['1','2','3'].forEach(n => {
-    setText('e-event'+n+'-label', f.ev + ' ' + (n==='3' ? '③' : n==='2' ? '②' : '①') + (n==='3' ? ' (없으면 비워도 돼요)' : ''));
-    setText('e-reason'+n+'-label', '└ ' + f.re);
-    setPh('e-event'+n, f.evPh);
-    setPh('e-reason'+n, f.rePh);
-  });
-  setText('e-impression-label', f.imp);
-  setPh('e-impression', f.impPh);
-}
+// 감상문 구조는 이제 책 종류(이야기책/정보책)로 정해지므로, 학년군은 질문 문구를 바꾸지 않음.
+function applyGradeBandLabels() { /* no-op: 책 종류 기반으로 전환됨 */ }
 
 // 읽은 쪽수 진행 표시
 function updatePageProgress() {
@@ -1616,16 +1651,14 @@ function saveBeforeEntry() {
   const title = document.getElementById('f-title').value.trim();
   if (!title) { alert('먼저 책 제목을 입력해 주세요!'); return; }
   const page = document.getElementById('b-today-page').value.trim();
-  const impressive = document.getElementById('b-impressive').value.trim();
   const main = document.getElementById('b-main').value.trim();
-  if (!impressive && !main && !page) { alert('오늘 읽은 내용을 적어주세요!'); return; }
+  if (!main && !page) { alert('오늘 읽은 내용을 적어주세요!'); return; }
   const today = new Date().toLocaleDateString('ko-KR'); // 2026. 12. 1.
-  beforeEntries.unshift({ date: today, page, impressive, main });
+  beforeEntries.unshift({ date: today, page, main });
   saveDraft();
   renderBeforeEntries();
   // 입력칸 비우기 (다음 날 새로 쓸 수 있게)
   document.getElementById('b-today-page').value = '';
-  document.getElementById('b-impressive').value = '';
   document.getElementById('b-main').value = '';
   // 읽은 쪽수 진행 표시도 갱신
   if (page) { document.getElementById('read-pages').value = page; updatePageProgress(); }
@@ -3282,6 +3315,29 @@ function applyTopa(d) {
   if (d.i4) ['q1','a1','q2','a2','q3','a3'].forEach(k => sv('i4-'+k, d.i4[k]));
 }
 
+// 감상문(생각 나누기) — 이야기책(event/reason) + 정보책(main/way) 공통 저장
+function collectEssay() {
+  return {
+    // 이야기책
+    event1: gv('e-event1'), reason1: gv('e-reason1'),
+    event2: gv('e-event2'), reason2: gv('e-reason2'),
+    event3: gv('e-event3'), reason3: gv('e-reason3'),
+    // 정보책
+    main1: gv('i-main1'), way1: gv('i-way1'),
+    main2: gv('i-main2'), way2: gv('i-way2'),
+    main3: gv('i-main3'), way3: gv('i-way3'),
+    impression: gv('e-impression'),
+    photos: essayPhotos.slice()
+  };
+}
+function applyEssay(e) {
+  if (!e) return;
+  const sv = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+  ['event1','reason1','event2','reason2','event3','reason3'].forEach(k => sv('e-'+k, e[k]));
+  ['main1','way1','main2','way2','main3','way3'].forEach(k => sv('i-'+k, e[k]));
+  sv('e-impression', e.impression);
+}
+
 function collectFormData() {
   return {
     title:   document.getElementById('f-title').value.trim(),
@@ -3290,7 +3346,7 @@ function collectFormData() {
     pages:   document.getElementById('f-pages').value.trim(),
     subject: document.getElementById('f-subject').value,
     grade:   document.getElementById('f-grade').value,
-    name:    document.getElementById('f-name').value.trim(),
+    name:    currentStudent || '',
     plan: {
       toc: document.getElementById('p-toc').value.trim(),
       guess: document.getElementById('p-guess').value.trim(),
@@ -3307,16 +3363,7 @@ function collectFormData() {
     beforeEntries: beforeEntries.slice(),
     bookKind: bookKind,
     ...collectTopa(),
-    essay: {
-      event1: document.getElementById('e-event1')?.value.trim() || '',
-      reason1: document.getElementById('e-reason1')?.value.trim() || '',
-      event2: document.getElementById('e-event2')?.value.trim() || '',
-      reason2: document.getElementById('e-reason2')?.value.trim() || '',
-      event3: document.getElementById('e-event3')?.value.trim() || '',
-      reason3: document.getElementById('e-reason3')?.value.trim() || '',
-      impression: document.getElementById('e-impression')?.value.trim() || '',
-      photos: essayPhotos.slice()
-    },
+    essay: collectEssay(),
     rating,
     share: document.getElementById('share-toggle')?.checked || false
   };
@@ -3330,7 +3377,6 @@ function applyFormData(d) {
   if (d.pages)     document.getElementById('f-pages').value = d.pages;
   if (d.subject)   document.getElementById('f-subject').value = d.subject;
   if (d.grade)     document.getElementById('f-grade').value = d.grade;
-  if (d.name)      document.getElementById('f-name').value = d.name;
   if (d.plan) {
     const p = d.plan;
     if (p.toc)       document.getElementById('p-toc').value = p.toc;
@@ -3363,7 +3409,7 @@ function applyFormData(d) {
   // 톺아보기 책 종류 복원 (패널 표시 전환)
   setBookKind(d.bookKind || 'story');
   applyTopa(d);
-  if (d.essay) { ['event1','reason1','event2','reason2','event3','reason3','impression'].forEach(k => { const el = document.getElementById('e-'+k); if(el && d.essay[k]) el.value = d.essay[k]; }); }
+  applyEssay(d.essay);
   essayPhotos = (d.essay && Array.isArray(d.essay.photos)) ? d.essay.photos.slice() : [];
   renderPhotoStrip();
   updateEssayCount();
@@ -3460,7 +3506,7 @@ function saveRecord() {
     pages: document.getElementById('f-pages').value.trim(),
     subject: document.getElementById('f-subject').value,
     grade: document.getElementById('f-grade').value,
-    name: document.getElementById('f-name').value.trim(),
+    name: currentStudent || '',
     plan: {
       toc: document.getElementById('p-toc').value.trim(),
       guess: document.getElementById('p-guess').value.trim(),
@@ -3474,23 +3520,16 @@ function saveRecord() {
     beforeEntries: beforeEntries.slice(),
     bookKind: bookKind,
     ...collectTopa(),
-    // 다 읽고 쓴 감상문
-    essay: {
-      event1: document.getElementById('e-event1')?.value.trim() || '',
-      reason1: document.getElementById('e-reason1')?.value.trim() || '',
-      event2: document.getElementById('e-event2')?.value.trim() || '',
-      reason2: document.getElementById('e-reason2')?.value.trim() || '',
-      event3: document.getElementById('e-event3')?.value.trim() || '',
-      reason3: document.getElementById('e-reason3')?.value.trim() || '',
-      impression: document.getElementById('e-impression')?.value.trim() || '',
-      // 사진: 기록에는 key만 저장(문서 가볍게 유지). 실제 이미지는 IndexedDB/클라우드 사진함에.
-      photos: essayPhotos.map(p => ({ key: p.key }))
-    },
+    // 다 읽고 쓴 생각 나누기 (사진은 key만 저장)
+    essay: Object.assign(collectEssay(), { photos: essayPhotos.map(p => ({ key: p.key })) }),
     rating,
     writeMode: currentWriteMode,
     topa: currentTopa,
     share: document.getElementById('share-toggle')?.checked || false,
+    // 서재의 '한 줄 평'을 함께 담아 공유 (있으면)
+    shelfMemo: (shelfBooks.find(bk => normTitle(bk.title) === normTitle(title)) || {}).memo || '',
     likes: 0,
+    likedBy: [],
     cheers: [],
     date: new Date().toLocaleDateString('ko-KR'),
     doneSessions: getSessionDone().filter(Boolean).length
@@ -3538,10 +3577,12 @@ function resetForm() {
    // 정보책 톺아보기
    'i1-words','i1-key','i2-a','i2-b','i2-c','i3-q1','i3-q2','i3-q3',
    'i4-q1','i4-a1','i4-q2','i4-a2','i4-q3','i4-a3',
-   'e-event1','e-reason1','e-event2','e-reason2','e-event3','e-reason3','e-impression'].forEach(id => {
+   'e-event1','e-reason1','e-event2','e-reason2','e-event3','e-reason3','e-impression',
+   'i-main1','i-way1','i-main2','i-way2','i-main3','i-way3'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  document.getElementById('f-bookkind').value = 'story';
   setBookKind('story');
   essayPhotos = [];
   renderPhotoStrip();
@@ -3583,16 +3624,21 @@ function modeBadge(r) {
 }
 function essayHTML(r) {
   const e = r.essay; if (!e) return '';
-  const events = [[e.event1,e.reason1],[e.event2,e.reason2],[e.event3,e.reason3]].filter(x=>x[0]||x[1]);
-  if (!events.length && !e.impression) return '';
-  let h = `<div style="margin-bottom:1rem;"><div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c1);color:var(--c1t);margin-bottom:10px;">✍️ 다 읽고 쓴 감상문</div>`;
-  events.forEach((x,i)=>{
+  const info = r.bookKind === 'info';
+  const pairs = info
+    ? [[e.main1,e.way1],[e.main2,e.way2],[e.main3,e.way3]].filter(x=>x[0]||x[1])
+    : [[e.event1,e.reason1],[e.event2,e.reason2],[e.event3,e.reason3]].filter(x=>x[0]||x[1]);
+  if (!pairs.length && !e.impression) return '';
+  const headLabel = info ? '주요 내용' : '기억에 남는 것';
+  const subLabel = info ? '설명 방식' : '까닭';
+  let h = `<div style="margin-bottom:1rem;"><div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c1);color:var(--c1t);margin-bottom:10px;">✍️ 읽고 나서 — 생각 나누기</div>`;
+  pairs.forEach((x,i)=>{
     h += `<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);">`;
-    if (x[0]) h += `<div style="font-size:13px;margin-bottom:4px;"><b style="color:var(--text-secondary);">기억에 남는 일 ${i+1}</b> · ${escEssay(x[0])}</div>`;
-    if (x[1]) h += `<div style="font-size:13px;color:var(--text-secondary);">└ 이유: ${escEssay(x[1])}</div>`;
+    if (x[0]) h += `<div style="font-size:13px;margin-bottom:4px;"><b style="color:var(--text-secondary);">${headLabel} ${i+1}</b> · ${escEssay(x[0])}</div>`;
+    if (x[1]) h += `<div style="font-size:13px;color:var(--text-secondary);">└ ${subLabel}: ${escEssay(x[1])}</div>`;
     h += `</div>`;
   });
-  if (e.impression) h += `<div style="margin-top:8px;padding:12px 14px;background:var(--bg-secondary);border-radius:var(--radius-md);"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📝 전체 소감</div><div style="font-size:14px;line-height:1.9;white-space:pre-wrap;">${escEssay(e.impression)}</div></div>`;
+  if (e.impression) h += `<div style="margin-top:8px;padding:12px 14px;background:var(--bg-secondary);border-radius:var(--radius-md);"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📝 생각과 느낌</div><div style="font-size:14px;line-height:1.9;white-space:pre-wrap;">${escEssay(e.impression)}</div></div>`;
   h += photoSlotsHTML(e);
   h += `</div>`;
   return h;
@@ -3685,12 +3731,13 @@ function saveSharedRecord(rec) {
     const idx = recs.findIndex(r => r.id === rec.id);
     if (idx >= 0) {
       recs[idx].likes = rec.likes;
+      recs[idx].likedBy = rec.likedBy;
       recs[idx].cheers = rec.cheers;
       localStorage.setItem(key, JSON.stringify(recs));
       // 내 글이면 메모리에도 반영
       if (rec.owner === currentStudent) {
         const mi = records.findIndex(r => r.id === rec.id);
-        if (mi >= 0) { records[mi].likes = rec.likes; records[mi].cheers = rec.cheers; }
+        if (mi >= 0) { records[mi].likes = rec.likes; records[mi].likedBy = rec.likedBy; records[mi].cheers = rec.cheers; }
       }
     }
   } catch(e) {}
@@ -3749,7 +3796,8 @@ async function renderFriends() {
 }
 
 function friendCard(r) {
-  const likes = r.likes || 0;
+  const likes = Array.isArray(r.likedBy) ? r.likedBy.length : (r.likes || 0);
+  const liked = iLikedThis(r);
   const cheers = r.cheers || [];
   const mine = r.owner === currentStudent;
   // 미리보기 글: 중심내용이나 소감 일부
@@ -3770,12 +3818,13 @@ function friendCard(r) {
           <div class="record-title">${r.title}${mine?' <span style="font-size:11px;color:var(--c2t);">(내 글)</span>':''}</div>
           <div class="record-meta">🙋 ${r.owner} · ${r.author||'작가 미입력'} · ${r.date||''}</div>
           <div style="margin-top:6px;">${modeBadge(r)}</div>
+          ${r.shelfMemo?`<div style="font-size:13px;color:var(--c2t);background:var(--c2);display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;">💬 한 줄 평: ${r.shelfMemo}</div>`:''}
           ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:8px;line-height:1.6;">${preview}</div>`:''}
         </div>
         ${r.rating>0?`<span style="color:var(--amber);font-size:13px;white-space:nowrap;">${starsHTML(r.rating)}</span>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);flex-wrap:wrap;">
-        <button onclick="likeFriend(${r.id},'${r.owner}')" style="font-size:13px;padding:4px 12px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${likes>0?likes:''}</button>
+        <button onclick="likeFriend(${r.id},'${r.owner}')" style="font-size:13px;padding:4px 12px;border-radius:999px;border:0.5px solid ${liked?'var(--c2t)':'var(--border)'};background:${liked?'var(--c2)':'var(--bg-secondary)'};color:${liked?'var(--c2t)':'inherit'};font-weight:${liked?'700':'400'};cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${likes>0?likes:''}</button>
         <button onclick="cheerFriend(${r.id},'${r.owner}')" style="font-size:13px;padding:4px 12px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">💬 응원</button>
         ${cheers.length?`<span style="font-size:12px;color:var(--text-secondary);">응원 ${cheers.length}개</span>`:''}
       </div>
@@ -3797,18 +3846,32 @@ async function saveSharedRecordCloud(rec) {
   if (!recs) return;
   const idx = recs.findIndex(r => r.id === rec.id);
   if (idx >= 0) {
-    recs[idx].likes = rec.likes; recs[idx].cheers = rec.cheers;
+    recs[idx].likes = rec.likes; recs[idx].likedBy = rec.likedBy; recs[idx].cheers = rec.cheers;
     await Cloud.saveStudent(currentClassCode, rec.owner, 'records', recs);
   }
 }
 
+// 좋아요: 1인 1회 (다시 누르면 취소). likedBy에 이름을 담아 집계.
 async function likeFriend(id, owner) {
   const r = findSharedRecord(id, owner);
   if (!r) return;
-  r.likes = (r.likes || 0) + 1;
+  if (!Array.isArray(r.likedBy)) {
+    // 예전 숫자 좋아요 → 목록으로 변환 (기존 수는 익명 표로 보존)
+    r.likedBy = [];
+    const old = r.likes || 0;
+    for (let k = 0; k < old; k++) r.likedBy.push('__anon'+k);
+  }
+  const me = currentStudent;
+  const pos = r.likedBy.indexOf(me);
+  if (pos >= 0) r.likedBy.splice(pos, 1); // 이미 눌렀으면 취소
+  else r.likedBy.push(me);
+  r.likes = r.likedBy.length;
   if (currentClassCode && Cloud.ready) await saveSharedRecordCloud(r);
   else saveSharedRecord(r);
   renderFriends();
+}
+function iLikedThis(r) {
+  return Array.isArray(r.likedBy) && r.likedBy.indexOf(currentStudent) >= 0;
 }
 
 async function cheerFriend(id, owner) {
@@ -3865,9 +3928,11 @@ function showFriendDetail(id, owner) {
     html += `<div style="margin-bottom:1rem;"><div style="font-size:12px;font-weight:700;padding:8px 12px;border-radius:var(--radius-md);background:var(--c1);color:var(--c1t);margin-bottom:8px;">${t}</div><div style="font-size:14px;line-height:1.7;padding:0 4px;">${c}</div></div>`;
   });
   html += essayHTML(r);
-  // 좋아요·응원
+  // 좋아요·응원 (좋아요는 1인 1회)
+  const dLikes = Array.isArray(r.likedBy) ? r.likedBy.length : (r.likes || 0);
+  const dLiked = iLikedThis(r);
   html += `<div style="margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;">
-    <button onclick="likeFriend(${r.id},'${r.owner}');showFriendDetail(${r.id},'${r.owner}')" style="font-size:13px;padding:5px 14px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${r.likes||0}</button>
+    <button onclick="likeFriend(${r.id},'${r.owner}');showFriendDetail(${r.id},'${r.owner}')" style="font-size:13px;padding:5px 14px;border-radius:999px;border:0.5px solid ${dLiked?'var(--c2t)':'var(--border)'};background:${dLiked?'var(--c2)':'var(--bg-secondary)'};color:${dLiked?'var(--c2t)':'inherit'};font-weight:${dLiked?'700':'400'};cursor:pointer;font-family:'Noto Sans KR',sans-serif;">👍 좋아요 ${dLikes||''}</button>
     <button onclick="cheerFriend(${r.id},'${r.owner}');showFriendDetail(${r.id},'${r.owner}')" style="font-size:13px;padding:5px 14px;border-radius:999px;border:0.5px solid var(--border);background:var(--bg-secondary);cursor:pointer;font-family:'Noto Sans KR',sans-serif;">💬 응원하기</button>
   </div>`;
   if (r.cheers && r.cheers.length) {
@@ -3989,16 +4054,21 @@ function showDetail(id) {
           ${en.main?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">중심내용 </b>${en.main}</div>`:''}
         </div>`).join('');
       })() },
-    { title:'✍️ 다 읽고 쓴 감상문', idx:4, content: (() => {
+    { title:'✍️ 읽고 나서 — 생각 나누기', idx:4, content: (() => {
         const e = r.essay; if (!e) return null;
-        const events = [[e.event1,e.reason1],[e.event2,e.reason2],[e.event3,e.reason3]].filter(x=>x[0]||x[1]);
-        if (!events.length && !e.impression) return null;
+        const info = r.bookKind === 'info';
+        const pairs = info
+          ? [[e.main1,e.way1],[e.main2,e.way2],[e.main3,e.way3]].filter(x=>x[0]||x[1])
+          : [[e.event1,e.reason1],[e.event2,e.reason2],[e.event3,e.reason3]].filter(x=>x[0]||x[1]);
+        if (!pairs.length && !e.impression) return null;
+        const headLabel = info ? '주요 내용' : '기억에 남는 것';
+        const subLabel = info ? '설명하는 방식' : '그 까닭';
         let c = '';
-        events.forEach((x,i)=>{
-          if (x[0]) c += `<div class="detail-section"><h3>기억에 남는 일 ${i+1}</h3><p>${escEssay(x[0])}</p></div>`;
-          if (x[1]) c += `<div class="detail-section"><h3>└ 그 이유</h3><p>${escEssay(x[1])}</p></div>`;
+        pairs.forEach((x,i)=>{
+          if (x[0]) c += `<div class="detail-section"><h3>${headLabel} ${i+1}</h3><p>${escEssay(x[0])}</p></div>`;
+          if (x[1]) c += `<div class="detail-section"><h3>└ ${subLabel}</h3><p>${escEssay(x[1])}</p></div>`;
         });
-        if (e.impression) c += `<div class="detail-section"><h3>전체 소감</h3><p style="white-space:pre-wrap;line-height:1.9;">${escEssay(e.impression)}</p></div>`;
+        if (e.impression) c += `<div class="detail-section"><h3>생각과 느낌</h3><p style="white-space:pre-wrap;line-height:1.9;">${escEssay(e.impression)}</p></div>`;
         c += photoSlotsHTML(e);
         return c;
       })() },
