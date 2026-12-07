@@ -133,6 +133,10 @@
     .session-panel { display: none; }
     .session-panel.active { display: block; }
 
+    /* 책 종류 선택 버튼 */
+    .bk-btn { padding: 9px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 14px; font-weight: 600; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; color: var(--text-secondary); transition: all 0.15s; }
+    .bk-btn.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
+
     /* 구성단계 */
     .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .step-item { text-align: center; }
@@ -569,7 +573,7 @@
         <div><label>출판사</label><input type="text" id="f-pub" placeholder="예) 사계절"></div>
       </div>
       <div class="row3">
-        <div><label>전체 쪽수</label><input type="text" id="f-pages" placeholder="예) 180" inputmode="numeric" oninput="calcDaily()"></div>
+        <div><label>전체 쪽수</label><input type="text" id="f-pages" placeholder="예) 180" inputmode="numeric" oninput="calcDaily(); updateDailyRequiredHint();"></div>
         <div><label>관련 교과</label>
           <select id="f-subject">
             <option value="">선택하세요</option>
@@ -677,6 +681,7 @@
           <div class="sh-title" id="before-title">📖 오늘 읽은 만큼 기록하기</div>
           <div class="sh-desc" id="before-desc">하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!</div>
         </div>
+        <div id="daily-required-hint" style="display:none; font-size:12.5px; color:var(--slow-ink); background:var(--slow-soft); border:1px solid var(--slow-border); border-radius:8px; padding:9px 12px; margin-bottom:12px;"></div>
         <label>오늘은 몇 쪽까지 읽었나요? (선택)</label>
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
           <input type="text" id="b-today-page" placeholder="예) 80" inputmode="numeric" style="margin-bottom:0; width:100px;">
@@ -702,33 +707,34 @@
     <div id="mode-essay">
       <div class="card">
         <div class="session-header session-header-4">
-          <div class="sh-title">✍️ 다 읽고 나서 — 내 생각 쓰기</div>
-          <div class="sh-desc">책을 다 읽었다면, 기억에 남는 일 2~3가지와 그 이유, 그리고 전체 소감을 적어보세요. 천천히, 떠오르는 대로 써도 괜찮아요!</div>
+          <div class="sh-title" id="essay-sh-title">✍️ 다 읽고 나서 — 내 생각 쓰기</div>
+          <div class="sh-desc" id="essay-sh-desc">책을 다 읽었다면, 기억에 남는 일 2~3가지와 그 이유, 그리고 전체 소감을 적어보세요. 천천히, 떠오르는 대로 써도 괜찮아요!</div>
         </div>
 
-        <label>기억에 남는 일 ①</label>
+        <label id="e-event1-label">기억에 남는 일 ①</label>
         <textarea id="e-event1" placeholder="가장 기억에 남는 사건이나 장면을 적어보세요." style="min-height:56px;"></textarea>
-        <label style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
+        <label id="e-reason1-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
         <textarea id="e-reason1" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
 
         <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
 
-        <label>기억에 남는 일 ②</label>
+        <label id="e-event2-label">기억에 남는 일 ②</label>
         <textarea id="e-event2" placeholder="또 다른 기억에 남는 사건이나 장면" style="min-height:56px;"></textarea>
-        <label style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
+        <label id="e-reason2-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
         <textarea id="e-reason2" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
 
         <div style="border-top:0.5px solid var(--border); margin: 6px 0 14px;"></div>
 
-        <label>기억에 남는 일 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
+        <label id="e-event3-label">기억에 남는 일 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
         <textarea id="e-event3" placeholder="세 번째로 기억에 남는 일" style="min-height:56px;"></textarea>
-        <label style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
+        <label id="e-reason3-label" style="color:var(--text-secondary);">└ 왜 기억에 남았나요?</label>
         <textarea id="e-reason3" placeholder="그 일이 왜 마음에 남았는지 이유를 적어보세요." style="min-height:56px;"></textarea>
       </div>
 
       <div class="card">
-        <label style="font-size:15px; font-weight:700;">📝 전체 소감 (책을 다 읽고 든 생각)</label>
-        <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">책을 읽고 느낀 점, 새로 알게 된 것, 친구에게 하고 싶은 말 등을 자유롭게 길게 써 보세요.</div>
+        <label id="e-impression-label" style="font-size:15px; font-weight:700;">📝 전체 소감 (책을 다 읽고 든 생각)</label>
+        <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요. 아래 <b>'모아둔 문장 불러오기'</b>로 인상 깊은 문장을 꺼내 쓸 수 있어요.</div>
+        <button type="button" class="btn-ghost" onclick="insertSavedQuotes()" style="width:100%; margin-bottom:8px; font-size:13px;">📌 내가 모아둔 문장 불러오기</button>
         <textarea id="e-impression" placeholder="이 책을 읽고 나서 든 생각과 느낌을 자유롭게 적어보세요." style="min-height:460px; line-height:1.9;"></textarea>
         <div style="font-size:12px; color:var(--text-secondary); text-align:right; margin-top:4px;">
           <span id="e-charcount">0</span>자
@@ -754,172 +760,230 @@
 
     <!-- ===== (보관) 톺아보기 5단계 — 지금은 숨김, 추후 재사용 ===== -->
     <div id="mode-after" style="display:none;">
-    <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:1rem;">
-      책을 다 읽었네요! 이제 <b>1번부터 5번까지</b> 차근차근 다시 살펴볼 거예요. 하루에 다 안 해도 괜찮아요 🙂
-    </div>
-    <!-- 회차 탭 -->
-    <div class="session-tabs">
-      <button class="session-tab active" data-s="0" onclick="showSession(0)">
-        <span class="s-num">1번</span>
-        <span class="s-label">이야기<br>순서</span>
-        <span class="done-dot"></span>
-      </button>
-      <button class="session-tab" data-s="1" onclick="showSession(1)">
-        <span class="s-num">2번</span>
-        <span class="s-label">무슨 일이<br>있었나</span>
-        <span class="done-dot"></span>
-      </button>
-      <button class="session-tab" data-s="2" onclick="showSession(2)">
-        <span class="s-num">3번</span>
-        <span class="s-label">인물의<br>마음 변화</span>
-        <span class="done-dot"></span>
-      </button>
-      <button class="session-tab" data-s="3" onclick="showSession(3)">
-        <span class="s-num">4번</span>
-        <span class="s-label">기억에<br>남는 것</span>
-        <span class="done-dot"></span>
-      </button>
-      <button class="session-tab" data-s="4" onclick="showSession(4)">
-        <span class="s-num">5번</span>
-        <span class="s-label">내 생각<br>·별점</span>
-        <span class="done-dot"></span>
-      </button>
+    <!-- 책 종류 선택 (5~6학년 톺아보기) -->
+    <div class="card" style="padding:12px 16px;">
+      <div style="font-size:13px; font-weight:700; margin-bottom:8px;">📚 이 책은 어떤 책인가요?</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="bk-btn active" id="bk-story" onclick="setBookKind('story')" style="flex:1;">📖 이야기책</button>
+        <button type="button" class="bk-btn" id="bk-info" onclick="setBookKind('info')" style="flex:1;">📘 정보책(지식책)</button>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-secondary); margin-top:8px;">이야기책은 5단계, 정보책은 4단계로 톺아봐요.</div>
     </div>
 
-    <!-- 1회차: 구성 단계 요약 -->
+    <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:1rem;">
+      책을 다 읽었네요! 이제 단계별로 책을 깊이 들여다볼 거예요. 하루에 다 안 해도 괜찮아요 🙂
+    </div>
+
+    <!-- 회차 탭 -->
+    <div class="session-tabs" id="session-tabs">
+      <button class="session-tab active" data-s="0" onclick="showSession(0)"><span class="s-num">1번</span><span class="s-label" id="tab-label-0">간추<br>리기</span><span class="done-dot"></span></button>
+      <button class="session-tab" data-s="1" onclick="showSession(1)"><span class="s-num">2번</span><span class="s-label" id="tab-label-1">평가<br>하기</span><span class="done-dot"></span></button>
+      <button class="session-tab" data-s="2" onclick="showSession(2)"><span class="s-num">3번</span><span class="s-label" id="tab-label-2">질문<br>하기</span><span class="done-dot"></span></button>
+      <button class="session-tab" data-s="3" onclick="showSession(3)"><span class="s-num">4번</span><span class="s-label" id="tab-label-3">인상 깊은<br>문장</span><span class="done-dot"></span></button>
+      <button class="session-tab" data-s="4" onclick="showSession(4)" id="tab-btn-4"><span class="s-num">5번</span><span class="s-label" id="tab-label-4">비평문</span><span class="done-dot"></span></button>
+    </div>
+
+    <!-- ===== 1번 ===== -->
     <div id="session-0" class="session-panel active">
-      <div class="card">
+      <!-- 이야기책 1번: 사건 3가지 (앞선 상황 → 사건 → 달라진 점) -->
+      <div class="card bk-story-only">
         <div class="session-header session-header-0">
-          <div class="sh-title">1번 · 이야기 순서대로 정리하기</div>
-          <div class="sh-desc">이야기를 처음부터 끝까지 순서대로 떠올려 보세요. 칸마다 한두 문장이면 충분해요!</div>
+          <div class="sh-title">1번 · 중요한 사건 3가지</div>
+          <div class="sh-desc">책에서 중요한 사건 세 가지를 고르고, 각 사건의 <b>앞선 상황</b> → <b>사건</b> → <b>달라진 점</b>을 정리해 보세요.</div>
         </div>
-        <div class="steps-grid">
-          <div class="step-item">
-            <div class="step-label">처음</div>
-            <div class="step-dot filled" id="dot-0">1</div>
-            <textarea class="step-textarea" id="step-0" placeholder="이야기가 어떻게 시작됐나요?" oninput="updateDot(0)"></textarea>
-          </div>
-          <div class="step-item">
-            <div class="step-label">일이 생겨요</div>
-            <div class="step-dot" id="dot-1">2</div>
-            <textarea class="step-textarea" id="step-1" placeholder="무슨 일이 일어나기 시작했나요?" oninput="updateDot(1)"></textarea>
-          </div>
-          <div class="step-item">
-            <div class="step-label">큰일이 나요</div>
-            <div class="step-dot" id="dot-2">3</div>
-            <textarea class="step-textarea" id="step-2" placeholder="가장 걱정되는 일은?" oninput="updateDot(2)"></textarea>
-          </div>
-          <div class="step-item">
-            <div class="step-label">가장 두근두근</div>
-            <div class="step-dot" id="dot-3">4</div>
-            <textarea class="step-textarea" id="step-3" placeholder="가장 긴장되는 장면은?" oninput="updateDot(3)"></textarea>
-          </div>
-          <div class="step-item">
-            <div class="step-label">끝</div>
-            <div class="step-dot" id="dot-4">5</div>
-            <textarea class="step-textarea" id="step-4" placeholder="이야기가 어떻게 끝났나요?" oninput="updateDot(4)"></textarea>
-          </div>
+        <div style="font-weight:700; color:var(--c1t); margin-bottom:4px;">사건 ①</div>
+        <label>앞선 상황 (그 전에는 어땠나요?)</label>
+        <textarea id="h1-e1-before" placeholder="사건이 일어나기 전의 상황" style="min-height:52px;"></textarea>
+        <label>무슨 사건이 일어났나요?</label>
+        <textarea id="h1-e1-event" placeholder="중요한 사건" style="min-height:52px;"></textarea>
+        <label>그래서 무엇이 달라졌나요?</label>
+        <textarea id="h1-e1-after" placeholder="그 사건으로 달라진 점" style="min-height:52px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:10px 0 12px;"></div>
+        <div style="font-weight:700; color:var(--c1t); margin-bottom:4px;">사건 ②</div>
+        <label>앞선 상황</label>
+        <textarea id="h1-e2-before" placeholder="사건이 일어나기 전의 상황" style="min-height:52px;"></textarea>
+        <label>무슨 사건이 일어났나요?</label>
+        <textarea id="h1-e2-event" placeholder="중요한 사건" style="min-height:52px;"></textarea>
+        <label>그래서 무엇이 달라졌나요?</label>
+        <textarea id="h1-e2-after" placeholder="그 사건으로 달라진 점" style="min-height:52px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:10px 0 12px;"></div>
+        <div style="font-weight:700; color:var(--c1t); margin-bottom:4px;">사건 ③</div>
+        <label>앞선 상황</label>
+        <textarea id="h1-e3-before" placeholder="사건이 일어나기 전의 상황" style="min-height:52px;"></textarea>
+        <label>무슨 사건이 일어났나요?</label>
+        <textarea id="h1-e3-event" placeholder="중요한 사건" style="min-height:52px;"></textarea>
+        <label>그래서 무엇이 달라졌나요?</label>
+        <textarea id="h1-e3-after" placeholder="그 사건으로 달라진 점" style="min-height:52px;"></textarea>
+      </div>
+      <!-- 정보책 1번: 핵심찾기 (반복 낱말·중심 문장) -->
+      <div class="card bk-info-only" style="display:none;">
+        <div class="session-header session-header-0">
+          <div class="sh-title">1번 · 핵심 찾기</div>
+          <div class="sh-desc">글에서 <b>자주 나오는 낱말</b>과 <b>중심 문장</b>을 찾아보세요. 이것이 글의 핵심이에요.</div>
         </div>
+        <label>자주 나오는 낱말 (반복되는 핵심어)</label>
+        <textarea id="i1-words" placeholder="예) 물, 순환, 증발 … 자주 나온 낱말을 적어보세요." style="min-height:56px;"></textarea>
+        <label>중심 문장 (글이 가장 하고 싶은 말)</label>
+        <textarea id="i1-key" placeholder="글에서 가장 중요하다고 생각하는 문장을 찾아 적어보세요." style="min-height:64px;"></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn-sm" onclick="showSession(1)">다음 회차 →</button>
+        <button class="btn-sm" onclick="showSession(1)">다음 →</button>
         <button class="btn-primary" onclick="saveSession(0)"><i class="ti ti-device-floppy"></i> 1번 저장</button>
       </div>
     </div>
 
-    <!-- 2회차: 주요 사건 및 내용 간추리기 -->
+    <!-- ===== 2번 ===== -->
     <div id="session-1" class="session-panel">
-      <div class="card">
+      <!-- 이야기책 2번: 인상 깊은 점 2~3가지 + 까닭 -->
+      <div class="card bk-story-only">
         <div class="session-header session-header-1">
-          <div class="sh-title">2번 · 무슨 일이 있었나요?</div>
-          <div class="sh-desc">책에서 일어난 중요한 일을 순서대로 떠올려 보세요. <span style="opacity:0.8;">예: 잎싹이 양계장을 나왔어요 → 알을 품었어요 → 아기 오리를 키웠어요</span></div>
+          <div class="sh-title">2번 · 인상 깊은 점과 그 까닭</div>
+          <div class="sh-desc">인상 깊었던 점 2~3가지와, 왜 그렇게 느꼈는지 까닭을 함께 써 보세요.</div>
         </div>
-        <label>① 먼저 어떤 일이 있었나요?</label>
-        <textarea id="s2-event1" placeholder="가장 먼저 일어난 중요한 일" style="min-height:60px;"></textarea>
-        <label>② 그다음에는요?</label>
-        <textarea id="s2-event2" placeholder="그다음에 일어난 일" style="min-height:60px;"></textarea>
-        <label>③ 또 어떤 일이 있었나요?</label>
-        <textarea id="s2-event3" placeholder="그다음에 일어난 일 (없으면 비워도 돼요)" style="min-height:60px;"></textarea>
-        <label>이 책을 친구에게 짧게 이야기해 준다면?</label>
-        <textarea id="s2-summary" placeholder="위에서 쓴 일들을 이어서 '이 책은 ~한 이야기예요'처럼 짧게 써 보세요." style="min-height:72px;"></textarea>
+        <label>인상 깊은 점 ①</label>
+        <textarea id="h2-imp1" placeholder="인상 깊었던 점" style="min-height:54px;"></textarea>
+        <label>그 까닭은?</label>
+        <textarea id="h2-why1" placeholder="왜 인상 깊었나요?" style="min-height:54px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:8px 0 12px;"></div>
+        <label>인상 깊은 점 ②</label>
+        <textarea id="h2-imp2" placeholder="인상 깊었던 점" style="min-height:54px;"></textarea>
+        <label>그 까닭은?</label>
+        <textarea id="h2-why2" placeholder="왜 인상 깊었나요?" style="min-height:54px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:8px 0 12px;"></div>
+        <label>인상 깊은 점 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
+        <textarea id="h2-imp3" placeholder="인상 깊었던 점" style="min-height:54px;"></textarea>
+        <label>그 까닭은?</label>
+        <textarea id="h2-why3" placeholder="왜 인상 깊었나요?" style="min-height:54px;"></textarea>
+      </div>
+      <!-- 정보책 2번: 내용정리 (안내 칸 3개) -->
+      <div class="card bk-info-only" style="display:none;">
+        <div class="session-header session-header-1">
+          <div class="sh-title">2번 · 내용 정리하기</div>
+          <div class="sh-desc">1번에서 찾은 핵심을 바탕으로, 글의 내용을 아래 세 칸에 정리해 보세요.</div>
+        </div>
+        <label>① 이 책이 알려주는 것 (주제)</label>
+        <textarea id="i2-a" placeholder="이 책은 무엇을 알려주나요?" style="min-height:56px;"></textarea>
+        <label>② 가장 중요한 내용</label>
+        <textarea id="i2-b" placeholder="꼭 기억할 중요한 내용" style="min-height:56px;"></textarea>
+        <label>③ 더 보탤 내용 <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
+        <textarea id="i2-c" placeholder="그 밖에 알아둘 내용" style="min-height:56px;"></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn-sm" onclick="showSession(0)">← 이전 회차</button>
-        <button class="btn-sm" onclick="showSession(2)">다음 회차 →</button>
+        <button class="btn-sm" onclick="showSession(0)">← 이전</button>
+        <button class="btn-sm" onclick="showSession(2)">다음 →</button>
         <button class="btn-primary" onclick="saveSession(1)"><i class="ti ti-device-floppy"></i> 2번 저장</button>
       </div>
     </div>
 
-    <!-- 3회차: 인물 감정·행동 변화 -->
+    <!-- ===== 3번 ===== -->
     <div id="session-2" class="session-panel">
-      <div class="card">
+      <!-- 이야기책 3번: 사실 질문 3 + 추론 질문 1~2 -->
+      <div class="card bk-story-only">
         <div class="session-header session-header-2">
-          <div class="sh-title">3번 · 인물의 마음이 어떻게 바뀌었나요?</div>
-          <div class="sh-desc">책 속 인물의 마음이나 행동이 어떻게 달라졌는지, 왜 그렇게 됐는지 생각해 보세요.</div>
+          <div class="sh-title">3번 · 질문 만들기</div>
+          <div class="sh-desc">책 내용에서 <b>사실을 묻는 질문 3가지</b>와, 내용을 바탕으로 <b>생각해 볼 질문 1~2가지</b>를 만들어 보세요.</div>
         </div>
-        <label>누구에 대해 쓸까요?</label>
-        <input type="text" id="s3-char1" placeholder="예) 잎싹">
-        <label>마음이나 행동이 어떻게 바뀌었나요?</label>
-        <textarea id="s3-change1" placeholder="예) 처음엔 무서워했는데 나중에는 용감해졌어요" style="min-height:60px;"></textarea>
-        <label>왜 그렇게 바뀌었을까요? (어떤 일 때문에?)</label>
-        <textarea id="s3-event1" placeholder="예) 아기 오리를 지키려고 마음먹었기 때문이에요" style="min-height:60px;"></textarea>
-
-        <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
-
-        <label>또 다른 인물도 있나요? (없으면 비워도 돼요)</label>
-        <input type="text" id="s3-char2" placeholder="예) 나그네">
-        <label>마음이나 행동이 어떻게 바뀌었나요?</label>
-        <textarea id="s3-change2" placeholder="예) ~" style="min-height:60px;"></textarea>
-        <label>왜 그렇게 바뀌었을까요?</label>
-        <textarea id="s3-event2" placeholder="예) ~" style="min-height:60px;"></textarea>
+        <label>사실 질문 ① (책에 답이 있는 질문)</label>
+        <textarea id="h3-fact1" placeholder="예) 주인공은 어디로 떠났나요?" style="min-height:48px;"></textarea>
+        <label>사실 질문 ②</label>
+        <textarea id="h3-fact2" placeholder="책에서 답을 찾을 수 있는 질문" style="min-height:48px;"></textarea>
+        <label>사실 질문 ③</label>
+        <textarea id="h3-fact3" placeholder="책에서 답을 찾을 수 있는 질문" style="min-height:48px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:10px 0 12px;"></div>
+        <label>생각하는 질문 ① (내용을 바탕으로 추론·토론할 질문)</label>
+        <textarea id="h3-infer1" placeholder="예) 주인공은 왜 그런 선택을 했을까요?" style="min-height:52px;"></textarea>
+        <label>생각하는 질문 ② <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
+        <textarea id="h3-infer2" placeholder="생각해 볼 질문" style="min-height:52px;"></textarea>
+      </div>
+      <!-- 정보책 3번: 질문하기 (더 알고 싶은 점) -->
+      <div class="card bk-info-only" style="display:none;">
+        <div class="session-header session-header-2">
+          <div class="sh-title">3번 · 질문하기</div>
+          <div class="sh-desc">정리한 내용을 바탕으로, <b>더 알고 싶은 점</b>을 질문으로 만들어 보세요. 다음 단계에서 직접 찾아볼 거예요.</div>
+        </div>
+        <label>더 알고 싶은 질문 ①</label>
+        <textarea id="i3-q1" placeholder="예) 물은 왜 끓으면 수증기가 될까?" style="min-height:48px;"></textarea>
+        <label>더 알고 싶은 질문 ②</label>
+        <textarea id="i3-q2" placeholder="더 알고 싶은 점" style="min-height:48px;"></textarea>
+        <label>더 알고 싶은 질문 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></label>
+        <textarea id="i3-q3" placeholder="더 알고 싶은 점" style="min-height:48px;"></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn-sm" onclick="showSession(1)">← 이전 회차</button>
-        <button class="btn-sm" onclick="showSession(3)">다음 회차 →</button>
+        <button class="btn-sm" onclick="showSession(1)">← 이전</button>
+        <button class="btn-sm" onclick="showSession(3)">다음 →</button>
         <button class="btn-primary" onclick="saveSession(2)"><i class="ti ti-device-floppy"></i> 3번 저장</button>
       </div>
     </div>
 
-    <!-- 4회차: 인상 깊은 내용·인물 -->
+    <!-- ===== 4번 ===== -->
     <div id="session-3" class="session-panel">
-      <div class="card">
+      <!-- 이야기책 4번: 인상 깊은 문장 (쪽수 + 까닭) -->
+      <div class="card bk-story-only">
         <div class="session-header session-header-3">
-          <div class="sh-title">4번 · 기억에 남는 것은 무엇인가요?</div>
-          <div class="sh-desc">가장 기억에 남는 장면이나 인물을 고르고, 왜 그런지 이유도 써 보세요.</div>
+          <div class="sh-title">4번 · 인상 깊은 문장</div>
+          <div class="sh-desc">마음에 남는 문장을 그대로 옮기고, 쪽수와 고른 까닭을 써 보세요. 나중에 비평문 쓸 때 근거로 써요.</div>
         </div>
-        <label>가장 기억에 남는 장면이나 일은?</label>
-        <textarea id="s4-content" placeholder="예) 잎싹이 아기 오리를 처음 만난 장면" style="min-height:64px;"></textarea>
-        <label>왜 기억에 남았나요?</label>
-        <textarea id="s4-reason1" placeholder="예) 너무 따뜻하고 감동적이어서요" style="min-height:60px;"></textarea>
-
-        <div style="border-top:0.5px solid var(--border); margin: 4px 0 14px;"></div>
-
-        <label>가장 기억에 남는 인물은?</label>
-        <input type="text" id="s4-char" placeholder="예) 잎싹">
-        <label>왜 그 인물이 기억에 남았나요?</label>
-        <textarea id="s4-reason2" placeholder="예) 끝까지 포기하지 않아서 멋있었어요" style="min-height:60px;"></textarea>
+        <div style="font-weight:700; color:var(--c4t); margin-bottom:4px;">문장 ①</div>
+        <label>인상 깊은 문장</label>
+        <textarea id="h4s-q1" placeholder="책에서 그대로 옮겨 적어보세요." style="min-height:56px;"></textarea>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:13px; color:var(--text-secondary);">쪽수</span>
+          <input type="text" id="h4s-p1" placeholder="예) 42" inputmode="numeric" style="width:80px; margin-bottom:0;">
+        </div>
+        <label>고른 까닭</label>
+        <textarea id="h4s-r1" placeholder="왜 이 문장을 골랐나요?" style="min-height:52px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:8px 0 12px;"></div>
+        <div style="font-weight:700; color:var(--c4t); margin-bottom:4px;">문장 ② <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></div>
+        <label>인상 깊은 문장</label>
+        <textarea id="h4s-q2" placeholder="책에서 그대로 옮겨 적어보세요." style="min-height:56px;"></textarea>
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:13px; color:var(--text-secondary);">쪽수</span>
+          <input type="text" id="h4s-p2" placeholder="예) 88" inputmode="numeric" style="width:80px; margin-bottom:0;">
+        </div>
+        <label>고른 까닭</label>
+        <textarea id="h4s-r2" placeholder="왜 이 문장을 골랐나요?" style="min-height:52px;"></textarea>
+      </div>
+      <!-- 정보책 4번: 궁리하기 (궁금증 탐구 → 새로 알게 된 사실) -->
+      <div class="card bk-info-only" style="display:none;">
+        <div class="session-header session-header-3">
+          <div class="sh-title">4번 · 궁리하기</div>
+          <div class="sh-desc">3번에서 생긴 궁금증을 스스로 찾아보고, <b>새로 알게 된 사실</b>을 정리해 보세요.</div>
+        </div>
+        <div style="font-weight:700; color:var(--c4t); margin-bottom:4px;">궁리 ①</div>
+        <label>알아본 궁금증</label>
+        <textarea id="i4-q1" placeholder="무엇이 궁금해서 찾아봤나요?" style="min-height:48px;"></textarea>
+        <label>새로 알게 된 사실</label>
+        <textarea id="i4-a1" placeholder="찾아보고 알게 된 것" style="min-height:52px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:8px 0 12px;"></div>
+        <div style="font-weight:700; color:var(--c4t); margin-bottom:4px;">궁리 ②</div>
+        <label>알아본 궁금증</label>
+        <textarea id="i4-q2" placeholder="무엇이 궁금해서 찾아봤나요?" style="min-height:48px;"></textarea>
+        <label>새로 알게 된 사실</label>
+        <textarea id="i4-a2" placeholder="찾아보고 알게 된 것" style="min-height:52px;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:8px 0 12px;"></div>
+        <div style="font-weight:700; color:var(--c4t); margin-bottom:4px;">궁리 ③ <span style="color:var(--text-secondary); font-weight:400;">(없으면 비워도 돼요)</span></div>
+        <label>알아본 궁금증</label>
+        <textarea id="i4-q3" placeholder="무엇이 궁금해서 찾아봤나요?" style="min-height:48px;"></textarea>
+        <label>새로 알게 된 사실</label>
+        <textarea id="i4-a3" placeholder="찾아보고 알게 된 것" style="min-height:52px;"></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn-sm" onclick="showSession(2)">← 이전 회차</button>
-        <button class="btn-sm" onclick="showSession(4)">다음 회차 →</button>
+        <button class="btn-sm" onclick="showSession(2)">← 이전</button>
+        <button class="btn-sm bk-story-only" onclick="showSession(4)">다음 →</button>
         <button class="btn-primary" onclick="saveSession(3)"><i class="ti ti-device-floppy"></i> 4번 저장</button>
       </div>
     </div>
 
-    <!-- 5회차: 전체 느낌과 평가 -->
+    <!-- ===== 5번 (이야기책 전용: 비평문) ===== -->
     <div id="session-4" class="session-panel">
       <div class="card">
         <div class="session-header session-header-4">
-          <div class="sh-title">5번 · 내 생각과 느낌 (마무리)</div>
-          <div class="sh-desc">책을 다 읽고 든 생각을 자유롭게 써 보세요. 정답은 없어요!</div>
+          <div class="sh-title">5번 · 비평문 쓰기</div>
+          <div class="sh-desc">책 전체를 평가하는 글을 써 보세요. 어떤 점이 좋았고 아쉬웠는지, 그렇게 생각하는 까닭(근거)을 들어 쓰면 좋아요. 공책에 쓴 글을 사진으로 올려도 돼요.</div>
         </div>
-        <label>이 책이 알려주고 싶은 것은 무엇일까요?</label>
-        <textarea id="s5-theme" placeholder="예) 포기하지 않으면 꿈을 이룰 수 있다" style="min-height:64px;"></textarea>
-        <label>책을 읽고 어떤 생각이나 느낌이 들었나요?</label>
-        <textarea id="s5-feeling" placeholder="예) 잎싹이 대단하다고 느꼈고, 나도 용기를 내고 싶어졌어요" style="min-height:64px;"></textarea>
-        <label>친구에게 이 책을 추천하고 싶나요? 왜요?</label>
-        <textarea id="s5-recommend" placeholder="예) 추천해요! 감동적이고 재미있거든요" style="min-height:64px;"></textarea>
-        <label style="margin-bottom:8px;">이 책은 별 몇 개?</label>
+        <label>비평문 (책에 대한 나의 평가와 근거)</label>
+        <textarea id="h5-critique" placeholder="이 책은 ~점이 뛰어나다. 왜냐하면 ~. 다만 ~점은 아쉬웠다. ~" style="min-height:300px; line-height:1.9;"></textarea>
+        <label style="margin:14px 0 8px;">이 책은 별 몇 개?</label>
         <div class="star-row" id="stars">
           <span class="star" data-v="1">★</span>
           <span class="star" data-v="2">★</span>
@@ -929,7 +993,7 @@
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn-sm" onclick="showSession(3)">← 이전 회차</button>
+        <button class="btn-sm" onclick="showSession(3)">← 이전</button>
         <button class="btn-primary" onclick="saveSession(4)"><i class="ti ti-device-floppy"></i> 5번 저장</button>
       </div>
     </div>
@@ -979,7 +1043,16 @@
             <option value="done">읽은 책 📗</option>
           </select>
         </div>
-        <div><label>메모 (선택)</label><input type="text" id="sh-memo" placeholder="간단한 메모"></div>
+        <div><label>한 줄 평 (선택)</label><input type="text" id="sh-memo" placeholder="예) 끝까지 손에 땀을 쥐었다"></div>
+      </div>
+      <div class="row2">
+        <div><label>공책 쪽수 (선택)</label><input type="text" id="sh-notebook-page" placeholder="예) 12" inputmode="numeric"></div>
+        <div style="display:flex; align-items:flex-end; padding-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-bottom:0; font-weight:500;">
+            <input type="checkbox" id="sh-notebook" style="width:18px; height:18px; margin:0; cursor:pointer;">
+            📓 공책에도 기록함
+          </label>
+        </div>
       </div>
       <div class="btn-row">
         <button class="btn-primary" onclick="addShelfBook()"><i class="ti ti-plus"></i> 추가</button>
@@ -1003,7 +1076,8 @@
   <!-- 우리 반 글 (친구 글 공유) -->
   <div id="tab-friends" class="panel">
     <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
-      친구들이 <b>"친구에게 보여주기"를 켠 글</b>만 여기에 보여요. 친구 글을 읽고 👍 좋아요와 💬 응원을 남겨보세요!
+      친구들이 <b>"친구에게 보여주기"를 켠 긴 글</b>만 여기에 보여요. 친구 글을 읽고 👍 좋아요와 💬 응원을 남겨보세요!<br>
+      <span style="font-size:12px;color:var(--text-tertiary);">💡 공책에 쓴 긴 글을 잘 다듬어, 한 달에 한 편이나 학기 대표작을 올려보세요.</span>
     </div>
     <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
       <button class="shelf-filter-btn active" id="fr-f-recent" onclick="setFriendFilter('recent')">최근 글</button>
@@ -1031,8 +1105,12 @@
       </div>
       <label>인상 깊은 구절 *</label>
       <textarea id="qt-quote" placeholder="마음에 남는 문장이나 구절을 그대로 써 보세요." style="min-height:80px;"></textarea>
-      <label>이 구절이 좋은 이유 (선택)</label>
-      <textarea id="qt-reason" placeholder="왜 이 문장이 마음에 남았나요?" style="min-height:56px;"></textarea>
+      <div class="row2">
+        <div><label>쪽수 (선택)</label><input type="text" id="qt-page" placeholder="예) 42" inputmode="numeric"></div>
+        <div></div>
+      </div>
+      <label>고른 까닭 (선택)</label>
+      <textarea id="qt-reason" placeholder="왜 이 문장을 골랐나요? 마음에 남은 이유를 적어보세요." style="min-height:56px;"></textarea>
       <div class="btn-row">
         <button class="btn-primary" onclick="addQuote()"><i class="ti ti-bookmark-plus"></i> 구절 저장</button>
       </div>
@@ -1092,18 +1170,58 @@
         <div id="class-roster"></div>
       </div>
 
+      <!-- 학년군 설정 -->
+      <div class="card">
+        <div class="card-title"><i class="ti ti-adjustments"></i> 학년군 설정 (질문 양식)</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:10px;">
+          학년군을 고르면, 학생이 글을 쓸 때 <b>질문 칸</b>만 그 수준에 맞게 바뀌어요. 제목·지은이·별점 같은 기본은 모든 학년군이 같아요.
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="grade-band-select" style="margin-bottom:0; flex:1; font-size:13px; padding:8px 10px;" onchange="saveGradeBand()">
+            <option value="low">1~2학년 (저학년)</option>
+            <option value="mid">3~4학년 (중학년)</option>
+            <option value="high" selected>5~6학년 (고학년)</option>
+          </select>
+        </div>
+        <div id="grade-band-status" style="font-size:11px; color:var(--text-tertiary); margin-top:8px;"></div>
+
+        <div style="border-top:0.5px solid var(--border); margin:14px 0 12px;"></div>
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">📚 장편 기준 (날짜별 기록 권장)</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:8px;">
+          이 쪽수 이상인 책은 '장편'으로 보고, 학생에게 <b>날짜별로 읽은 기록을 남기도록 권장</b>해요. 함께 읽는 책·슬로리딩 책은 쪽수와 상관없이 항상 권장돼요.
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="text" id="longpage-input" value="100" inputmode="numeric" style="margin-bottom:0; width:90px; font-size:13px; padding:7px 10px;">
+          <span style="font-size:13px; color:var(--text-secondary);">쪽 이상</span>
+          <button class="btn-sm" onclick="saveLongThreshold()" style="font-size:12px;">저장</button>
+        </div>
+        <div id="longpage-status" style="font-size:11px; color:var(--text-tertiary); margin-top:8px;"></div>
+      </div>
+
       <!-- 슬로리딩 지정 도서 관리 -->
       <div class="card" style="background:var(--slow-soft); border-color:var(--slow-border);">
         <div class="card-title" style="color:var(--slow-ink);">🐢 슬로리딩(천천히 읽기) 지정 도서</div>
         <div style="font-size:12.5px; color:var(--slow-ink); line-height:1.6; margin-bottom:10px;">
-          여기에 등록한 책 제목은, 학생이 새 독서기록에서 그 책을 적을 때 <b>자동으로 '🐢 슬로리딩 모드'</b>로 열려요
-          (초록 화면 + 천천히 읽기 안내 + 톺아보기 5단계). 그 밖의 책은 평소대로 <b>'📖 자유롭게 읽기'</b>로 기록돼요.
+          여기에 등록한 책은 학생이 그 책을 적을 때 <b>'🐢 슬로리딩 화면'</b>으로 열려요(초록 화면 + 천천히 읽기 안내). 깊이 읽기 <b>톺아보기 5단계</b>는 아래에서 따로 켜고 끌 수 있어요. (슬로리딩 책은 톺아보기가 기본으로 켜져요.)
         </div>
         <div style="display:flex; gap:8px;">
           <input type="text" id="slow-add-title" placeholder="슬로리딩으로 지정할 책 제목" style="margin-bottom:0; flex:1; font-size:13px; padding:7px 10px;" onkeydown="if(event.key==='Enter') addSlowBook()">
           <button class="btn-primary" style="white-space:nowrap; font-size:13px; background:var(--slow); border-color:var(--slow);" onclick="addSlowBook()"><i class="ti ti-plus"></i> 지정</button>
         </div>
         <div id="slow-book-list" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- 톺아보기(5단계) 지정 도서 관리 -->
+      <div class="card" style="border-color:var(--accent);">
+        <div class="card-title" style="color:var(--accent);">🔎 톺아보기(5단계 깊이 읽기) 지정 도서</div>
+        <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:10px;">
+          여기에 등록한 책은 학생 화면에 <b>톺아보기 5단계</b>(이야기 순서·사건·인물 변화·인상 깊은 장면·나의 생각)가 나타나요. 슬로리딩과 <b>따로</b> 켤 수 있어서, 일반 책에도 깊이 읽기를 넣거나 슬로리딩 책에서 뺄 수 있어요.
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="topa-add-title" placeholder="톺아보기를 켤 책 제목" style="margin-bottom:0; flex:1; font-size:13px; padding:7px 10px;" onkeydown="if(event.key==='Enter') addTopaBook()">
+          <button class="btn-primary" style="white-space:nowrap; font-size:13px;" onclick="addTopaBook()"><i class="ti ti-plus"></i> 켜기</button>
+        </div>
+        <div id="topa-book-list" style="margin-top:12px;"></div>
       </div>
 
       <div class="card">
@@ -1342,9 +1460,10 @@ function autoSelectReadMode() {
   setReadMode('before');
 }
 
-// ── 일반 / 슬로리딩 모드 화면 적용 ──
-function applyWriteMode(mode) {
+// ── 화면 적용: 슬로리딩(테마)·톺아보기(5단계)는 서로 독립 ──
+function applyWriteMode(mode, topa) {
   currentWriteMode = (mode === 'slow') ? 'slow' : 'normal';
+  currentTopa = !!topa;
   const slow = currentWriteMode === 'slow';
   const tab = document.getElementById('tab-write');
   const banner = document.getElementById('mode-banner');
@@ -1359,25 +1478,110 @@ function applyWriteMode(mode) {
   if (banner) banner.className = 'mode-banner ' + (slow ? 'slow' : 'normal');
   if (slow) {
     if (mbName) mbName.textContent = '🐢 천천히 깊이 읽기 · 슬로리딩';
-    if (mbDesc) mbDesc.textContent = '이 책은 슬로리딩 책이에요. 조금씩 여러 날에 걸쳐 읽고, 다 읽은 뒤에는 톺아보기로 더 깊이 들여다봐요.';
+    if (mbDesc) mbDesc.textContent = '이 책은 슬로리딩 책이에요. 조금씩 여러 날에 걸쳐 읽고, 마음에 남는 문장과 궁금한 점을 날마다 남겨보세요.';
     if (slowGuide) slowGuide.style.display = 'block';
-    if (after) after.style.display = 'block';
     if (beforeTitle) beforeTitle.textContent = '📖 오늘 읽은 부분 날마다 기록하기';
     if (beforeDesc) beforeDesc.textContent = '천천히 읽는 책이에요. 오늘 읽은 부분에서 마음에 남는 문장과 궁금한 점을 꼭 남겨보세요.';
   } else {
     if (mbName) mbName.textContent = '📖 독서기록장 · 자유롭게 읽기';
     if (mbDesc) mbDesc.textContent = '읽은 책을 자유롭게 기록해요. 짧게 소감만 써도 좋고, 며칠에 걸쳐 날짜별로 남겨도 좋아요.';
     if (slowGuide) slowGuide.style.display = 'none';
-    if (after) after.style.display = 'none';
     if (beforeTitle) beforeTitle.textContent = '📖 오늘 읽은 만큼 기록하기';
     if (beforeDesc) beforeDesc.textContent = '하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!';
   }
+  // 톺아보기 5단계는 슬로리딩과 별개로 켜짐
+  if (after) after.style.display = currentTopa ? 'block' : 'none';
+  if (currentTopa) setBookKind(bookKind); // 책 종류에 맞는 패널 표시
+  updateDailyRequiredHint();
 }
 
-// 책 제목으로 모드 자동 판정 (슬로리딩 지정 도서면 슬로 모드)
+// 책 제목으로 모드·톺아보기 자동 판정
 function refreshWriteModeFromTitle() {
   const title = document.getElementById('f-title')?.value || '';
-  applyWriteMode(isSlowBook(title) ? 'slow' : 'normal');
+  applyWriteMode(isSlowBook(title) ? 'slow' : 'normal', isTopaBook(title));
+}
+
+// ── 톺아보기 책 종류 (이야기책 / 정보책) ──
+let bookKind = 'story'; // 'story' | 'info'
+const TAB_LABELS = {
+  story: ['간추<br>리기', '평가<br>하기', '질문<br>하기', '인상 깊은<br>문장', '비평문'],
+  info:  ['핵심<br>찾기', '내용<br>정리', '질문<br>하기', '궁리<br>하기', '']
+};
+function setBookKind(kind) {
+  bookKind = (kind === 'info') ? 'info' : 'story';
+  const story = bookKind === 'story';
+  document.getElementById('bk-story')?.classList.toggle('active', story);
+  document.getElementById('bk-info')?.classList.toggle('active', !story);
+  document.querySelectorAll('.bk-story-only').forEach(el => { el.style.display = story ? '' : 'none'; });
+  document.querySelectorAll('.bk-info-only').forEach(el => { el.style.display = story ? 'none' : ''; });
+  // 5번 탭(비평문)은 이야기책에서만
+  const tab4 = document.getElementById('tab-btn-4');
+  if (tab4) tab4.style.display = story ? '' : 'none';
+  const panel4 = document.getElementById('session-4');
+  // 라벨 교체
+  const labels = TAB_LABELS[bookKind];
+  labels.forEach((t, i) => { const el = document.getElementById('tab-label-'+i); if (el) el.innerHTML = t; });
+  // 정보책인데 5번 패널이 열려 있으면 4번으로
+  if (!story && panel4 && panel4.classList.contains('active')) showSession(3);
+}
+
+// 날짜별 기록 '필수' 여부 안내 (함께읽는책·슬로리딩·톺아보기·장편이면 권장)
+function isDailyRequiredNow() {
+  const title = document.getElementById('f-title')?.value || '';
+  const pages = document.getElementById('f-pages')?.value || '';
+  return isSlowBook(title) || isTopaBook(title) || isLongBook(pages);
+}
+function updateDailyRequiredHint() {
+  const el = document.getElementById('daily-required-hint');
+  if (!el) return;
+  if (isDailyRequiredNow()) {
+    el.style.display = 'block';
+    el.textContent = '📌 이 책은 장편(또는 함께 읽는 책)이라, 읽는 동안 날짜별로 기록하는 것을 권장해요.';
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// ── 학년군별 질문 양식 ──
+const BAND_FORMS = {
+  low: {
+    essayTitle: '✍️ 다 읽고 나서 — 그림과 생각 쓰기',
+    essayDesc: '가장 재미있었던 장면을 떠올려 보세요. 그림으로 그리거나 사진으로 올려도 좋아요!',
+    ev: '가장 재미있었던 장면', evPh: '어떤 장면이 가장 재미있었나요?',
+    re: '왜 좋았나요?', rePh: '그 장면이 왜 좋았는지 말해보세요.',
+    imp: '📝 이 책이 좋았던 점', impPh: '이 책에서 좋았던 점을 자유롭게 적어보세요.'
+  },
+  mid: {
+    essayTitle: '✍️ 다 읽고 나서 — 내 생각 쓰기',
+    essayDesc: '기억에 남는 일을 간추려 보고, 궁금한 점도 적어보세요.',
+    ev: '기억에 남는 일', evPh: '기억에 남는 사건이나 장면을 간추려 적어보세요.',
+    re: '왜 기억에 남았나요? / 궁금한 점', rePh: '왜 기억에 남았는지, 또는 궁금한 점을 적어보세요.',
+    imp: '📝 전체 소감', impPh: '이 책을 읽고 든 생각과 느낌을 자유롭게 적어보세요.'
+  },
+  high: {
+    essayTitle: '✍️ 다 읽고 나서 — 평가하고 토론하기',
+    essayDesc: '기억에 남는 일과 그 까닭을 쓰고, 근거를 들어 평가해 보세요. 친구와 나눌 토론 질문도 좋아요.',
+    ev: '기억에 남는 일 / 쟁점', evPh: '기억에 남는 사건, 또는 생각해 볼 쟁점을 적어보세요.',
+    re: '근거를 들어 평가하기 / 토론 질문', rePh: '왜 그렇게 생각하는지 근거를 들어 쓰거나, 친구와 나눌 토론 질문을 적어보세요.',
+    imp: '📝 전체 평가와 나의 생각', impPh: '책에 대한 평가, 삶과 연결한 생각, 추천 이유 등을 근거를 들어 적어보세요.'
+  }
+};
+
+function applyGradeBandLabels() {
+  const f = BAND_FORMS[gradeBand] || BAND_FORMS.high;
+  const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  const setPh = (id, t) => { const el = document.getElementById(id); if (el) el.placeholder = t; };
+  setText('essay-sh-title', f.essayTitle);
+  setText('essay-sh-desc', f.essayDesc);
+  // 세 쌍의 '기억에 남는 일 / 이유' 라벨
+  ['1','2','3'].forEach(n => {
+    setText('e-event'+n+'-label', f.ev + ' ' + (n==='3' ? '③' : n==='2' ? '②' : '①') + (n==='3' ? ' (없으면 비워도 돼요)' : ''));
+    setText('e-reason'+n+'-label', '└ ' + f.re);
+    setPh('e-event'+n, f.evPh);
+    setPh('e-reason'+n, f.rePh);
+  });
+  setText('e-impression-label', f.imp);
+  setPh('e-impression', f.impPh);
 }
 
 // 읽은 쪽수 진행 표시
@@ -1452,14 +1656,27 @@ let quoteBooks = [];
 let beforeEntries = []; // 완독 전, 날짜별 기록 [{date,page,impressive,main}]
 let rating = 0;
 let currentSession = 0;
-let slowBooks = [];        // 선생님이 '슬로리딩'으로 지정한 책 제목 목록
+let slowBooks = [];        // 선생님이 '슬로리딩'으로 지정한 책 제목 목록 (초록 테마·안내)
+let topaBooks = [];        // 선생님이 '톺아보기(5단계)'를 켠 책 제목 목록 (슬로리딩과 분리)
 let currentWriteMode = 'normal'; // 지금 쓰고 있는 기록의 모드: 'normal' | 'slow'
+let currentTopa = false;   // 지금 쓰는 책에 톺아보기가 켜져 있는지
+let gradeBand = 'high';    // 학년군: 'low'(1-2) | 'mid'(3-4) | 'high'(5-6)
+let longPageThreshold = 100; // 이 쪽수 이상이면 '장편' → 날짜별 기록 필수 안내
 
 // 책 제목 정규화 (공백/대소문자 차이 무시하고 비교)
 function normTitle(t) { return (t||'').trim().replace(/\s+/g, ' ').toLowerCase(); }
 function isSlowBook(title) {
   const n = normTitle(title);
   return !!n && slowBooks.some(b => normTitle(b) === n);
+}
+function isTopaBook(title) {
+  const n = normTitle(title);
+  return !!n && topaBooks.some(b => normTitle(b) === n);
+}
+// 장편 여부 (쪽수 기준). 함께읽는책·슬로리딩·톺아보기는 호출부에서 필수로 처리.
+function isLongBook(pages) {
+  const p = parseInt(pages) || 0;
+  return p > 0 && p >= longPageThreshold;
 }
 
 // 학생별 localStorage 키 생성
@@ -1550,6 +1767,28 @@ const Cloud = {
   async loadSlowBooks(cls) {
     if (!this.ready) return null;
     try { const s = await this.F.getDoc(this._slowRef(cls)); return s.exists() ? (s.data().books || []) : []; }
+    catch(e) { console.warn(e); return null; }
+  },
+  // 톺아보기(5단계) 지정 도서 목록 (반 공통)
+  _topaRef(cls) { return this.F.doc(this.db, 'classes', cls, 'meta', 'topabooks'); },
+  async saveTopaBooks(cls, list) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._topaRef(cls), { books: list, updated: Date.now() }); } catch(e) { console.warn(e); }
+  },
+  async loadTopaBooks(cls) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._topaRef(cls)); return s.exists() ? (s.data().books || []) : null; }
+    catch(e) { console.warn(e); return null; }
+  },
+  // 학년군 설정 (반 공통)
+  _configRef(cls) { return this.F.doc(this.db, 'classes', cls, 'meta', 'config'); },
+  async saveConfig(cls, data) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._configRef(cls), Object.assign({ updated: Date.now() }, data), { merge: true }); } catch(e) { console.warn(e); }
+  },
+  async loadConfig(cls) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._configRef(cls)); return s.exists() ? s.data() : {}; }
     catch(e) { console.warn(e); return null; }
   },
   // 한 학생의 기록/서재/구절 저장
@@ -1711,8 +1950,11 @@ async function loadStudentData(name) {
       else { quoteBooks = cq; try { localStorage.setItem('reading_quotes_v1__' + name, JSON.stringify(quoteBooks)); } catch(e) {} }
     }
   }
-  // 슬로리딩 지정 도서 목록 불러오기 (반 공통)
+  // 슬로리딩·톺아보기 지정 도서 목록 + 학년군·장편 기준 불러오기 (반 공통)
   await loadSlowBooks();
+  await loadTopaBooks();
+  await loadGradeBand();
+  applyGradeBandLabels();
 }
 
 // 슬로리딩 지정 도서: 로컬 + 클라우드
@@ -1728,6 +1970,59 @@ function persistSlowBooks() {
   try { localStorage.setItem(slowKeyLocal(), JSON.stringify(slowBooks)); } catch(e) {}
   if (currentClassCode && Cloud.ready) Cloud.saveSlowBooks(currentClassCode, slowBooks);
 }
+
+// 톺아보기 지정 도서: 로컬 + 클라우드 (처음엔 슬로리딩 책을 기본값으로)
+function topaKeyLocal() { return 'reading_topabooks_v1__' + (currentClassCode || 'local'); }
+async function loadTopaBooks() {
+  let local = null;
+  try { const raw = localStorage.getItem(topaKeyLocal()); if (raw !== null) local = JSON.parse(raw); } catch(e) {}
+  topaBooks = local || slowBooks.slice(); // 저장된 적 없으면 슬로리딩 책을 기본 톺아보기로
+  if (currentClassCode && Cloud.ready) {
+    const cb = await Cloud.loadTopaBooks(currentClassCode);
+    if (cb !== null) { topaBooks = cb; }
+    else { topaBooks = local || slowBooks.slice(); }
+    try { localStorage.setItem(topaKeyLocal(), JSON.stringify(topaBooks)); } catch(e) {}
+  }
+}
+function persistTopaBooks() {
+  try { localStorage.setItem(topaKeyLocal(), JSON.stringify(topaBooks)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveTopaBooks(currentClassCode, topaBooks);
+}
+
+// 학년군: 로컬 + 클라우드
+function bandKeyLocal() { return 'reading_gradeband_v1__' + (currentClassCode || 'local'); }
+function thKeyLocal() { return 'reading_longpage_v1__' + (currentClassCode || 'local'); }
+async function loadGradeBand() {
+  try { gradeBand = localStorage.getItem(bandKeyLocal()) || 'high'; } catch(e) { gradeBand = 'high'; }
+  try { const t = parseInt(localStorage.getItem(thKeyLocal())); if (t > 0) longPageThreshold = t; } catch(e) {}
+  if (currentClassCode && Cloud.ready) {
+    const cfg = await Cloud.loadConfig(currentClassCode);
+    if (cfg) {
+      if (cfg.gradeBand) { gradeBand = cfg.gradeBand; try { localStorage.setItem(bandKeyLocal(), gradeBand); } catch(e) {} }
+      if (cfg.longPageThreshold > 0) { longPageThreshold = cfg.longPageThreshold; try { localStorage.setItem(thKeyLocal(), String(longPageThreshold)); } catch(e) {} }
+    }
+  }
+}
+function saveGradeBand() {
+  const sel = document.getElementById('grade-band-select');
+  if (sel) gradeBand = sel.value;
+  try { localStorage.setItem(bandKeyLocal(), gradeBand); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveConfig(currentClassCode, { gradeBand });
+  const st = document.getElementById('grade-band-status');
+  if (st) st.textContent = '저장됨 · 이 반 학생들에게 ' + bandLabel(gradeBand) + ' 질문 양식이 적용돼요.';
+  applyGradeBandLabels();
+}
+function saveLongThreshold() {
+  const inp = document.getElementById('longpage-input');
+  const v = parseInt(inp?.value);
+  if (!(v > 0)) { showToast('쪽수를 숫자로 입력해주세요'); return; }
+  longPageThreshold = v;
+  try { localStorage.setItem(thKeyLocal(), String(v)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveConfig(currentClassCode, { longPageThreshold: v });
+  const st = document.getElementById('longpage-status');
+  if (st) st.textContent = '저장됨 · ' + v + '쪽 이상이면 날짜별 기록을 권장해요.';
+}
+function bandLabel(b) { return b === 'low' ? '1~2학년' : b === 'mid' ? '3~4학년' : '5~6학년'; }
 
 function persist() {
   if (viewingStudent) return; // 선생님이 보는 중엔 저장 금지
@@ -1960,27 +2255,29 @@ function doTeacherLogin() {
 }
 
 // 한 학생의 진행 상황 요약 계산
-function getStudentSummary(name) {
-  let recs = [];
-  try { recs = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) {}
-  let shelf = [];
-  try { shelf = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) {}
+function getStudentSummary(name, recsIn, shelfIn) {
+  let recs = recsIn;
+  if (!recs) { try { recs = JSON.parse(localStorage.getItem('reading_records_v3__' + name) || '[]'); } catch(e) { recs = []; } }
+  let shelf = shelfIn;
+  if (!shelf) { try { shelf = JSON.parse(localStorage.getItem('reading_shelf_v1__' + name) || '[]'); } catch(e) { shelf = []; } }
   // 가장 최근 기록 기준 진행도
   const total = recs.length;
-  let doneBooks = 0, readingBooks = 0, totalSessions = 0;
+  let doneBooks = 0, readingBooks = 0, totalSessions = 0, sharedCount = 0;
   recs.forEach(r => {
     const sessions = [0,1,2,3,4].filter(i => checkSessionDone(r, i)).length;
     totalSessions += sessions;
     if (sessions >= 5) doneBooks++;
     else if (sessions > 0 || (r.beforeEntries && r.beforeEntries.length) || (r.before && (r.before.impressive || r.before.main))) readingBooks++;
+    if (r.share) sharedCount++;
   });
   // 서재 기준 읽은 책/읽는 중
   const shelfDone = shelf.filter(b => b.cat === 'done').length;
   const shelfReading = shelf.filter(b => b.cat === 'reading').length;
   const shelfWant = shelf.filter(b => b.cat === 'want').length;
+  const notebookCount = shelf.filter(b => b.notebook).length;
   // 최근 기록
   const recent = recs[0];
-  return { total, doneBooks, readingBooks, totalSessions, shelfDone, shelfReading, shelfWant, recent, recs };
+  return { total, doneBooks, readingBooks, totalSessions, shelfDone, shelfReading, shelfWant, notebookCount, sharedCount, recent, recs };
 }
 
 // 선생님 모드로 접속 → 통계 탭 열기 (학급 관리 카드는 상시 표시됨)
@@ -2085,7 +2382,22 @@ function renderClassRoster() {
     ['cm-grade','cm-room'].forEach(id => { const s=document.getElementById(id); if(s) s.addEventListener('change', updateClassPreview); });
     loadDailyIntoForm(); // 오늘의 선물 기존값 채우기
   }
-  renderSlowBooksManager();
+  // 슬로리딩·톺아보기·학년군·장편 기준 불러와서 화면에 반영
+  Promise.resolve()
+    .then(() => loadSlowBooks())
+    .then(() => loadTopaBooks())
+    .then(() => loadGradeBand())
+    .then(() => {
+      renderSlowBooksManager();
+      renderTopaBooksManager();
+      const sel = document.getElementById('grade-band-select');
+      if (sel) sel.value = gradeBand;
+      const st = document.getElementById('grade-band-status');
+      if (st) st.textContent = '현재: ' + bandLabel(gradeBand) + ' 질문 양식';
+      const th = document.getElementById('longpage-input');
+      if (th) th.value = longPageThreshold;
+      applyGradeBandLabels();
+    });
 }
 
 // ── 슬로리딩 지정 도서 관리 (선생님) ──
@@ -2110,15 +2422,52 @@ function addSlowBook() {
   if (isSlowBook(title)) { showToast('이미 지정된 책이에요'); input.value = ''; return; }
   slowBooks.push(title);
   persistSlowBooks();
+  // 슬로리딩 책은 톺아보기도 기본으로 켜 둠 (교사가 아래에서 끌 수 있음)
+  if (!isTopaBook(title)) { topaBooks.push(title); persistTopaBooks(); renderTopaBooksManager(); }
   if (input) input.value = '';
   renderSlowBooksManager();
-  showToast('🐢 슬로리딩 책으로 지정했어요');
+  showToast('🐢 슬로리딩 책으로 지정했어요 (톺아보기도 켜짐)');
 }
 
 function removeSlowBook(i) {
   slowBooks.splice(i, 1);
   persistSlowBooks();
   renderSlowBooksManager();
+}
+
+// ── 톺아보기(5단계) 지정 도서 관리 (선생님) ──
+function renderTopaBooksManager() {
+  const box = document.getElementById('topa-book-list');
+  if (!box) return;
+  if (!topaBooks.length) {
+    box.innerHTML = '<div style="font-size:12px; color:var(--text-secondary); opacity:0.75;">아직 톺아보기를 켠 책이 없어요.</div>';
+    return;
+  }
+  box.innerHTML = topaBooks.map((t, i) => {
+    const slowTag = isSlowBook(t) ? ' <span style="font-size:10px; color:var(--slow-ink);">🐢슬로리딩</span>' : '';
+    return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-primary); border:0.5px solid var(--border); border-radius:var(--radius-md); padding:8px 12px; margin-bottom:6px;">
+      <span style="font-size:13px; font-weight:600; color:var(--accent);">🔎 ${escEssay(t)}${slowTag}</span>
+      <button class="btn-sm" onclick="removeTopaBook(${i})" style="font-size:11px; padding:3px 8px; color:#A32D2D; border-color:#f7c1c1;">끄기</button>
+    </div>`;
+  }).join('');
+}
+
+function addTopaBook() {
+  const input = document.getElementById('topa-add-title');
+  const title = (input?.value || '').trim();
+  if (!title) { showToast('책 제목을 입력해주세요'); return; }
+  if (isTopaBook(title)) { showToast('이미 톺아보기가 켜진 책이에요'); input.value = ''; return; }
+  topaBooks.push(title);
+  persistTopaBooks();
+  if (input) input.value = '';
+  renderTopaBooksManager();
+  showToast('🔎 톺아보기를 켰어요');
+}
+
+function removeTopaBook(i) {
+  topaBooks.splice(i, 1);
+  persistTopaBooks();
+  renderTopaBooksManager();
 }
 
 // ── 반 만들기 (담임용) ──
@@ -2217,7 +2566,7 @@ async function loadDailyIntoForm() {
 }
 
 // ── 학생별 진행 현황 대시보드 카드 (상시 표시) ──
-function renderClassDashboard() {
+async function renderClassDashboard() {
   const list = getStudentList();
   const el = document.getElementById('class-dashboard');
   if (!el) return;
@@ -2225,37 +2574,53 @@ function renderClassDashboard() {
     el.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);text-align:center;padding:1rem 0;">아직 등록된 학생이 없어요.<br>위 명단 관리에서 학생을 추가해 주세요.</div>';
     return;
   }
+  // 클라우드가 켜져 있으면 학생별 기록·서재를 불러와 정확히 집계 (다른 기기 포함)
+  const useCloud = currentClassCode && Cloud.ready;
+  if (useCloud) el.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);text-align:center;padding:1rem 0;">학생 기록을 불러오는 중…</div>';
+  const summaries = {};
+  for (const name of list) {
+    if (useCloud) {
+      const [cr, cs] = await Promise.all([
+        Cloud.loadStudent(currentClassCode, name, 'records'),
+        Cloud.loadStudent(currentClassCode, name, 'shelf')
+      ]);
+      summaries[name] = getStudentSummary(name, cr || [], cs || []);
+    } else {
+      summaries[name] = getStudentSummary(name);
+    }
+  }
   // 전체 요약 한 줄
-  let allRecords = 0, allDone = 0;
-  list.forEach(name => { const s = getStudentSummary(name); allRecords += s.total; allDone += s.doneBooks; });
+  let allRecords = 0, allDone = 0, allNotebook = 0, allShared = 0;
+  list.forEach(name => { const s = summaries[name]; allRecords += s.total; allDone += s.doneBooks; allNotebook += s.notebookCount; allShared += s.sharedCount; });
   let summary = `<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
     <span class="badge" style="background:var(--c1);color:var(--c1t);">전체 ${list.length}명</span>
     <span class="badge" style="background:var(--c3);color:var(--c3t);">독서기록 ${allRecords}건</span>
     <span class="badge" style="background:var(--c2);color:var(--c2t);">완독 ${allDone}권</span>
+    <span class="badge" style="background:var(--slow-soft);color:var(--slow-ink);">📓 공책기록 ${allNotebook}</span>
+    <span class="badge" style="background:var(--c4);color:var(--c4t);">🗣 게시 ${allShared}</span>
   </div>`;
-  // 이름순 정렬
   const sorted = [...list].sort((a,b)=>a.localeCompare(b,'ko'));
   let rows = `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">
     <thead><tr style="border-bottom:1.5px solid var(--border-md);text-align:left;color:var(--text-secondary);font-size:12px;">
       <th style="padding:8px 6px;">이름</th>
-      <th style="padding:8px 6px;text-align:center;">기록</th>
-      <th style="padding:8px 6px;text-align:center;">완독</th>
-      <th style="padding:8px 6px;text-align:center;">읽는중</th>
+      <th style="padding:8px 6px;text-align:center;">읽은<br>권수</th>
+      <th style="padding:8px 6px;text-align:center;">📓공책</th>
+      <th style="padding:8px 6px;text-align:center;">🗣게시</th>
       <th style="padding:8px 6px;">최근 책</th>
       <th style="padding:8px 6px;"></th>
     </tr></thead><tbody>`;
   sorted.forEach((name, idx) => {
-    const s = getStudentSummary(name);
+    const s = summaries[name];
     const colors = ['--c1','--c2','--c3','--c4','--c5'];
     const texts  = ['--c1t','--c2t','--c3t','--c4t','--c5t'];
     const ci = idx % 5;
     const recentTitle = s.recent ? s.recent.title : '-';
     let recentBadge = '';
     if (s.recent) {
-      const sess = [0,1,2,3,4].filter(i => checkSessionDone(s.recent, i)).length;
-      if (sess >= 5) recentBadge = ' <span style="font-size:10px;color:var(--c2t);">✓완독</span>';
-      else if (sess > 0) recentBadge = ` <span style="font-size:10px;color:var(--c1t);">${sess}/5회차</span>`;
+      recentBadge = s.recent.writeMode === 'slow' ? ' <span style="font-size:10px;color:var(--slow-ink);">🐢</span>' : '';
     }
+    // 읽은 권수 = 서재 '읽은 책' + 독서기록 완독 중 큰 값 느낌으로, 기록 총수를 주 지표로
+    const readCount = Math.max(s.shelfDone, s.doneBooks, s.total);
     rows += `<tr style="border-bottom:0.5px solid var(--border);">
       <td style="padding:8px 6px;">
         <div style="display:flex;align-items:center;gap:8px;">
@@ -2263,18 +2628,18 @@ function renderClassDashboard() {
           <span style="font-weight:600;">${name}</span>
         </div>
       </td>
-      <td style="padding:8px 6px;text-align:center;">${s.total}</td>
-      <td style="padding:8px 6px;text-align:center;color:var(--c2t);font-weight:600;">${s.doneBooks || '-'}</td>
-      <td style="padding:8px 6px;text-align:center;color:var(--c1t);">${s.readingBooks || '-'}</td>
+      <td style="padding:8px 6px;text-align:center;font-weight:600;">${readCount || '-'}</td>
+      <td style="padding:8px 6px;text-align:center;color:var(--slow-ink);">${s.notebookCount || '-'}</td>
+      <td style="padding:8px 6px;text-align:center;color:var(--c4t);">${s.sharedCount || '-'}</td>
       <td style="padding:8px 6px;color:var(--text-secondary);font-size:12px;">${recentTitle}${recentBadge}</td>
       <td style="padding:8px 6px;white-space:nowrap;text-align:right;">
         <button class="btn-sm" onclick="viewAsStudent('${name}')" style="font-size:11px;padding:3px 8px;">보기</button>
-        <button class="btn-sm" onclick="teacherRenameStudent('${name}')" style="font-size:11px;padding:3px 8px;color:var(--text-secondary);">이름</button>
         <button class="btn-sm" onclick="teacherRemoveStudent('${name}')" style="font-size:11px;padding:3px 8px;color:#A32D2D;border-color:#f7c1c1;">삭제</button>
       </td>
     </tr>`;
   });
   rows += '</tbody></table></div>';
+  rows += `<div style="font-size:11px;color:var(--text-tertiary);margin-top:10px;line-height:1.6;">· 읽은 권수: 독서기록·서재 중 많은 값 · 📓공책: 서재에서 '공책에도 기록함' 표시한 책 수 · 🗣게시: '친구에게 보여주기'를 켠 글 수 · 🐢: 슬로리딩 책<br>· 자세한 내용은 학생 이름 옆 <b>보기</b>로 전체 기록을 볼 수 있어요.</div>`;
   el.innerHTML = summary + rows;
 }
 
@@ -2474,11 +2839,12 @@ function addQuote() {
     author: document.getElementById('qt-author').value.trim(),
     publisher: document.getElementById('qt-pub').value.trim(),
     quote,
+    page: document.getElementById('qt-page')?.value.trim() || '',
     reason: document.getElementById('qt-reason').value.trim(),
     date: new Date().toLocaleDateString('ko-KR')
   });
   persistQuotes();
-  ['qt-title','qt-author','qt-pub','qt-quote','qt-reason'].forEach(id => document.getElementById(id).value = '');
+  ['qt-title','qt-author','qt-pub','qt-quote','qt-page','qt-reason'].forEach(id => document.getElementById(id).value = '');
   renderQuotes();
 }
 
@@ -2501,6 +2867,7 @@ function renderQuotes() {
     return `<div class="quote-card">
       <div class="q-mark">"</div>
       <div class="q-text">${x.quote}</div>
+      ${x.page ? `<div style="font-size:11px;color:var(--text-tertiary);margin-top:4px;">📖 ${x.page}쪽</div>` : ''}
       ${x.reason ? `<div class="q-reason">💬 ${x.reason}</div>` : ''}
       <div class="q-meta">
         <div class="q-book">
@@ -2536,10 +2903,13 @@ function addShelfBook() {
     publisher: document.getElementById('sh-pub').value.trim(),
     cat: document.getElementById('sh-cat').value,
     memo: document.getElementById('sh-memo').value.trim(),
+    notebook: document.getElementById('sh-notebook')?.checked || false,
+    notebookPage: document.getElementById('sh-notebook-page')?.value.trim() || '',
     date: new Date().toLocaleDateString('ko-KR')
   });
   persistShelf();
-  ['sh-title','sh-author','sh-pub','sh-memo'].forEach(id => document.getElementById(id).value = '');
+  ['sh-title','sh-author','sh-pub','sh-memo','sh-notebook-page'].forEach(id => document.getElementById(id).value = '');
+  const nb = document.getElementById('sh-notebook'); if (nb) nb.checked = false;
   document.getElementById('sh-cat').value = 'want';
   renderShelf();
 }
@@ -2571,8 +2941,14 @@ function renderShelf() {
       <div style="flex:1;">
         <div style="font-size:15px;font-weight:700;margin-bottom:2px;">${b.title}</div>
         <div style="font-size:12px;color:var(--text-secondary);">${[b.author,b.publisher].filter(Boolean).join(' · ')}</div>
-        ${b.memo ? `<div style="font-size:12px;color:var(--text-tertiary);margin-top:3px;">${b.memo}</div>` : ''}
+        ${b.memo ? `<div style="font-size:12px;color:var(--text-tertiary);margin-top:3px;">💬 ${b.memo}</div>` : ''}
         <div style="margin-top:6px;display:flex;align-items:center;gap:4px;">${starHtml}${rate>0?`<span onclick="setShelfRating(${b.id},0)" style="cursor:pointer;font-size:11px;color:var(--text-tertiary);margin-left:4px;">지우기</span>`:''}</div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button onclick="toggleNotebook(${b.id})" class="shelf-cat-badge ${b.notebook?'shelf-cat-done':''}" style="cursor:pointer;border:0.5px solid ${b.notebook?'#8FD4BE':'var(--border)'};background:${b.notebook?'#E1F5EE':'var(--bg-secondary)'};color:${b.notebook?'#085041':'var(--text-tertiary)'};font-family:'Noto Sans KR',sans-serif;">
+            ${b.notebook ? '📓 공책 기록함' : '📓 공책 기록 안 함'}
+          </button>
+          ${b.notebook ? `<span style="font-size:11px;color:var(--text-secondary);">공책 <input type="text" value="${b.notebookPage||''}" placeholder="쪽" inputmode="numeric" onchange="setNotebookPage(${b.id}, this.value)" style="width:48px;padding:2px 6px;font-size:11px;margin:0;display:inline-block;text-align:center;">쪽</span>` : ''}
+        </div>
       </div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
         <span class="shelf-cat-badge ${catClass[b.cat]}">${catLabel[b.cat]}</span>
@@ -2610,6 +2986,14 @@ function setShelfRating(id, val) {
 function changeShelfCat(id, cat) {
   const b = shelfBooks.find(x => x.id === id);
   if (b) { b.cat = cat; persistShelf(); renderShelf(); }
+}
+function toggleNotebook(id) {
+  const b = shelfBooks.find(x => x.id === id);
+  if (b) { b.notebook = !b.notebook; persistShelf(); renderShelf(); }
+}
+function setNotebookPage(id, val) {
+  const b = shelfBooks.find(x => x.id === id);
+  if (b) { b.notebookPage = (val||'').trim(); persistShelf(); }
 }
 function deleteShelfBook(id) {
   if (!confirm('이 책을 서재에서 삭제할까요?')) return;
@@ -2721,21 +3105,30 @@ function updateDot(i) {
 }
 
 function getSessionDone() {
-  const s0 = [0,1,2,3,4].some(i => document.getElementById('step-'+i)?.value.trim());
-  const s1 = document.getElementById('s2-summary')?.value.trim() || document.getElementById('s2-event1')?.value.trim();
-  const s2 = document.getElementById('s3-change1')?.value.trim();
-  const s3 = document.getElementById('s4-content')?.value.trim();
-  const s4 = document.getElementById('s5-feeling')?.value.trim();
+  if (bookKind === 'info') {
+    const s0 = gv('i1-words') || gv('i1-key');
+    const s1 = gv('i2-a') || gv('i2-b') || gv('i2-c');
+    const s2 = gv('i3-q1') || gv('i3-q2') || gv('i3-q3');
+    const s3 = gv('i4-q1') || gv('i4-a1') || gv('i4-a2') || gv('i4-a3');
+    return [!!s0, !!s1, !!s2, !!s3, false]; // 정보책은 4단계
+  }
+  // 이야기책 (5~6)
+  const s0 = gv('h1-e1-event') || gv('h1-e1-before') || gv('h1-e1-after');
+  const s1 = gv('h2-imp1');
+  const s2 = gv('h3-fact1') || gv('h3-infer1');
+  const s3 = gv('h4s-q1');
+  const s4 = gv('h5-critique');
   return [!!s0, !!s1, !!s2, !!s3, !!s4];
 }
 
 function updateProgress() {
   const done = getSessionDone();
-  const cnt = done.filter(Boolean).length;
+  const total = (bookKind === 'info') ? 4 : 5;
+  const cnt = done.slice(0, total).filter(Boolean).length;
   const pf = document.getElementById('progress-fill');
   const pt = document.getElementById('progress-text');
-  if (pf) pf.style.width = (cnt / 5 * 100) + '%';
-  if (pt) pt.textContent = `${cnt} / 5 회차 완료`;
+  if (pf) pf.style.width = (cnt / total * 100) + '%';
+  if (pt) pt.textContent = `${cnt} / ${total} 단계 완료`;
   done.forEach((d, i) => {
     const tab = document.querySelector(`.session-tab[data-s="${i}"]`);
     if (tab) tab.classList.toggle('done', d);
@@ -2800,6 +3193,21 @@ function removeEssayPhoto(i) {
   saveDraft();
 }
 
+// 긴 글 쓸 때, 모아둔 '인상 깊은 문장'을 글감으로 꺼내 쓰기
+function insertSavedQuotes() {
+  const title = (document.getElementById('f-title')?.value || '').trim();
+  let pool = quoteBooks;
+  if (title) {
+    const same = quoteBooks.filter(x => normTitle(x.title) === normTitle(title));
+    if (same.length) pool = same;
+  }
+  if (!pool.length) { showToast('모아둔 문장이 아직 없어요. 「인상 깊은 구절」 탭에서 먼저 모아보세요.'); return; }
+  const lines = pool.map(x => `"${x.quote}" (${x.page ? x.page+'쪽' : ''}${x.title ? (x.page?', ':'')+x.title : ''})`);
+  const block = '［모아둔 문장］\n' + lines.join('\n') + '\n\n';
+  const ta = document.getElementById('e-impression');
+  if (ta) { ta.value = block + (ta.value || ''); updateEssayCount(); saveDraft(); showToast('📌 모아둔 문장 ' + pool.length + '개를 불러왔어요'); }
+}
+
 ['s2-event1','s2-event2','s2-event3','s2-summary',
  's3-change1','s3-event1','s3-change2','s3-event2',
  's4-content','s4-reason1','s4-reason2',
@@ -2834,6 +3242,39 @@ function clearDraft() {
   try { localStorage.removeItem(getDraftKey()); } catch(e) {}
 }
 
+// 값 안전 읽기 (없는 요소면 빈 문자열)
+function gv(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+// 톺아보기 필드 모으기 (이야기책 h*, 정보책 i*)
+function collectTopa() {
+  return {
+    // 이야기책
+    h1: { e1: { before: gv('h1-e1-before'), event: gv('h1-e1-event'), after: gv('h1-e1-after') }, e2: { before: gv('h1-e2-before'), event: gv('h1-e2-event'), after: gv('h1-e2-after') }, e3: { before: gv('h1-e3-before'), event: gv('h1-e3-event'), after: gv('h1-e3-after') } },
+    h2: { imp1: gv('h2-imp1'), why1: gv('h2-why1'), imp2: gv('h2-imp2'), why2: gv('h2-why2'), imp3: gv('h2-imp3'), why3: gv('h2-why3') },
+    h3: { fact1: gv('h3-fact1'), fact2: gv('h3-fact2'), fact3: gv('h3-fact3'), infer1: gv('h3-infer1'), infer2: gv('h3-infer2') },
+    h4s: { q1: gv('h4s-q1'), p1: gv('h4s-p1'), r1: gv('h4s-r1'), q2: gv('h4s-q2'), p2: gv('h4s-p2'), r2: gv('h4s-r2') },
+    h5: { critique: gv('h5-critique') },
+    // 정보책
+    i1: { words: gv('i1-words'), key: gv('i1-key') },
+    i2: { a: gv('i2-a'), b: gv('i2-b'), c: gv('i2-c') },
+    i3: { q1: gv('i3-q1'), q2: gv('i3-q2'), q3: gv('i3-q3') },
+    i4: { q1: gv('i4-q1'), a1: gv('i4-a1'), q2: gv('i4-q2'), a2: gv('i4-a2'), q3: gv('i4-q3'), a3: gv('i4-a3') }
+  };
+}
+// 톺아보기 필드 폼에 채우기
+function applyTopa(d) {
+  const sv = (id, val) => { const el = document.getElementById(id); if (el && val) el.value = val; };
+  if (d.h1) ['e1','e2','e3'].forEach(e => { if(d.h1[e]) ['before','event','after'].forEach(f => sv('h1-'+e+'-'+f, d.h1[e][f])); });
+  if (d.h2) ['imp1','why1','imp2','why2','imp3','why3'].forEach(k => sv('h2-'+k, d.h2[k]));
+  if (d.h3) ['fact1','fact2','fact3','infer1','infer2'].forEach(k => sv('h3-'+k, d.h3[k]));
+  if (d.h4s) ['q1','p1','r1','q2','p2','r2'].forEach(k => sv('h4s-'+k, d.h4s[k]));
+  if (d.h5) sv('h5-critique', d.h5.critique);
+  if (d.i1) ['words','key'].forEach(k => sv('i1-'+k, d.i1[k]));
+  if (d.i2) ['a','b','c'].forEach(k => sv('i2-'+k, d.i2[k]));
+  if (d.i3) ['q1','q2','q3'].forEach(k => sv('i3-'+k, d.i3[k]));
+  if (d.i4) ['q1','a1','q2','a2','q3','a3'].forEach(k => sv('i4-'+k, d.i4[k]));
+}
+
 function collectFormData() {
   return {
     title:   document.getElementById('f-title').value.trim(),
@@ -2855,12 +3296,10 @@ function collectFormData() {
     readPages: document.getElementById('read-pages').value.trim(),
     readMode: readMode,
     writeMode: currentWriteMode,
+    topa: currentTopa,
     beforeEntries: beforeEntries.slice(),
-    steps:   [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
-    s2: { event1: document.getElementById('s2-event1').value.trim(), event2: document.getElementById('s2-event2').value.trim(), event3: document.getElementById('s2-event3').value.trim(), summary: document.getElementById('s2-summary').value.trim() },
-    s3: { char1: document.getElementById('s3-char1').value.trim(), change1: document.getElementById('s3-change1').value.trim(), event1: document.getElementById('s3-event1').value.trim(), char2: document.getElementById('s3-char2').value.trim(), change2: document.getElementById('s3-change2').value.trim(), event2: document.getElementById('s3-event2').value.trim() },
-    s4: { content: document.getElementById('s4-content').value.trim(), reason1: document.getElementById('s4-reason1').value.trim(), char: document.getElementById('s4-char').value.trim(), reason2: document.getElementById('s4-reason2').value.trim() },
-    s5: { theme: document.getElementById('s5-theme').value.trim(), feeling: document.getElementById('s5-feeling').value.trim(), recommend: document.getElementById('s5-recommend').value.trim() },
+    bookKind: bookKind,
+    ...collectTopa(),
     essay: {
       event1: document.getElementById('e-event1')?.value.trim() || '',
       reason1: document.getElementById('e-reason1')?.value.trim() || '',
@@ -2913,12 +3352,10 @@ function applyFormData(d) {
   renderBeforeEntries();
   if (d.readMode) setReadMode(d.readMode); else autoSelectReadMode();
   // 저장돼 있던 모드가 있으면 그대로, 없으면 제목으로 판정
-  if (d.writeMode) applyWriteMode(d.writeMode); else refreshWriteModeFromTitle();
-  if (d.steps)     d.steps.forEach((s,i) => { document.getElementById('step-'+i).value = s; updateDot(i); });
-  if (d.s2) { ['event1','event2','event3','summary'].forEach(k => { if(d.s2[k]) document.getElementById('s2-'+k).value = d.s2[k]; }); }
-  if (d.s3) { ['char1','change1','event1','char2','change2','event2'].forEach(k => { if(d.s3[k]) document.getElementById('s3-'+k).value = d.s3[k]; }); }
-  if (d.s4) { ['content','reason1','char','reason2'].forEach(k => { if(d.s4[k]) document.getElementById('s4-'+k).value = d.s4[k]; }); }
-  if (d.s5) { ['theme','feeling','recommend'].forEach(k => { if(d.s5[k]) document.getElementById('s5-'+k).value = d.s5[k]; }); }
+  if (d.writeMode) applyWriteMode(d.writeMode, d.topa !== undefined ? d.topa : isTopaBook(d.title)); else refreshWriteModeFromTitle();
+  // 톺아보기 책 종류 복원 (패널 표시 전환)
+  setBookKind(d.bookKind || 'story');
+  applyTopa(d);
   if (d.essay) { ['event1','reason1','event2','reason2','event3','reason3','impression'].forEach(k => { const el = document.getElementById('e-'+k); if(el && d.essay[k]) el.value = d.essay[k]; }); }
   essayPhotos = (d.essay && Array.isArray(d.essay.photos)) ? d.essay.photos.slice() : [];
   renderPhotoStrip();
@@ -2931,7 +3368,7 @@ function applyFormData(d) {
 }
 
 // 회차별 저장 버튼 핸들러
-const SESSION_SAVE_LABELS = ['1번 (이야기 순서)', '2번 (무슨 일이)', '3번 (마음 변화)', '4번 (기억에 남는 것)', '5번 (내 생각)'];
+const SESSION_SAVE_LABELS = ['1번', '2번', '3번', '4번', '5번'];
 
 // ── 서재 자동 연동 ──
 function syncToShelf(title, cat, author, publisher) {
@@ -3028,37 +3465,8 @@ function saveRecord() {
     },
     readPages: document.getElementById('read-pages').value.trim(),
     beforeEntries: beforeEntries.slice(),
-    // 1회차
-    steps: [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
-    // 2회차
-    s2: {
-      event1: document.getElementById('s2-event1').value.trim(),
-      event2: document.getElementById('s2-event2').value.trim(),
-      event3: document.getElementById('s2-event3').value.trim(),
-      summary: document.getElementById('s2-summary').value.trim()
-    },
-    // 3회차
-    s3: {
-      char1: document.getElementById('s3-char1').value.trim(),
-      change1: document.getElementById('s3-change1').value.trim(),
-      event1: document.getElementById('s3-event1').value.trim(),
-      char2: document.getElementById('s3-char2').value.trim(),
-      change2: document.getElementById('s3-change2').value.trim(),
-      event2: document.getElementById('s3-event2').value.trim()
-    },
-    // 4회차
-    s4: {
-      content: document.getElementById('s4-content').value.trim(),
-      reason1: document.getElementById('s4-reason1').value.trim(),
-      char: document.getElementById('s4-char').value.trim(),
-      reason2: document.getElementById('s4-reason2').value.trim()
-    },
-    // 5회차
-    s5: {
-      theme: document.getElementById('s5-theme').value.trim(),
-      feeling: document.getElementById('s5-feeling').value.trim(),
-      recommend: document.getElementById('s5-recommend').value.trim()
-    },
+    bookKind: bookKind,
+    ...collectTopa(),
     // 다 읽고 쓴 감상문
     essay: {
       event1: document.getElementById('e-event1')?.value.trim() || '',
@@ -3073,6 +3481,7 @@ function saveRecord() {
     },
     rating,
     writeMode: currentWriteMode,
+    topa: currentTopa,
     share: document.getElementById('share-toggle')?.checked || false,
     likes: 0,
     cheers: [],
@@ -3114,14 +3523,19 @@ function resetForm() {
   ['f-title','f-author','f-pub','f-pages','f-name',
    'p-toc','p-guess','p-completed','p-manual-pages','p-manual-times','p-pages-ref',
    'read-pages','b-today-page','b-impressive','b-main',
-   's2-event1','s2-event2','s2-event3','s2-summary',
-   's3-char1','s3-change1','s3-event1','s3-char2','s3-change2','s3-event2',
-   's4-content','s4-reason1','s4-char','s4-reason2',
-   's5-theme','s5-feeling','s5-recommend',
+   // 이야기책 톺아보기
+   'h1-e1-before','h1-e1-event','h1-e1-after','h1-e2-before','h1-e2-event','h1-e2-after','h1-e3-before','h1-e3-event','h1-e3-after',
+   'h2-imp1','h2-why1','h2-imp2','h2-why2','h2-imp3','h2-why3',
+   'h3-fact1','h3-fact2','h3-fact3','h3-infer1','h3-infer2',
+   'h4s-q1','h4s-p1','h4s-r1','h4s-q2','h4s-p2','h4s-r2','h5-critique',
+   // 정보책 톺아보기
+   'i1-words','i1-key','i2-a','i2-b','i2-c','i3-q1','i3-q2','i3-q3',
+   'i4-q1','i4-a1','i4-q2','i4-a2','i4-q3','i4-a3',
    'e-event1','e-reason1','e-event2','e-reason2','e-event3','e-reason3','e-impression'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  setBookKind('story');
   essayPhotos = [];
   renderPhotoStrip();
   updateEssayCount();
@@ -3130,7 +3544,7 @@ function resetForm() {
   document.getElementById('p-target-times').value = '5';
   setPlanMode('auto');
   setReadMode('before');
-  applyWriteMode('normal'); // 새 기록은 일반 모드에서 시작 (제목 입력 시 자동 전환)
+  applyWriteMode('normal', false); // 새 기록은 일반·톺아보기 꺼짐으로 시작 (제목 입력 시 자동 전환)
   calcDaily(); calcManual();
   updatePageProgress();
   // 기본정보 카드 다시 펼치고 요약 숨기기
@@ -3139,10 +3553,6 @@ function resetForm() {
   // 독서계획 카드 접기 (토글만 노출)
   document.getElementById('plan-card').style.display = 'none';
   document.getElementById('plan-toggle').style.display = 'block';
-  [0,1,2,3,4].forEach(i => {
-    document.getElementById('step-'+i).value = '';
-    document.getElementById('dot-'+i).className = 'step-dot' + (i===0?' filled':'');
-  });
   rating = 0;
   document.querySelectorAll('.star').forEach(s => s.classList.remove('on'));
   const shareT = document.getElementById('share-toggle'); if (shareT) shareT.checked = false;
@@ -3425,8 +3835,23 @@ function showFriendDetail(id, owner) {
   }
   // 되돌아보기 요약
   const after = [];
-  if (r.steps && r.steps.some(s=>s)) after.push(['1번 · 이야기 순서', r.steps.map((s,i)=>s?`<b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b> ${s}`:'').filter(Boolean).join('<br>')]);
-  if (r.s2 && (r.s2.event1||r.s2.summary)) after.push(['2번 · 무슨 일이', [r.s2.event1,r.s2.event2,r.s2.event3,r.s2.summary].filter(Boolean).join('<br>')]);
+  // 5~6 이야기책
+  if (r.h1 && ['e1','e2','e3'].some(k=>r.h1[k]&&(r.h1[k].event||r.h1[k].before||r.h1[k].after))) {
+    after.push(['1번 · 중요한 사건', ['e1','e2','e3'].map(k=>r.h1[k]).filter(e=>e&&(e.event||e.before||e.after)).map(e=>[e.before,e.event,e.after].filter(Boolean).join(' → ')).join('<br>')]);
+  }
+  if (r.h2 && r.h2.imp1) after.push(['2번 · 평가하기', [[r.h2.imp1,r.h2.why1],[r.h2.imp2,r.h2.why2],[r.h2.imp3,r.h2.why3]].filter(x=>x[0]).map(x=>x[0]+(x[1]?' ('+x[1]+')':'')).join('<br>')]);
+  if (r.h3 && (r.h3.fact1||r.h3.infer1)) after.push(['3번 · 질문하기', [r.h3.fact1,r.h3.fact2,r.h3.fact3,r.h3.infer1,r.h3.infer2].filter(Boolean).join('<br>')]);
+  if (r.h4s && r.h4s.q1) after.push(['4번 · 인상 깊은 문장', [[r.h4s.q1,r.h4s.p1],[r.h4s.q2,r.h4s.p2]].filter(x=>x[0]).map(x=>'"'+x[0]+'"'+(x[1]?' ('+x[1]+'쪽)':'')).join('<br>')]);
+  if (r.h5 && r.h5.critique) after.push(['5번 · 비평문', r.h5.critique]);
+  // 5~6 정보책
+  if (r.i1 && (r.i1.words||r.i1.key)) after.push(['1번 · 핵심 찾기', [r.i1.words,r.i1.key].filter(Boolean).join('<br>')]);
+  if (r.i2 && (r.i2.a||r.i2.b||r.i2.c)) after.push(['2번 · 내용 정리', [r.i2.a,r.i2.b,r.i2.c].filter(Boolean).join('<br>')]);
+  if (r.i3 && (r.i3.q1||r.i3.q2||r.i3.q3)) after.push(['3번 · 질문하기', [r.i3.q1,r.i3.q2,r.i3.q3].filter(Boolean).join('<br>')]);
+  if (r.i4 && (r.i4.q1||r.i4.a1||r.i4.a2||r.i4.a3)) after.push(['4번 · 궁리하기', [[r.i4.q1,r.i4.a1],[r.i4.q2,r.i4.a2],[r.i4.q3,r.i4.a3]].filter(x=>x[0]||x[1]).map(x=>(x[0]?x[0]:'')+(x[1]?' → '+x[1]:'')).join('<br>')]);
+  if (r.h4 && (r.h4.new1||r.h4.new2||r.h4.new3)) after.push(['4번 · 새롭게 알게 된 것', [r.h4.new1,r.h4.new2,r.h4.new3].filter(Boolean).join('<br>')]);
+  // 예전/정보책 공통
+  if (r.steps && r.steps.some(s=>s)) after.push([(r.bookKind==='info'?'1번 · 내용 순서':'1번 · 이야기 순서'), r.steps.map((s,i)=>s?`<b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b> ${s}`:'').filter(Boolean).join('<br>')]);
+  if (r.s2 && (r.s2.event1||r.s2.summary)) after.push([(r.bookKind==='info'?'2번 · 간추리기':'2번 · 무슨 일이'), [r.s2.event1,r.s2.event2,r.s2.event3,r.s2.summary].filter(Boolean).join('<br>')]);
   if (r.s4 && r.s4.content) after.push(['4번 · 기억에 남는 것', r.s4.content + (r.s4.reason1?'<br>→ '+r.s4.reason1:'')]);
   if (r.s5 && r.s5.feeling) after.push(['5번 · 내 생각', r.s5.feeling]);
   after.forEach(([t,c]) => {
@@ -3481,7 +3906,7 @@ function renderList() {
       <div class="session-badges">
         ${SESSION_LABELS.map((l,i) => {
           const done = checkSessionDone(r, i);
-          return done ? `<span class="s-badge s-badge-${i}">${i+1}회차</span>` : '';
+          return done ? `<span class="s-badge s-badge-${i}">${i+1}단계</span>` : '';
         }).join('')}
       </div>
     </div>
@@ -3489,6 +3914,22 @@ function renderList() {
 }
 
 function checkSessionDone(r, i) {
+  if (r && r.bookKind === 'info') {
+    if (i===0) return r.i1 && (r.i1.words||r.i1.key);
+    if (i===1) return r.i2 && (r.i2.a||r.i2.b||r.i2.c);
+    if (i===2) return r.i3 && (r.i3.q1||r.i3.q2||r.i3.q3);
+    if (i===3) return r.i4 && (r.i4.q1||r.i4.a1||r.i4.a2||r.i4.a3);
+    return false;
+  }
+  if (r && r.bookKind === 'story') {
+    if (i===0) return r.h1 && r.h1.e1 && (r.h1.e1.event||r.h1.e1.before||r.h1.e1.after);
+    if (i===1) return r.h2 && r.h2.imp1;
+    if (i===2) return r.h3 && (r.h3.fact1||r.h3.infer1);
+    if (i===3) return (r.h4s && r.h4s.q1) || (r.s4 && r.s4.content);
+    if (i===4) return r.h5 && r.h5.critique;
+    return false;
+  }
+  // 예전 기록 (bookKind 없음) — 구 5단계 기준
   if (i===0) return r.steps && r.steps.some(s=>s);
   if (i===1) return r.s2 && (r.s2.summary||r.s2.event1);
   if (i===2) return r.s3 && r.s3.change1;
@@ -3554,10 +3995,69 @@ function showDetail(id) {
         c += photoSlotsHTML(e);
         return c;
       })() },
-    { title:'1번 · 이야기 순서', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
-    { title:'2번 · 무슨 일이 있었나', idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>먼저 있었던 일</h3><p>${r.s2.event1}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>그다음 일</h3><p>${r.s2.event2}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>또 있었던 일</h3><p>${r.s2.event3}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>한마디로 말하면</h3><p>${r.s2.summary}</p></div>`].filter(Boolean).join('') : null },
-    { title:'3번 · 인물의 마음 변화', idx:2, content: r.s3&&r.s3.change1 ? [r.s3.char1&&`<div class="detail-section"><h3>인물: ${r.s3.char1}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>마음·행동 변화</h3><p>${r.s3.change1}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event1}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>인물: ${r.s3.char2}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>마음·행동 변화</h3><p>${r.s3.change2}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>관련 사건</h3><p>${r.s3.event2}</p></div>`].filter(Boolean).join('') : null },
-    { title:'4번 · 기억에 남는 것', idx:3, content: r.s4&&r.s4.content ? [r.s4.content&&`<div class="detail-section"><h3>기억에 남는 장면</h3><p>${r.s4.content}</p></div>`, r.s4.reason1&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason1}</p></div>`, r.s4.char&&`<div class="detail-section"><h3>인상 깊은 인물: ${r.s4.char}</h3></div>`, r.s4.reason2&&`<div class="detail-section"><h3>그 이유</h3><p>${r.s4.reason2}</p></div>`].filter(Boolean).join('') : null },
+    // ── 5~6 이야기책 톺아보기 ──
+    { title:'1번 · 중요한 사건 3가지', idx:0, content: (() => {
+        if (!r.h1) return null;
+        const es = ['e1','e2','e3'].map(k=>r.h1[k]).filter(e=>e&&(e.before||e.event||e.after));
+        if (!es.length) return null;
+        return es.map((e,i)=>`<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);">
+          <div style="font-size:12px;font-weight:700;color:var(--c1t);margin-bottom:4px;">사건 ${i+1}</div>
+          ${e.before?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">앞선 상황 </b>${escEssay(e.before)}</div>`:''}
+          ${e.event?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">사건 </b>${escEssay(e.event)}</div>`:''}
+          ${e.after?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">달라진 점 </b>${escEssay(e.after)}</div>`:''}
+        </div>`).join('');
+      })() },
+    { title:'2번 · 평가하기 (인상 깊은 점)', idx:1, content: (() => {
+        if (!r.h2) return null;
+        const ps = [[r.h2.imp1,r.h2.why1],[r.h2.imp2,r.h2.why2],[r.h2.imp3,r.h2.why3]].filter(x=>x[0]||x[1]);
+        if (!ps.length) return null;
+        return ps.map((x,i)=>[x[0]&&`<div class="detail-section"><h3>인상 깊은 점 ${i+1}</h3><p>${escEssay(x[0])}</p></div>`, x[1]&&`<div class="detail-section"><h3>└ 까닭</h3><p>${escEssay(x[1])}</p></div>`].filter(Boolean).join('')).join('');
+      })() },
+    { title:'3번 · 질문하기', idx:2, content: (() => {
+        if (!r.h3) return null;
+        const facts = [r.h3.fact1,r.h3.fact2,r.h3.fact3].filter(Boolean);
+        const infers = [r.h3.infer1,r.h3.infer2].filter(Boolean);
+        if (!facts.length && !infers.length) return null;
+        let c = '';
+        facts.forEach((q,i)=> c += `<div class="detail-section"><h3>사실 질문 ${i+1}</h3><p>${escEssay(q)}</p></div>`);
+        infers.forEach((q,i)=> c += `<div class="detail-section"><h3>생각하는 질문 ${i+1}</h3><p>${escEssay(q)}</p></div>`);
+        return c;
+      })() },
+    { title:'4번 · 인상 깊은 문장', idx:3, content: (() => {
+        if (!r.h4s) return null;
+        const fs = [[r.h4s.q1,r.h4s.p1,r.h4s.r1],[r.h4s.q2,r.h4s.p2,r.h4s.r2]].filter(x=>x[0]);
+        if (!fs.length) return null;
+        return fs.map((x,i)=>`<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);">
+          <div style="font-size:14px;margin-bottom:4px;">"${escEssay(x[0])}"${x[1]?` <span style="font-size:11px;color:var(--text-tertiary);">(${escEssay(x[1])}쪽)</span>`:''}</div>
+          ${x[2]?`<div style="font-size:13px;color:var(--text-secondary);">└ 고른 까닭: ${escEssay(x[2])}</div>`:''}
+        </div>`).join('');
+      })() },
+    { title:'5번 · 비평문', idx:4, content: (r.h5 && r.h5.critique) ? `<div class="detail-section"><p style="white-space:pre-wrap;line-height:1.9;">${escEssay(r.h5.critique)}</p></div>` : null },
+    // ── 5~6 정보책 톺아보기 1~4번 ──
+    { title:'1번 · 핵심 찾기', idx:0, content: (r.i1 && (r.i1.words||r.i1.key)) ? [r.i1.words&&`<div class="detail-section"><h3>자주 나오는 낱말</h3><p>${escEssay(r.i1.words)}</p></div>`, r.i1.key&&`<div class="detail-section"><h3>중심 문장</h3><p>${escEssay(r.i1.key)}</p></div>`].filter(Boolean).join('') : null },
+    { title:'2번 · 내용 정리', idx:1, content: (r.i2 && (r.i2.a||r.i2.b||r.i2.c)) ? [r.i2.a&&`<div class="detail-section"><h3>이 책이 알려주는 것</h3><p>${escEssay(r.i2.a)}</p></div>`, r.i2.b&&`<div class="detail-section"><h3>가장 중요한 내용</h3><p>${escEssay(r.i2.b)}</p></div>`, r.i2.c&&`<div class="detail-section"><h3>더 보탤 내용</h3><p>${escEssay(r.i2.c)}</p></div>`].filter(Boolean).join('') : null },
+    { title:'3번 · 질문하기 (더 알고 싶은 점)', idx:2, content: (() => {
+        if (!r.i3) return null;
+        const qs = [r.i3.q1,r.i3.q2,r.i3.q3].filter(Boolean);
+        if (!qs.length) return null;
+        return qs.map((q,i)=>`<div class="detail-section"><h3>더 알고 싶은 질문 ${i+1}</h3><p>${escEssay(q)}</p></div>`).join('');
+      })() },
+    { title:'4번 · 궁리하기', idx:3, content: (() => {
+        if (!r.i4) return null;
+        const gs = [[r.i4.q1,r.i4.a1],[r.i4.q2,r.i4.a2],[r.i4.q3,r.i4.a3]].filter(x=>x[0]||x[1]);
+        if (!gs.length) return null;
+        return gs.map((x,i)=>`<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);">
+          <div style="font-size:12px;font-weight:700;color:var(--c4t);margin-bottom:4px;">궁리 ${i+1}</div>
+          ${x[0]?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">궁금증 </b>${escEssay(x[0])}</div>`:''}
+          ${x[1]?`<div style="font-size:13px;"><b style="font-size:11px;color:var(--text-secondary);">알게 된 사실 </b>${escEssay(x[1])}</div>`:''}
+        </div>`).join('');
+      })() },
+    // ── 정보책 4번(구버전 h4) + 예전 구버전 1~5번 ──
+    { title:'4번 · 새롭게 알게 된 것 (예전)', idx:3, content: (r.h4 && (r.h4.new1||r.h4.new2||r.h4.new3)) ? [r.h4.new1,r.h4.new2,r.h4.new3].filter(Boolean).map((n,i)=>`<div class="detail-section"><h3>새로 알게 된 것 ${i+1}</h3><p>${escEssay(n)}</p></div>`).join('') : null },
+    { title:(r.bookKind==='info'?'1번 · 내용 순서(예전)':'1번 · 이야기 순서'), idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${escEssay(s)}</div></div>`:'').join('') : null },
+    { title:(r.bookKind==='info'?'2번 · 간추리기(예전)':'2번 · 무슨 일이 있었나'), idx:1, content: r.s2&&(r.s2.event1||r.s2.summary) ? [r.s2.event1&&`<div class="detail-section"><h3>먼저</h3><p>${escEssay(r.s2.event1)}</p></div>`, r.s2.event2&&`<div class="detail-section"><h3>그다음</h3><p>${escEssay(r.s2.event2)}</p></div>`, r.s2.event3&&`<div class="detail-section"><h3>또</h3><p>${escEssay(r.s2.event3)}</p></div>`, r.s2.summary&&`<div class="detail-section"><h3>한마디로 말하면</h3><p>${escEssay(r.s2.summary)}</p></div>`].filter(Boolean).join('') : null },
+    { title:(r.bookKind==='info'?'3번 · 살펴보기(예전)':'3번 · 인물의 마음 변화'), idx:2, content: r.s3&&(r.s3.change1||r.s3.char1) ? [r.s3.char1&&`<div class="detail-section"><h3>대상: ${escEssay(r.s3.char1)}</h3></div>`, r.s3.change1&&`<div class="detail-section"><h3>특별한 점·변화</h3><p>${escEssay(r.s3.change1)}</p></div>`, r.s3.event1&&`<div class="detail-section"><h3>까닭·관련 사건</h3><p>${escEssay(r.s3.event1)}</p></div>`, r.s3.char2&&`<div class="detail-section"><h3>대상: ${escEssay(r.s3.char2)}</h3></div>`, r.s3.change2&&`<div class="detail-section"><h3>특별한 점·변화</h3><p>${escEssay(r.s3.change2)}</p></div>`, r.s3.event2&&`<div class="detail-section"><h3>까닭·관련 사건</h3><p>${escEssay(r.s3.event2)}</p></div>`].filter(Boolean).join('') : null },
+    { title:'4번 · 기억에 남는 것', idx:3, content: (!r.bookKind && r.s4&&r.s4.content) ? [r.s4.content&&`<div class="detail-section"><h3>기억에 남는 장면</h3><p>${escEssay(r.s4.content)}</p></div>`, r.s4.reason1&&`<div class="detail-section"><h3>그 이유</h3><p>${escEssay(r.s4.reason1)}</p></div>`, r.s4.char&&`<div class="detail-section"><h3>인상 깊은 인물: ${escEssay(r.s4.char)}</h3></div>`, r.s4.reason2&&`<div class="detail-section"><h3>그 이유</h3><p>${escEssay(r.s4.reason2)}</p></div>`].filter(Boolean).join('') : null },
     { title:'5번 · 내 생각과 느낌', idx:4, content: r.s5&&r.s5.feeling ? [r.s5.theme&&`<div class="detail-section"><h3>책이 알려주는 것</h3><p>${r.s5.theme}</p></div>`, r.s5.feeling&&`<div class="detail-section"><h3>내 생각과 느낌</h3><p>${r.s5.feeling}</p></div>`, r.s5.recommend&&`<div class="detail-section"><h3>추천하고 싶나요?</h3><p>${r.s5.recommend}</p></div>`].filter(Boolean).join('') : null }
   ];
 
