@@ -57,7 +57,23 @@
       --c3: #FAEEDA; --c3t: #633806;
       --c4: #FBEAF0; --c4t: #72243E;
       --c5: #E6F1FB; --c5t: #0C447C;
+      /* 슬로리딩(천천히 읽기) 모드 색 */
+      --slow: #0E8C6A; --slow-soft: #E1F5EE; --slow-ink: #085041; --slow-border: #8FD4BE;
+      /* 일반 모드 강조색 (보라) */
+      --normal: #4B41A8; --normal-soft: #EEEDFE; --normal-ink: #3C3489;
     }
+    /* 모드 배너 */
+    .mode-banner { border-radius: var(--radius-lg); padding: 14px 16px; margin-bottom: 1rem; border: 1px solid; }
+    .mode-banner .mb-name { font-size: 17px; font-weight: 800; display:flex; align-items:center; gap:8px; }
+    .mode-banner .mb-desc { font-size: 12.5px; margin-top: 4px; line-height:1.6; opacity: 0.92; }
+    .mode-banner.normal { background: var(--normal-soft); border-color: #C9C5F0; color: var(--normal-ink); }
+    .mode-banner.slow   { background: var(--slow-soft);   border-color: var(--slow-border); color: var(--slow-ink); }
+    /* 슬로리딩 모드일 때 쓰기 화면 전체에 은은한 초록 테두리 */
+    #tab-write.slow-theme .card { border-color: var(--slow-border); }
+    #tab-write.slow-theme .session-header-2 { background: var(--slow-soft); }
+    .mode-badge { display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; }
+    .mode-badge.normal { background: var(--normal-soft); color: var(--normal-ink); }
+    .mode-badge.slow   { background: var(--slow-soft);   color: var(--slow-ink); }
     body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', sans-serif; background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; }
     .app { max-width: 760px; margin: 0 auto; padding: 1.25rem 1rem 4rem; }
 
@@ -528,6 +544,12 @@
   <!-- 새 독서 기록 -->
   <div id="tab-write" class="panel">
 
+    <!-- 모드 배너 (일반 / 슬로리딩) -->
+    <div class="mode-banner normal" id="mode-banner">
+      <div class="mb-name" id="mb-name">📖 독서기록장 · 자유롭게 읽기</div>
+      <div class="mb-desc" id="mb-desc">읽은 책을 자유롭게 기록해요. 짧게 소감만 써도 좋고, 며칠에 걸쳐 날짜별로 남겨도 좋아요.</div>
+    </div>
+
     <!-- 1. 기본정보 (완독 전까지 상단 고정 요약) -->
     <div class="card" id="book-info-summary" style="display:none; background:var(--c1); border-color:#AFA9EC;">
       <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
@@ -542,7 +564,7 @@
     <div class="card" id="book-info-card">
       <div class="card-title"><i class="ti ti-info-circle"></i> 1. 기본정보</div>
       <div class="row3">
-        <div><label>책 제목 *</label><input type="text" id="f-title" placeholder="예) 마당을 나온 암탉"></div>
+        <div><label>책 제목 *</label><input type="text" id="f-title" placeholder="예) 마당을 나온 암탉" oninput="refreshWriteModeFromTitle()"></div>
         <div><label>지은이</label><input type="text" id="f-author" placeholder="예) 황선미"></div>
         <div><label>출판사</label><input type="text" id="f-pub" placeholder="예) 사계절"></div>
       </div>
@@ -641,10 +663,19 @@
 
     <!-- ===== 읽는 중: 날짜별 기록 영역 ===== -->
     <div id="mode-before">
+      <!-- 슬로리딩 안내 (슬로리딩 모드에서만) -->
+      <div class="card" id="slow-guide" style="display:none; background:var(--slow-soft); border-color:var(--slow-border);">
+        <div style="font-size:14px; font-weight:800; color:var(--slow-ink); display:flex; align-items:center; gap:6px;">🐢 천천히, 깊이 읽기</div>
+        <div style="font-size:12.5px; color:var(--slow-ink); line-height:1.7; margin-top:6px;">
+          슬로리딩은 <b>빨리</b>가 아니라 <b>천천히</b> 읽는 거예요. 조금씩 여러 날에 걸쳐 읽고,
+          그날 읽은 부분에서 <b>마음에 남는 문장</b>과 <b>궁금한 점</b>을 날마다 적어보세요.
+          다 읽은 뒤에는 아래 <b>'톺아보기'</b>로 이야기를 더 깊이 들여다봐요.
+        </div>
+      </div>
       <div class="card">
         <div class="session-header session-header-2">
-          <div class="sh-title">📖 오늘 읽은 만큼 기록하기</div>
-          <div class="sh-desc">하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!</div>
+          <div class="sh-title" id="before-title">📖 오늘 읽은 만큼 기록하기</div>
+          <div class="sh-desc" id="before-desc">하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!</div>
         </div>
         <label>오늘은 몇 쪽까지 읽었나요? (선택)</label>
         <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
@@ -702,6 +733,13 @@
         <div style="font-size:12px; color:var(--text-secondary); text-align:right; margin-top:4px;">
           <span id="e-charcount">0</span>자
         </div>
+
+        <div style="border-top:0.5px solid var(--border); margin:14px 0;"></div>
+        <label>📷 사진으로 올리기 <span style="color:var(--text-secondary); font-weight:400; font-size:12px;">(공책에 쓴 글을 찍어 올려도 돼요)</span></label>
+        <div style="font-size:12px; color:var(--text-secondary); margin:2px 0 8px;">사진은 자동으로 작게 줄여서 저장돼요. 최대 3장.</div>
+        <input type="file" id="e-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="onEssayPhotoPick(event)">
+        <button type="button" class="btn-ghost" id="e-photo-btn" onclick="document.getElementById('e-photo-input').click()" style="width:100%;">＋ 사진 추가</button>
+        <div id="e-photo-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
 
         <label style="margin:14px 0 8px;">이 책은 별 몇 개?</label>
         <div class="star-row" id="stars">
@@ -1054,6 +1092,20 @@
         <div id="class-roster"></div>
       </div>
 
+      <!-- 슬로리딩 지정 도서 관리 -->
+      <div class="card" style="background:var(--slow-soft); border-color:var(--slow-border);">
+        <div class="card-title" style="color:var(--slow-ink);">🐢 슬로리딩(천천히 읽기) 지정 도서</div>
+        <div style="font-size:12.5px; color:var(--slow-ink); line-height:1.6; margin-bottom:10px;">
+          여기에 등록한 책 제목은, 학생이 새 독서기록에서 그 책을 적을 때 <b>자동으로 '🐢 슬로리딩 모드'</b>로 열려요
+          (초록 화면 + 천천히 읽기 안내 + 톺아보기 5단계). 그 밖의 책은 평소대로 <b>'📖 자유롭게 읽기'</b>로 기록돼요.
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="slow-add-title" placeholder="슬로리딩으로 지정할 책 제목" style="margin-bottom:0; flex:1; font-size:13px; padding:7px 10px;" onkeydown="if(event.key==='Enter') addSlowBook()">
+          <button class="btn-primary" style="white-space:nowrap; font-size:13px; background:var(--slow); border-color:var(--slow);" onclick="addSlowBook()"><i class="ti ti-plus"></i> 지정</button>
+        </div>
+        <div id="slow-book-list" style="margin-top:12px;"></div>
+      </div>
+
       <div class="card">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
           <div class="card-title" style="margin-bottom:0;"><i class="ti ti-table"></i> 학생별 진행 현황</div>
@@ -1290,6 +1342,44 @@ function autoSelectReadMode() {
   setReadMode('before');
 }
 
+// ── 일반 / 슬로리딩 모드 화면 적용 ──
+function applyWriteMode(mode) {
+  currentWriteMode = (mode === 'slow') ? 'slow' : 'normal';
+  const slow = currentWriteMode === 'slow';
+  const tab = document.getElementById('tab-write');
+  const banner = document.getElementById('mode-banner');
+  const mbName = document.getElementById('mb-name');
+  const mbDesc = document.getElementById('mb-desc');
+  const slowGuide = document.getElementById('slow-guide');
+  const after = document.getElementById('mode-after');
+  const beforeTitle = document.getElementById('before-title');
+  const beforeDesc = document.getElementById('before-desc');
+
+  if (tab) tab.classList.toggle('slow-theme', slow);
+  if (banner) banner.className = 'mode-banner ' + (slow ? 'slow' : 'normal');
+  if (slow) {
+    if (mbName) mbName.textContent = '🐢 천천히 깊이 읽기 · 슬로리딩';
+    if (mbDesc) mbDesc.textContent = '이 책은 슬로리딩 책이에요. 조금씩 여러 날에 걸쳐 읽고, 다 읽은 뒤에는 톺아보기로 더 깊이 들여다봐요.';
+    if (slowGuide) slowGuide.style.display = 'block';
+    if (after) after.style.display = 'block';
+    if (beforeTitle) beforeTitle.textContent = '📖 오늘 읽은 부분 날마다 기록하기';
+    if (beforeDesc) beforeDesc.textContent = '천천히 읽는 책이에요. 오늘 읽은 부분에서 마음에 남는 문장과 궁금한 점을 꼭 남겨보세요.';
+  } else {
+    if (mbName) mbName.textContent = '📖 독서기록장 · 자유롭게 읽기';
+    if (mbDesc) mbDesc.textContent = '읽은 책을 자유롭게 기록해요. 짧게 소감만 써도 좋고, 며칠에 걸쳐 날짜별로 남겨도 좋아요.';
+    if (slowGuide) slowGuide.style.display = 'none';
+    if (after) after.style.display = 'none';
+    if (beforeTitle) beforeTitle.textContent = '📖 오늘 읽은 만큼 기록하기';
+    if (beforeDesc) beforeDesc.textContent = '하루에 읽은 만큼 적고 저장하면 날짜별로 쌓여요. 며칠에 걸쳐 읽어도 괜찮아요!';
+  }
+}
+
+// 책 제목으로 모드 자동 판정 (슬로리딩 지정 도서면 슬로 모드)
+function refreshWriteModeFromTitle() {
+  const title = document.getElementById('f-title')?.value || '';
+  applyWriteMode(isSlowBook(title) ? 'slow' : 'normal');
+}
+
 // 읽은 쪽수 진행 표시
 function updatePageProgress() {
   const total = parseInt(document.getElementById('f-pages').value) || 0;
@@ -1362,6 +1452,15 @@ let quoteBooks = [];
 let beforeEntries = []; // 완독 전, 날짜별 기록 [{date,page,impressive,main}]
 let rating = 0;
 let currentSession = 0;
+let slowBooks = [];        // 선생님이 '슬로리딩'으로 지정한 책 제목 목록
+let currentWriteMode = 'normal'; // 지금 쓰고 있는 기록의 모드: 'normal' | 'slow'
+
+// 책 제목 정규화 (공백/대소문자 차이 무시하고 비교)
+function normTitle(t) { return (t||'').trim().replace(/\s+/g, ' ').toLowerCase(); }
+function isSlowBook(title) {
+  const n = normTitle(title);
+  return !!n && slowBooks.some(b => normTitle(b) === n);
+}
 
 // 학생별 localStorage 키 생성
 function skey(base) { return base + '__' + (currentStudent || '__global'); }
@@ -1442,6 +1541,17 @@ const Cloud = {
     try { const s = await this.F.getDoc(this._dailyRef(cls)); return s.exists() ? s.data() : {}; }
     catch(e) { console.warn(e); return null; }
   },
+  // 슬로리딩 지정 도서 목록 (반 공통)
+  _slowRef(cls) { return this.F.doc(this.db, 'classes', cls, 'meta', 'slowbooks'); },
+  async saveSlowBooks(cls, list) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._slowRef(cls), { books: list, updated: Date.now() }); } catch(e) { console.warn(e); }
+  },
+  async loadSlowBooks(cls) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._slowRef(cls)); return s.exists() ? (s.data().books || []) : []; }
+    catch(e) { console.warn(e); return null; }
+  },
   // 한 학생의 기록/서재/구절 저장
   async saveStudent(cls, name, kind, arr) {
     if (!this.ready) return;
@@ -1460,6 +1570,24 @@ const Cloud = {
         this.F.deleteDoc(this._docRef(cls, name, k)).catch(()=>{})));
     } catch(e) {}
   },
+  // 사진: 공유된 기록의 사진을 각각 별도 문서로 저장(문서당 1MB 제한 회피)
+  _photoRef(cls, name, key) {
+    return this.F.doc(this.db, 'classes', cls, 'students', name, 'photos', key);
+  },
+  async savePhoto(cls, name, key, dataUrl) {
+    if (!this.ready) return;
+    try { await this.F.setDoc(this._photoRef(cls, name, key), { data: dataUrl, updated: Date.now() }); }
+    catch(e) { console.warn('[photo save]', e && e.message); }
+  },
+  async loadPhoto(cls, name, key) {
+    if (!this.ready) return null;
+    try { const s = await this.F.getDoc(this._photoRef(cls, name, key)); return s.exists() ? (s.data().data || null) : null; }
+    catch(e) { return null; }
+  },
+  async deletePhoto(cls, name, key) {
+    if (!this.ready) return;
+    try { await this.F.deleteDoc(this._photoRef(cls, name, key)); } catch(e) {}
+  },
   // 반 전체 공개 독서글 모으기 (친구글 탭용)
   async loadClassSharedRecords(cls) {
     if (!this.ready) return null;
@@ -1474,6 +1602,68 @@ const Cloud = {
     } catch(e) { console.warn(e); return null; }
   }
 };
+
+// ───────── 사진 첨부: 로컬 저장(IndexedDB) + 압축 ─────────
+const PhotoDB = {
+  _db: null,
+  async open() {
+    if (this._db) return this._db;
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open('reading_photos', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+        };
+        req.onsuccess = (e) => { this._db = e.target.result; resolve(this._db); };
+        req.onerror = () => resolve(null);
+      } catch(e) { resolve(null); }
+    });
+  },
+  async put(key, dataUrl) {
+    const db = await this.open(); if (!db) return;
+    return new Promise((res) => {
+      try { const tx = db.transaction('photos','readwrite'); tx.objectStore('photos').put(dataUrl, key); tx.oncomplete = () => res(); tx.onerror = () => res(); }
+      catch(e){ res(); }
+    });
+  },
+  async get(key) {
+    const db = await this.open(); if (!db) return null;
+    return new Promise((res) => {
+      try { const tx = db.transaction('photos','readonly'); const r = tx.objectStore('photos').get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }
+      catch(e){ res(null); }
+    });
+  },
+  async del(key) {
+    const db = await this.open(); if (!db) return;
+    return new Promise((res) => {
+      try { const tx = db.transaction('photos','readwrite'); tx.objectStore('photos').delete(key); tx.oncomplete = () => res(); tx.onerror = () => res(); }
+      catch(e){ res(); }
+    });
+  }
+};
+
+// 파일 → 압축된 JPEG dataURL (가로 최대 1000px, 품질 0.7)
+function compressImage(file, maxW = 1000, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
 // 학생 목록 관리
 function getStudentList() {
@@ -1521,6 +1711,22 @@ async function loadStudentData(name) {
       else { quoteBooks = cq; try { localStorage.setItem('reading_quotes_v1__' + name, JSON.stringify(quoteBooks)); } catch(e) {} }
     }
   }
+  // 슬로리딩 지정 도서 목록 불러오기 (반 공통)
+  await loadSlowBooks();
+}
+
+// 슬로리딩 지정 도서: 로컬 + 클라우드
+function slowKeyLocal() { return 'reading_slowbooks_v1__' + (currentClassCode || 'local'); }
+async function loadSlowBooks() {
+  try { slowBooks = JSON.parse(localStorage.getItem(slowKeyLocal()) || '[]'); } catch(e) { slowBooks = []; }
+  if (currentClassCode && Cloud.ready) {
+    const cb = await Cloud.loadSlowBooks(currentClassCode);
+    if (cb !== null) { slowBooks = cb; try { localStorage.setItem(slowKeyLocal(), JSON.stringify(slowBooks)); } catch(e) {} }
+  }
+}
+function persistSlowBooks() {
+  try { localStorage.setItem(slowKeyLocal(), JSON.stringify(slowBooks)); } catch(e) {}
+  if (currentClassCode && Cloud.ready) Cloud.saveSlowBooks(currentClassCode, slowBooks);
 }
 
 function persist() {
@@ -1879,6 +2085,40 @@ function renderClassRoster() {
     ['cm-grade','cm-room'].forEach(id => { const s=document.getElementById(id); if(s) s.addEventListener('change', updateClassPreview); });
     loadDailyIntoForm(); // 오늘의 선물 기존값 채우기
   }
+  renderSlowBooksManager();
+}
+
+// ── 슬로리딩 지정 도서 관리 (선생님) ──
+function renderSlowBooksManager() {
+  const box = document.getElementById('slow-book-list');
+  if (!box) return;
+  if (!slowBooks.length) {
+    box.innerHTML = '<div style="font-size:12px; color:var(--slow-ink); opacity:0.7;">아직 지정한 슬로리딩 책이 없어요.</div>';
+    return;
+  }
+  box.innerHTML = slowBooks.map((t, i) => `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-primary); border:0.5px solid var(--slow-border); border-radius:var(--radius-md); padding:8px 12px; margin-bottom:6px;">
+      <span style="font-size:13px; font-weight:600; color:var(--slow-ink);">🐢 ${escEssay(t)}</span>
+      <button class="btn-sm" onclick="removeSlowBook(${i})" style="font-size:11px; padding:3px 8px; color:#A32D2D; border-color:#f7c1c1;">해제</button>
+    </div>`).join('');
+}
+
+function addSlowBook() {
+  const input = document.getElementById('slow-add-title');
+  const title = (input?.value || '').trim();
+  if (!title) { showToast('책 제목을 입력해주세요'); return; }
+  if (isSlowBook(title)) { showToast('이미 지정된 책이에요'); input.value = ''; return; }
+  slowBooks.push(title);
+  persistSlowBooks();
+  if (input) input.value = '';
+  renderSlowBooksManager();
+  showToast('🐢 슬로리딩 책으로 지정했어요');
+}
+
+function removeSlowBook(i) {
+  slowBooks.splice(i, 1);
+  persistSlowBooks();
+  renderSlowBooksManager();
 }
 
 // ── 반 만들기 (담임용) ──
@@ -2521,6 +2761,45 @@ function updateEssayCount() {
 }
 document.getElementById('e-impression')?.addEventListener('input', updateEssayCount);
 
+// ── 감상문 사진 첨부 ──
+let essayPhotos = []; // [{ key, dataUrl }]
+const MAX_ESSAY_PHOTOS = 3;
+
+async function onEssayPhotoPick(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  if (essayPhotos.length >= MAX_ESSAY_PHOTOS) { showToast('사진은 최대 3장까지 올릴 수 있어요'); return; }
+  const btn = document.getElementById('e-photo-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '사진 줄이는 중…'; }
+  try {
+    const dataUrl = await compressImage(file, 1000, 0.7);
+    const key = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+    essayPhotos.push({ key, dataUrl });
+    renderPhotoStrip();
+    saveDraft();
+  } catch(e) { showToast('사진을 불러오지 못했어요'); }
+  if (btn) { btn.disabled = false; btn.textContent = '＋ 사진 추가'; }
+}
+
+function renderPhotoStrip() {
+  const strip = document.getElementById('e-photo-strip');
+  if (!strip) return;
+  strip.innerHTML = essayPhotos.map((p, i) => `
+    <div style="position:relative; width:84px; height:84px; border-radius:var(--radius-md); overflow:hidden; border:0.5px solid var(--border);">
+      <img src="${p.dataUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
+      <button type="button" onclick="removeEssayPhoto(${i})" style="position:absolute; top:2px; right:2px; width:22px; height:22px; border:none; border-radius:50%; background:rgba(0,0,0,0.6); color:#fff; font-size:14px; line-height:1; cursor:pointer;">×</button>
+    </div>`).join('');
+  const btn = document.getElementById('e-photo-btn');
+  if (btn) btn.style.display = essayPhotos.length >= MAX_ESSAY_PHOTOS ? 'none' : 'block';
+}
+
+function removeEssayPhoto(i) {
+  essayPhotos.splice(i, 1);
+  renderPhotoStrip();
+  saveDraft();
+}
+
 ['s2-event1','s2-event2','s2-event3','s2-summary',
  's3-change1','s3-event1','s3-change2','s3-event2',
  's4-content','s4-reason1','s4-reason2',
@@ -2575,6 +2854,7 @@ function collectFormData() {
     },
     readPages: document.getElementById('read-pages').value.trim(),
     readMode: readMode,
+    writeMode: currentWriteMode,
     beforeEntries: beforeEntries.slice(),
     steps:   [0,1,2,3,4].map(i => document.getElementById('step-'+i).value.trim()),
     s2: { event1: document.getElementById('s2-event1').value.trim(), event2: document.getElementById('s2-event2').value.trim(), event3: document.getElementById('s2-event3').value.trim(), summary: document.getElementById('s2-summary').value.trim() },
@@ -2588,7 +2868,8 @@ function collectFormData() {
       reason2: document.getElementById('e-reason2')?.value.trim() || '',
       event3: document.getElementById('e-event3')?.value.trim() || '',
       reason3: document.getElementById('e-reason3')?.value.trim() || '',
-      impression: document.getElementById('e-impression')?.value.trim() || ''
+      impression: document.getElementById('e-impression')?.value.trim() || '',
+      photos: essayPhotos.slice()
     },
     rating,
     share: document.getElementById('share-toggle')?.checked || false
@@ -2631,12 +2912,16 @@ function applyFormData(d) {
   }
   renderBeforeEntries();
   if (d.readMode) setReadMode(d.readMode); else autoSelectReadMode();
+  // 저장돼 있던 모드가 있으면 그대로, 없으면 제목으로 판정
+  if (d.writeMode) applyWriteMode(d.writeMode); else refreshWriteModeFromTitle();
   if (d.steps)     d.steps.forEach((s,i) => { document.getElementById('step-'+i).value = s; updateDot(i); });
   if (d.s2) { ['event1','event2','event3','summary'].forEach(k => { if(d.s2[k]) document.getElementById('s2-'+k).value = d.s2[k]; }); }
   if (d.s3) { ['char1','change1','event1','char2','change2','event2'].forEach(k => { if(d.s3[k]) document.getElementById('s3-'+k).value = d.s3[k]; }); }
   if (d.s4) { ['content','reason1','char','reason2'].forEach(k => { if(d.s4[k]) document.getElementById('s4-'+k).value = d.s4[k]; }); }
   if (d.s5) { ['theme','feeling','recommend'].forEach(k => { if(d.s5[k]) document.getElementById('s5-'+k).value = d.s5[k]; }); }
   if (d.essay) { ['event1','reason1','event2','reason2','event3','reason3','impression'].forEach(k => { const el = document.getElementById('e-'+k); if(el && d.essay[k]) el.value = d.essay[k]; }); }
+  essayPhotos = (d.essay && Array.isArray(d.essay.photos)) ? d.essay.photos.slice() : [];
+  renderPhotoStrip();
   updateEssayCount();
   if (d.rating) {
     rating = d.rating;
@@ -2782,18 +3067,33 @@ function saveRecord() {
       reason2: document.getElementById('e-reason2')?.value.trim() || '',
       event3: document.getElementById('e-event3')?.value.trim() || '',
       reason3: document.getElementById('e-reason3')?.value.trim() || '',
-      impression: document.getElementById('e-impression')?.value.trim() || ''
+      impression: document.getElementById('e-impression')?.value.trim() || '',
+      // 사진: 기록에는 key만 저장(문서 가볍게 유지). 실제 이미지는 IndexedDB/클라우드 사진함에.
+      photos: essayPhotos.map(p => ({ key: p.key }))
     },
     rating,
+    writeMode: currentWriteMode,
     share: document.getElementById('share-toggle')?.checked || false,
     likes: 0,
     cheers: [],
     date: new Date().toLocaleDateString('ko-KR'),
     doneSessions: getSessionDone().filter(Boolean).length
   };
+  const shared = rec.share;
+  const photosToStore = essayPhotos.slice();
   records.unshift(rec);
   persist();
   clearDraft();
+
+  // 사진 저장: 로컬(IndexedDB) 항상, 공유 켜진 경우 클라우드 사진함에도
+  (async () => {
+    for (const p of photosToStore) {
+      try { await PhotoDB.put(p.key, p.dataUrl); } catch(e) {}
+      if (shared && currentClassCode && Cloud.ready) {
+        try { await Cloud.savePhoto(currentClassCode, currentStudent, p.key, p.dataUrl); } catch(e) {}
+      }
+    }
+  })();
 
   // 전체 완료 저장 시 → 서재에서 '읽은 책 📗'으로 자동 변경
   syncToShelf(title, 'done',
@@ -2822,12 +3122,15 @@ function resetForm() {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
+  essayPhotos = [];
+  renderPhotoStrip();
   updateEssayCount();
   document.getElementById('f-grade').value = '';
   document.getElementById('f-subject').value = '';
   document.getElementById('p-target-times').value = '5';
   setPlanMode('auto');
   setReadMode('before');
+  applyWriteMode('normal'); // 새 기록은 일반 모드에서 시작 (제목 입력 시 자동 전환)
   calcDaily(); calcManual();
   updatePageProgress();
   // 기본정보 카드 다시 펼치고 요약 숨기기
@@ -2855,6 +3158,12 @@ function starsHTML(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
 function escEssay(s) {
   return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
+// 모드 배지 (기록이 슬로리딩이면 🐢, 아니면 📖) — 슬로리딩만 눈에 띄게
+function modeBadge(r) {
+  const slow = r && (r.writeMode === 'slow');
+  if (slow) return '<span class="mode-badge slow">🐢 슬로리딩</span>';
+  return '<span class="mode-badge normal">📖 자유독서</span>';
+}
 function essayHTML(r) {
   const e = r.essay; if (!e) return '';
   const events = [[e.event1,e.reason1],[e.event2,e.reason2],[e.event3,e.reason3]].filter(x=>x[0]||x[1]);
@@ -2867,8 +3176,59 @@ function essayHTML(r) {
     h += `</div>`;
   });
   if (e.impression) h += `<div style="margin-top:8px;padding:12px 14px;background:var(--bg-secondary);border-radius:var(--radius-md);"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📝 전체 소감</div><div style="font-size:14px;line-height:1.9;white-space:pre-wrap;">${escEssay(e.impression)}</div></div>`;
+  h += photoSlotsHTML(e);
   h += `</div>`;
   return h;
+}
+
+// 사진 자리 HTML (실제 이미지는 비동기로 채움)
+function photoSlotsHTML(essay) {
+  if (!essay || !Array.isArray(essay.photos) || !essay.photos.length) return '';
+  let h = `<div style="margin-top:10px;"><div style="font-size:12px;font-weight:700;color:var(--text-secondary);margin-bottom:6px;">📷 올린 사진</div><div style="display:flex;flex-wrap:wrap;gap:8px;">`;
+  essay.photos.forEach(p => {
+    h += `<div class="photo-slot" data-key="${p.key}" style="width:100px;height:100px;border-radius:var(--radius-md);background:var(--bg-secondary);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-secondary);overflow:hidden;">불러오는 중…</div>`;
+  });
+  h += `</div></div>`;
+  return h;
+}
+
+// 상세 패널의 사진 자리를 실제 이미지로 채움 (IndexedDB → 클라우드 순)
+async function fillPhotoSlots(containerEl, essay, ownerName) {
+  if (!containerEl || !essay || !Array.isArray(essay.photos)) return;
+  for (const p of essay.photos) {
+    const slot = containerEl.querySelector(`.photo-slot[data-key="${p.key}"]`);
+    if (!slot) continue;
+    let dataUrl = null;
+    try { dataUrl = await PhotoDB.get(p.key); } catch(e) {}
+    if (!dataUrl && currentClassCode && Cloud.ready && ownerName) {
+      try { dataUrl = await Cloud.loadPhoto(currentClassCode, ownerName, p.key); } catch(e) {}
+      if (dataUrl) { try { await PhotoDB.put(p.key, dataUrl); } catch(e) {} } // 다음엔 로컬에서
+    }
+    if (dataUrl) {
+      slot.innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;cursor:pointer;" onclick="openPhotoFull('${p.key}')">`;
+      slot.dataset.url = dataUrl;
+      slot.style.cursor = 'pointer';
+    } else {
+      slot.textContent = '사진 없음';
+    }
+  }
+}
+
+// 사진 크게 보기
+function openPhotoFull(key) {
+  const slot = document.querySelector(`.photo-slot[data-key="${key}"]`);
+  const url = slot && slot.dataset.url;
+  if (!url) return;
+  let ov = document.getElementById('photo-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'photo-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out;';
+    ov.onclick = () => { ov.style.display = 'none'; };
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<img src="${url}" style="max-width:100%;max-height:100%;border-radius:8px;">`;
+  ov.style.display = 'flex';
 }
 
 // ───────── 우리 반 글 (친구 글 공유) ─────────
@@ -2992,6 +3352,7 @@ function friendCard(r) {
         <div onclick="showFriendDetail(${r.id}, '${r.owner}')" style="cursor:pointer;flex:1;">
           <div class="record-title">${r.title}${mine?' <span style="font-size:11px;color:var(--c2t);">(내 글)</span>':''}</div>
           <div class="record-meta">🙋 ${r.owner} · ${r.author||'작가 미입력'} · ${r.date||''}</div>
+          <div style="margin-top:6px;">${modeBadge(r)}</div>
           ${preview?`<div style="font-size:13px;color:var(--text-secondary);margin-top:8px;line-height:1.6;">${preview}</div>`:''}
         </div>
         ${r.rating>0?`<span style="color:var(--amber);font-size:13px;white-space:nowrap;">${starsHTML(r.rating)}</span>`:''}
@@ -3082,6 +3443,7 @@ function showFriendDetail(id, owner) {
   }
   dp.innerHTML = html;
   dp.classList.add('open');
+  fillPhotoSlots(dp, r.essay, r.owner);
 }
 
 function closeFriendDetail() {
@@ -3108,6 +3470,7 @@ function renderList() {
         <div>
           <div class="record-title">${r.title}</div>
           <div class="record-meta">${[r.author||'작가 미입력', r.publisher||'출판사 미입력', r.date].filter(Boolean).join(' · ')}</div>
+          <div style="margin-top:6px;">${modeBadge(r)}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
           ${r.grade?`<span class="badge">${r.grade}</span>`:''}
@@ -3148,6 +3511,7 @@ function showDetail(id) {
       <div>
         <div style="font-size:19px;font-weight:700;margin-bottom:4px;">${r.title}</div>
         <div style="font-size:13px;color:var(--text-secondary);">${[r.author,r.publisher,r.pages?r.pages+'쪽':'',r.date].filter(Boolean).join(' · ')}</div>
+        <div style="margin-top:6px;">${modeBadge(r)}</div>
       </div>
       <div style="display:flex;gap:5px;flex-direction:column;align-items:flex-end;">
         ${r.subject?`<span class="badge" style="background:var(--c2);color:var(--c2t);">${r.subject}</span>`:''}
@@ -3187,6 +3551,7 @@ function showDetail(id) {
           if (x[1]) c += `<div class="detail-section"><h3>└ 그 이유</h3><p>${escEssay(x[1])}</p></div>`;
         });
         if (e.impression) c += `<div class="detail-section"><h3>전체 소감</h3><p style="white-space:pre-wrap;line-height:1.9;">${escEssay(e.impression)}</p></div>`;
+        c += photoSlotsHTML(e);
         return c;
       })() },
     { title:'1번 · 이야기 순서', idx:0, content: r.steps&&r.steps.some(s=>s) ? r.steps.map((s,i)=>s?`<div style="margin-bottom:8px;padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md);"><b style="font-size:11px;color:var(--text-secondary);">${STEP_NAMES[i]}</b><div style="font-size:14px;margin-top:3px;">${s}</div></div>`:'').join('') : null },
@@ -3210,13 +3575,22 @@ function showDetail(id) {
 
   dp.innerHTML = html;
   dp.classList.add('open');
+  fillPhotoSlots(dp, r.essay, viewingStudent || currentStudent);
 }
 
 function closeDetail() { document.getElementById('detail-panel').classList.remove('open'); }
 
 function deleteRecord(id) {
   if (!confirm('이 기록을 삭제할까요?')) return;
-  records = records.filter(r => r.id !== id);
+  const r = records.find(x => x.id === id);
+  // 사진 정리 (로컬 + 공유했던 경우 클라우드)
+  if (r && r.essay && Array.isArray(r.essay.photos)) {
+    r.essay.photos.forEach(p => {
+      PhotoDB.del(p.key);
+      if (r.share && currentClassCode && Cloud.ready) Cloud.deletePhoto(currentClassCode, currentStudent, p.key);
+    });
+  }
+  records = records.filter(x => x.id !== id);
   persist();
   renderList();
 }
