@@ -147,6 +147,11 @@
     .fr-subtab { padding: 9px 8px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13.5px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s; }
     .fr-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
 
+    /* 선생님 관리 하부 탭 */
+    .st-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
+    .st-subtab { flex: 0 0 auto; padding: 9px 13px; border-radius: 999px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13.5px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; white-space: nowrap; transition: all .15s; }
+    .st-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
+
     /* 구성단계 */
     .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .step-item { text-align: center; }
@@ -510,7 +515,7 @@
 
   <div class="top-bar">
     <h1><i class="ti ti-book-2"></i> 교과독서 기록장</h1>
-    <div class="student-badge" onclick="showLoginOverlay()" title="학생 변경">
+    <div class="student-badge" onclick="onBadgeClick()" title="학생 변경">
       <div class="avatar-sm" id="top-avatar">?</div>
       <span id="top-name" style="font-weight:500;">-</span>
       <i class="ti ti-chevron-down" style="font-size:12px;color:var(--text-tertiary);"></i>
@@ -522,8 +527,8 @@
     <button class="tab-btn" onclick="showTab('write', this)"><i class="ti ti-pencil"></i> 새 독서 기록</button>
     <button class="tab-btn" onclick="showTab('shelf', this)"><i class="ti ti-books"></i> 나의 서재</button>
     <button class="tab-btn" onclick="showTab('list', this)"><i class="ti ti-list"></i> 독서 기록 목록</button>
-    <button class="tab-btn" onclick="showTab('friends', this)">🧑‍🤝‍🧑 우리 반 글</button>
     <button class="tab-btn" onclick="showTab('quotes', this)"><i class="ti ti-quote"></i> 인상 깊은 구절</button>
+    <button class="tab-btn" onclick="showTab('friends', this)">🧑‍🤝‍🧑 우리 반 글</button>
     <button class="tab-btn" onclick="showTab('stats', this)"><i class="ti ti-chart-bar"></i> 통계</button>
   </div>
 
@@ -1199,50 +1204,37 @@
 
   <!-- 통계 -->
   <div id="tab-stats" class="panel">
-    <div class="stats-grid">
-      <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">읽은 책 수</div></div>
-      <div class="stat-box"><div class="stat-num" id="st-avg">-</div><div class="stat-lbl">평균 별점</div></div>
-      <div class="stat-box"><div class="stat-num" id="st-top">-</div><div class="stat-lbl">가장 많이 읽은 학년</div></div>
+    <!-- 선생님 관리 하부 탭 -->
+    <div class="st-subtabs" id="st-subtabs">
+      <button class="st-subtab active" id="stsub-dash" onclick="setStatsView('dash')">📊 진행 현황</button>
+      <button class="st-subtab" id="stsub-roster" onclick="setStatsView('roster')">🧑‍🤝‍🧑 학생 명단</button>
+      <button class="st-subtab" id="stsub-grade" onclick="setStatsView('grade')">🎚️ 학년군·장편</button>
+      <button class="st-subtab" id="stsub-slow" onclick="setStatsView('slow')">🐢 슬로리딩</button>
+      <button class="st-subtab" id="stsub-topa" onclick="setStatsView('topa')">🔎 톺아보기</button>
+      <button class="st-subtab" id="stsub-stat" onclick="setStatsView('stat')">📈 통계</button>
     </div>
 
-    <div class="card">
-      <div class="card-title"><i class="ti ti-clock"></i> 최근 기록한 책</div>
-      <div id="st-recent" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><i class="ti ti-star"></i> 별점 높은 책 TOP 3</div>
-      <div id="st-top3" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><i class="ti ti-category"></i> KDC 한국십진분류 — 분야별 독서 현황</div>
-      <div id="st-kdc-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
-        <i class="ti ti-loader ti-spin"></i> 도서 분야를 분석하는 중...
+    <!-- ① 진행 현황 -->
+    <div class="st-view" id="stview-dash">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+          <div class="card-title" style="margin-bottom:0;"><i class="ti ti-table"></i> 학생별 진행 현황</div>
+          <button class="btn-sm" onclick="renderClassDashboard()" style="font-size:11px;">🔄 새로고침</button>
+        </div>
+        <div id="class-dashboard"></div>
       </div>
-      <div id="st-kdc-chart" style="font-size:14px;color:var(--text-secondary);">독서 기록을 저장하면 분야별 현황을 확인할 수 있어요.</div>
     </div>
 
-    <div class="card" id="st-recommend-card" style="display:none;">
-      <div class="card-title"><i class="ti ti-sparkles"></i> AI 맞춤 도서 추천</div>
-      <div id="st-recommend-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
-        <i class="ti ti-loader ti-spin"></i> 맞춤 도서를 추천하는 중...
-      </div>
-      <div id="st-recommend-result"></div>
-    </div>
-
-    <!-- ===== 학급 관리 (상시 표시) ===== -->
-    <div style="margin-top:1.5rem; padding-top:1.25rem; border-top:2px solid var(--border-md);">
-      <div style="font-size:13px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:12px; display:flex; align-items:center; gap:7px;">
-        🧑‍🤝‍🧑 학급 관리
-      </div>
-
+    <!-- ② 학생 명단 -->
+    <div class="st-view" id="stview-roster" style="display:none;">
       <div class="card">
         <div class="card-title"><i class="ti ti-user-plus"></i> 학생 명단 관리</div>
         <div id="class-roster"></div>
       </div>
+    </div>
 
-      <!-- 학년군 설정 -->
+    <!-- ③ 학년군·장편 -->
+    <div class="st-view" id="stview-grade" style="display:none;">
       <div class="card">
         <div class="card-title"><i class="ti ti-adjustments"></i> 학년군 설정 (질문 양식)</div>
         <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-bottom:10px;">
@@ -1269,7 +1261,10 @@
         </div>
         <div id="longpage-status" style="font-size:11px; color:var(--text-tertiary); margin-top:8px;"></div>
       </div>
+    </div>
 
+    <!-- ④ 슬로리딩 -->
+    <div class="st-view" id="stview-slow" style="display:none;">
       <!-- 슬로리딩 지정 도서 관리 -->
       <div class="card" style="background:var(--slow-soft); border-color:var(--slow-border);">
         <div class="card-title" style="color:var(--slow-ink);">🐢 슬로리딩(천천히 읽기) 지정 도서</div>
@@ -1282,7 +1277,10 @@
         </div>
         <div id="slow-book-list" style="margin-top:12px;"></div>
       </div>
+    </div>
 
+    <!-- ⑤ 톺아보기 -->
+    <div class="st-view" id="stview-topa" style="display:none;">
       <!-- 톺아보기(5단계) 지정 도서 관리 -->
       <div class="card" style="border-color:var(--accent);">
         <div class="card-title" style="color:var(--accent);">🔎 톺아보기(5단계 깊이 읽기) 지정 도서</div>
@@ -1295,13 +1293,36 @@
         </div>
         <div id="topa-book-list" style="margin-top:12px;"></div>
       </div>
+    </div>
 
+    <!-- ⑥ 통계 (학급 독서 통계) -->
+    <div class="st-view" id="stview-stat" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">읽은 책 수</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-avg">-</div><div class="stat-lbl">평균 별점</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-top">-</div><div class="stat-lbl">가장 많이 읽은 학년</div></div>
+      </div>
       <div class="card">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
-          <div class="card-title" style="margin-bottom:0;"><i class="ti ti-table"></i> 학생별 진행 현황</div>
-          <button class="btn-sm" onclick="renderClassDashboard()" style="font-size:11px;">🔄 새로고침</button>
+        <div class="card-title"><i class="ti ti-clock"></i> 최근 기록한 책</div>
+        <div id="st-recent" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-star"></i> 별점 높은 책 TOP 3</div>
+        <div id="st-top3" style="font-size:14px; color:var(--text-secondary);">아직 기록이 없어요.</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-category"></i> KDC 한국십진분류 — 분야별 독서 현황</div>
+        <div id="st-kdc-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
+          <i class="ti ti-loader ti-spin"></i> 도서 분야를 분석하는 중...
         </div>
-        <div id="class-dashboard"></div>
+        <div id="st-kdc-chart" style="font-size:14px;color:var(--text-secondary);">독서 기록을 저장하면 분야별 현황을 확인할 수 있어요.</div>
+      </div>
+      <div class="card" id="st-recommend-card" style="display:none;">
+        <div class="card-title"><i class="ti ti-sparkles"></i> AI 맞춤 도서 추천</div>
+        <div id="st-recommend-loading" style="font-size:13px;color:var(--text-secondary);display:none;">
+          <i class="ti ti-loader ti-spin"></i> 맞춤 도서를 추천하는 중...
+        </div>
+        <div id="st-recommend-result"></div>
       </div>
     </div>
   </div>
@@ -2114,6 +2135,16 @@ function persistQuotes() {
 }
 
 // ── 로그인 함수들 ──
+// 상단 배지 클릭: 선생님이면 관리 센터(학생 명단)로, 학생이면 로그인 전환
+function onBadgeClick() {
+  if (currentStudent === '__teacher__' && !viewingStudent) {
+    showTab('stats', document.querySelector(".tab-btn[onclick*=\"'stats'\"]"));
+    setStatsView('roster');
+    return;
+  }
+  showLoginOverlay();
+}
+
 function showLoginOverlay() {
   // 선생님이 학생을 보는 중이면, 첫 화면 대신 배너의 학생 선택칸으로 안내
   if (viewingStudent) {
@@ -3115,7 +3146,7 @@ function showTab(t, btn) {
   if (t === 'shelf') renderShelf();
   if (t === 'friends') { friendCache = null; setFriendView(friendView || 'posts'); }
   if (t === 'quotes') renderQuotes();
-  if (t === 'stats') updateStats();
+  if (t === 'stats') { updateStats(); setStatsView(statsView || 'dash'); }
 }
 
 // 홈 화면의 큰 버튼 → 탭 이동
@@ -3847,6 +3878,22 @@ async function renderFriends() {
   }
 }
 
+// ── 선생님 관리 하부 탭 전환 ──
+let statsView = 'dash';
+function setStatsView(v) {
+  statsView = v;
+  const views = ['dash','roster','grade','slow','topa','stat'];
+  views.forEach(k => {
+    const btn = document.getElementById('stsub-'+k);
+    const view = document.getElementById('stview-'+k);
+    const on = (k === v);
+    if (btn) btn.classList.toggle('active', on);
+    if (view) view.style.display = on ? '' : 'none';
+  });
+  // 진행 현황 탭을 열면 최신 데이터로 새로 그림
+  if (v === 'dash') { try { renderClassDashboard(); } catch(e) {} }
+}
+
 // ── 우리 반 글 서브탭 전환 ──
 let friendView = 'posts';
 function setFriendView(v) {
@@ -4350,7 +4397,7 @@ function resetStatsLabels() {
   if (boxes[0]) boxes[0].textContent = '읽은 책 수';
   if (boxes[1]) boxes[1].textContent = '평균 별점';
   if (boxes[2]) boxes[2].textContent = '가장 많이 읽은 학년';
-  const titles = document.querySelectorAll('#tab-stats .card-title');
+  const titles = document.querySelectorAll('#stview-stat .card-title');
   if (titles[0]) titles[0].innerHTML = '<i class="ti ti-clock"></i> 최근 기록한 책';
   if (titles[1]) titles[1].innerHTML = '<i class="ti ti-star"></i> 별점 높은 책 TOP 3';
 }
