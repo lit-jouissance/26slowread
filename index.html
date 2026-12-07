@@ -2341,11 +2341,11 @@ async function finishLogin(name) {
   document.getElementById('login-overlay').style.display = 'none';
   updateCount();
   showTab('home', null); // 로그인 후 환영 홈 화면 먼저
-  // QR로 들어온 학생에게만 오늘의 선물 (미션 → 추천 책)
-  if (loggedInByQR) { maybeShowGift(); }
+  // 접속할 때마다 오늘의 미션·추천 책 (지정 기간 동안, QR·일반 모두)
+  maybeShowGift();
 }
 
-// 오늘의 선물: 미션 → 추천 책 차례로 보여주기 (QR 입장 시)
+// 오늘의 미션·추천 책: 미션 → 추천 책 차례로 보여주기 (지정 기간 동안 접속할 때마다)
 async function maybeShowGift() {
   if (!currentClassCode || !Cloud.ready) return;
   const d = await Cloud.loadDaily(currentClassCode);
@@ -4790,6 +4790,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     await loadStudentData(lastStudent);
     updateCount();
     showTab('home', null); // 돌아온 학생도 환영 홈 먼저
+    maybeShowGift(); // 접속할 때마다 오늘의 미션·추천 책 (지정 기간 동안)
   } else {
     showLoginOverlay();
   }
