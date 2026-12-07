@@ -744,8 +744,8 @@
         <label>📷 사진으로 올리기 <span style="color:var(--text-secondary); font-weight:400; font-size:12px;">(공책에 쓴 글을 찍어 올려도 돼요)</span></label>
         <div style="font-size:12px; color:var(--text-secondary); margin:2px 0 8px;">사진은 자동으로 작게 줄여서 저장돼요. 최대 3장.</div>
         <input type="file" id="e-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="onEssayPhotoPick(event)">
-        <button type="button" class="btn-ghost" id="e-photo-btn" onclick="document.getElementById('e-photo-input').click()" style="width:100%;">＋ 사진 추가</button>
-        <div id="e-photo-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
+        <button type="button" class="btn-ghost photo-add-btn" onclick="document.getElementById('e-photo-input').click()" style="width:100%;">＋ 사진 추가</button>
+        <div class="photo-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
 
         <label style="margin:14px 0 8px;">이 책은 별 몇 개?</label>
         <div class="star-row" id="stars">
@@ -983,6 +983,12 @@
         </div>
         <label>비평문 (책에 대한 나의 평가와 근거)</label>
         <textarea id="h5-critique" placeholder="이 책은 ~점이 뛰어나다. 왜냐하면 ~. 다만 ~점은 아쉬웠다. ~" style="min-height:300px; line-height:1.9;"></textarea>
+        <div style="border-top:0.5px solid var(--border); margin:14px 0;"></div>
+        <label>📷 사진으로 올리기 <span style="color:var(--text-secondary); font-weight:400; font-size:12px;">(공책에 쓴 비평문을 찍어 올려도 돼요)</span></label>
+        <div style="font-size:12px; color:var(--text-secondary); margin:2px 0 8px;">사진은 자동으로 작게 줄여서 저장돼요. 최대 3장.</div>
+        <input type="file" id="h5-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="onEssayPhotoPick(event)">
+        <button type="button" class="btn-ghost photo-add-btn" onclick="document.getElementById('h5-photo-input').click()" style="width:100%;">＋ 사진 추가</button>
+        <div class="photo-strip" style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;"></div>
         <label style="margin:14px 0 8px;">이 책은 별 몇 개?</label>
         <div class="star-row" id="stars">
           <span class="star" data-v="1">★</span>
@@ -1491,6 +1497,9 @@ function applyWriteMode(mode, topa) {
   }
   // 톺아보기 5단계는 슬로리딩과 별개로 켜짐
   if (after) after.style.display = currentTopa ? 'block' : 'none';
+  // 톺아보기 책에서는 '다 읽고 감상문'을 숨김 (톺아보기가 그 역할을 대신, 중복 방지)
+  const essay = document.getElementById('mode-essay');
+  if (essay) essay.style.display = currentTopa ? 'none' : 'block';
   if (currentTopa) setBookKind(bookKind); // 책 종류에 맞는 패널 표시
   updateDailyRequiredHint();
 }
@@ -3163,8 +3172,8 @@ async function onEssayPhotoPick(ev) {
   ev.target.value = '';
   if (!file) return;
   if (essayPhotos.length >= MAX_ESSAY_PHOTOS) { showToast('사진은 최대 3장까지 올릴 수 있어요'); return; }
-  const btn = document.getElementById('e-photo-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '사진 줄이는 중…'; }
+  const btns = document.querySelectorAll('.photo-add-btn');
+  btns.forEach(b => { b.disabled = true; b.textContent = '사진 줄이는 중…'; });
   try {
     const dataUrl = await compressImage(file, 1000, 0.7);
     const key = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
@@ -3172,19 +3181,17 @@ async function onEssayPhotoPick(ev) {
     renderPhotoStrip();
     saveDraft();
   } catch(e) { showToast('사진을 불러오지 못했어요'); }
-  if (btn) { btn.disabled = false; btn.textContent = '＋ 사진 추가'; }
+  btns.forEach(b => { b.disabled = false; b.textContent = '＋ 사진 추가'; });
 }
 
 function renderPhotoStrip() {
-  const strip = document.getElementById('e-photo-strip');
-  if (!strip) return;
-  strip.innerHTML = essayPhotos.map((p, i) => `
+  const html = essayPhotos.map((p, i) => `
     <div style="position:relative; width:84px; height:84px; border-radius:var(--radius-md); overflow:hidden; border:0.5px solid var(--border);">
       <img src="${p.dataUrl}" style="width:100%; height:100%; object-fit:cover; display:block;">
       <button type="button" onclick="removeEssayPhoto(${i})" style="position:absolute; top:2px; right:2px; width:22px; height:22px; border:none; border-radius:50%; background:rgba(0,0,0,0.6); color:#fff; font-size:14px; line-height:1; cursor:pointer;">×</button>
     </div>`).join('');
-  const btn = document.getElementById('e-photo-btn');
-  if (btn) btn.style.display = essayPhotos.length >= MAX_ESSAY_PHOTOS ? 'none' : 'block';
+  document.querySelectorAll('.photo-strip').forEach(strip => { strip.innerHTML = html; });
+  document.querySelectorAll('.photo-add-btn').forEach(btn => { btn.style.display = essayPhotos.length >= MAX_ESSAY_PHOTOS ? 'none' : 'block'; });
 }
 
 function removeEssayPhoto(i) {
