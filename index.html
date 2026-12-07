@@ -143,6 +143,10 @@
     .exp-term::before { content: ''; position: absolute; left: 50%; bottom: calc(100% + 2px); transform: translateX(-50%); border: 6px solid transparent; border-top-color: #2c2c2a; opacity: 0; visibility: hidden; transition: opacity .15s; z-index: 50; }
     .exp-term:hover::after, .exp-term:focus::after, .exp-term:hover::before, .exp-term:focus::before { opacity: 1; visibility: visible; }
 
+    /* 우리 반 글 서브탭 */
+    .fr-subtab { padding: 9px 8px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13.5px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s; }
+    .fr-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
+
     /* 구성단계 */
     .steps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .step-item { text-align: center; }
@@ -1115,23 +1119,49 @@
   </div>
 
 
-  <!-- 우리 반 글 (친구 글 공유) -->
+  <!-- 우리 반 글 -->
   <div id="tab-friends" class="panel">
-    <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
-      친구들이 <b>"친구에게 보여주기"를 켠 긴 글</b>만 여기에 보여요. 친구 글을 읽고 👍 좋아요와 💬 응원을 남겨보세요!<br>
-      <span style="font-size:12px;color:var(--text-tertiary);">💡 공책에 쓴 긴 글을 잘 다듬어, 한 달에 한 편이나 학기 대표작을 올려보세요.</span>
+    <!-- 서브탭: 친구 글 / 한 줄 평 / 인상 깊은 구절 -->
+    <div style="display:flex; gap:6px; margin-bottom:14px;">
+      <button class="fr-subtab active" id="frsub-posts" onclick="setFriendView('posts')" style="flex:1;">📝 친구 글</button>
+      <button class="fr-subtab" id="frsub-memos" onclick="setFriendView('memos')" style="flex:1;">💬 한 줄 평</button>
+      <button class="fr-subtab" id="frsub-quotes" onclick="setFriendView('quotes')" style="flex:1;">✨ 인상 깊은 구절</button>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-      <button class="shelf-filter-btn active" id="fr-f-recent" onclick="setFriendFilter('recent')">최근 글</button>
-      <button class="shelf-filter-btn" id="fr-f-book" onclick="setFriendFilter('book')">책별로</button>
-      <button class="shelf-filter-btn" id="fr-f-friend" onclick="setFriendFilter('friend')">친구별로</button>
+
+    <!-- 친구 글 보기 -->
+    <div id="fr-view-posts">
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
+        친구들이 <b>"친구에게 보여주기"를 켠 긴 글</b>만 여기에 보여요. 친구 글을 읽고 👍 좋아요와 💬 응원을 남겨보세요!<br>
+        <span style="font-size:12px;color:var(--text-tertiary);">💡 공책에 쓴 긴 글을 잘 다듬어, 한 달에 한 편이나 학기 대표작을 올려보세요.</span>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="shelf-filter-btn active" id="fr-f-recent" onclick="setFriendFilter('recent')">최근 글</button>
+        <button class="shelf-filter-btn" id="fr-f-book" onclick="setFriendFilter('book')">책별로</button>
+        <button class="shelf-filter-btn" id="fr-f-friend" onclick="setFriendFilter('friend')">친구별로</button>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="fr-search" placeholder="책 제목, 친구 이름으로 찾기..." oninput="renderFriends()">
+      </div>
+      <div class="wrapper" id="fr-wrapper">
+        <div id="friends-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+        <div class="detail-overlay" id="fr-detail-panel"></div>
+      </div>
     </div>
-    <div class="search-bar">
-      <input type="text" id="fr-search" placeholder="책 제목, 친구 이름으로 찾기..." oninput="renderFriends()">
+
+    <!-- 한 줄 평 보기 -->
+    <div id="fr-view-memos" style="display:none;">
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
+        친구들이 <b>공개한 독서기록</b>에 남긴 <b>한 줄 평</b>을 모아 봐요. 짧지만 책을 고를 때 도움이 돼요!
+      </div>
+      <div id="fr-memos-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
-    <div class="wrapper" id="fr-wrapper">
-      <div id="friends-list" style="display:flex; flex-direction:column; gap:12px;"></div>
-      <div class="detail-overlay" id="fr-detail-panel"></div>
+
+    <!-- 인상 깊은 구절 보기 -->
+    <div id="fr-view-quotes" style="display:none;">
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:12px;">
+        친구들이 <b>공개한 독서기록</b>의 책에서 모은 <b>인상 깊은 구절</b>이에요. 친구가 어떤 문장에 마음이 머물렀는지 살펴보세요.
+      </div>
+      <div id="fr-quotes-list" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
 
@@ -2085,6 +2115,11 @@ function persistQuotes() {
 
 // ── 로그인 함수들 ──
 function showLoginOverlay() {
+  // 선생님이 학생을 보는 중이면, 첫 화면 대신 배너의 학생 선택칸으로 안내
+  if (viewingStudent) {
+    const sw = document.getElementById('viewing-switch');
+    if (sw) { showToast('위 배너에서 다른 학생을 바로 고를 수 있어요'); sw.focus(); return; }
+  }
   // 기존 학생 목록 칩 렌더
   const list = getStudentList();
   const chips = document.getElementById('existing-students');
@@ -2815,6 +2850,8 @@ function teacherRemoveStudent(name) {
 }
 
 async function viewAsStudent(name) {
+  const wasViewing = !!viewingStudent; // 이미 학생 보는 중이면 현재 탭 유지
+  const curTab = currentTabName;
   viewingStudent = name;
   currentStudent = name;
   // Firebase에서 그 학생의 모든 기록을 받아옴 (독서기록·서재·구절)
@@ -2839,8 +2876,11 @@ async function viewAsStudent(name) {
   updateCount();
   // 선생님이 학생 기록 볼 때 안내 배너
   showViewingBanner(name);
-  // 독서 기록 목록으로 이동
-  showTab('list', null);
+  // 처음 보기 시작하면 독서 기록 목록으로, 학생만 바꾸는 중이면 보던 탭 유지
+  // (stats·home은 학생별 내용이 아니므로 목록으로)
+  const keepable = ['list','shelf','quotes','friends','write'];
+  const targetTab = (wasViewing && keepable.includes(curTab)) ? curTab : 'list';
+  showTab(targetTab, null); // showTab이 해당 탭을 다시 그림
 }
 
 // 선생님이 학생 기록 보는 중 안내 배너
@@ -2853,9 +2893,19 @@ function showViewingBanner(name) {
     const app = document.querySelector('.app');
     app.insertBefore(banner, app.firstChild);
   }
-  banner.innerHTML = `<span>👁 <b>${name}</b> 학생의 기록을 보는 중이에요 (읽기 전용)</span>
-    <button onclick="stopViewingStudent()" style="background:rgba(255,255,255,0.25);border:none;color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;">선생님 화면으로</button>`;
+  // 반 학생 명단으로 바로 전환할 수 있는 선택칸
+  const roster = getStudentList();
+  const options = roster.map(n => `<option value="${n}"${n===name?' selected':''}>${n}</option>`).join('');
+  banner.innerHTML = `
+    <span style="white-space:nowrap;">👁 보는 중</span>
+    <select id="viewing-switch" onchange="viewAsStudent(this.value)" style="flex:1;min-width:0;max-width:150px;font-size:13px;padding:4px 8px;border-radius:8px;border:none;background:rgba(255,255,255,0.95);color:#222;font-family:'Noto Sans KR',sans-serif;font-weight:700;cursor:pointer;">
+      ${options}
+    </select>
+    <span style="font-size:11px;opacity:0.85;white-space:nowrap;">읽기 전용</span>
+    <button onclick="stopViewingStudent()" style="background:rgba(255,255,255,0.25);border:none;color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap;">선생님 화면</button>`;
   banner.style.display = 'flex';
+  banner.style.flexWrap = 'wrap';
+  banner.style.gap = '8px';
 }
 
 // 보기 종료 → 선생님 모드로
@@ -3048,7 +3098,9 @@ function updateCount() {
   if (el) el.textContent = `저장된 기록 ${records.length}권`;
 }
 
+let currentTabName = 'home';
 function showTab(t, btn) {
+  currentTabName = t;
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + t).classList.add('active');
@@ -3061,7 +3113,7 @@ function showTab(t, btn) {
   if (t === 'home') renderHome();
   if (t === 'list') renderList();
   if (t === 'shelf') renderShelf();
-  if (t === 'friends') { friendCache = null; renderFriends(); }
+  if (t === 'friends') { friendCache = null; setFriendView(friendView || 'posts'); }
   if (t === 'quotes') renderQuotes();
   if (t === 'stats') updateStats();
 }
@@ -3793,6 +3845,91 @@ async function renderFriends() {
         ${byFriend[name].map(r => friendCard(r)).join('')}
       </div>`).join('<div style="height:8px;"></div>');
   }
+}
+
+// ── 우리 반 글 서브탭 전환 ──
+let friendView = 'posts';
+function setFriendView(v) {
+  friendView = v;
+  ['posts','memos','quotes'].forEach(k => {
+    const btn = document.getElementById('frsub-'+k);
+    const view = document.getElementById('fr-view-'+k);
+    const on = (k === v);
+    if (btn) btn.classList.toggle('active', on);
+    if (view) view.style.display = on ? '' : 'none';
+  });
+  if (v === 'posts') renderFriends();
+  else if (v === 'memos') renderClassMemos();
+  else if (v === 'quotes') renderClassQuotes();
+}
+
+// 공개 글 캐시 보장 (클라우드면 1회 로드)
+async function ensureFriendCache() {
+  if (currentClassCode && Cloud.ready && friendCache === null) {
+    const cloud = await Cloud.loadClassSharedRecords(currentClassCode);
+    friendCache = cloud || [];
+  }
+}
+
+// 공개된 글에 담긴 '한 줄 평' 모으기
+async function renderClassMemos() {
+  const el = document.getElementById('fr-memos-list');
+  if (!el) return;
+  el.innerHTML = '<div class="empty-state"><div style="font-size:30px;margin-bottom:10px;">⏳</div>불러오는 중...</div>';
+  await ensureFriendCache();
+  const shared = (currentClassCode && Cloud.ready && friendCache) ? friendCache.slice() : collectSharedRecords();
+  const memos = shared.filter(r => r.shelfMemo && r.shelfMemo.trim());
+  if (!memos.length) {
+    el.innerHTML = '<div class="empty-state"><div style="font-size:36px;margin-bottom:10px;">💬</div>아직 공개된 한 줄 평이 없어요.<br>나의 서재에서 한 줄 평을 쓰고, 그 책 기록을 공개하면 올라와요!</div>';
+    return;
+  }
+  el.innerHTML = memos.sort((a,b)=>(b.id||0)-(a.id||0)).map(r => `
+    <div class="record-card" style="cursor:default;">
+      <div style="font-size:14px;line-height:1.6;">💬 ${escEssay(r.shelfMemo)}</div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <b style="color:var(--c1t);">${r.title}</b> · 🙋 ${r.owner}
+        ${r.rating>0?`<span style="color:var(--amber);">${starsHTML(r.rating)}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// 공개된 글의 책에서 모은 '인상 깊은 구절' 모으기 (공개한 학생의 quotes 중 공개 책 제목만)
+async function renderClassQuotes() {
+  const el = document.getElementById('fr-quotes-list');
+  if (!el) return;
+  el.innerHTML = '<div class="empty-state"><div style="font-size:30px;margin-bottom:10px;">⏳</div>인상 깊은 구절을 모으는 중...</div>';
+  await ensureFriendCache();
+  const shared = (currentClassCode && Cloud.ready && friendCache) ? friendCache.slice() : collectSharedRecords();
+  if (!shared.length) {
+    el.innerHTML = '<div class="empty-state"><div style="font-size:36px;margin-bottom:10px;">✨</div>아직 공개된 친구 글이 없어요.</div>';
+    return;
+  }
+  // 공개한 학생별로, 공개한 책 제목 집합을 만든다
+  const ownerTitles = {}; // owner -> Set(normTitle)
+  shared.forEach(r => { (ownerTitles[r.owner] = ownerTitles[r.owner] || new Set()).add(normTitle(r.title)); });
+  const out = [];
+  for (const owner of Object.keys(ownerTitles)) {
+    let qs = [];
+    if (currentClassCode && Cloud.ready) {
+      qs = await Cloud.loadStudent(currentClassCode, owner, 'quotes') || [];
+    } else {
+      try { qs = JSON.parse(localStorage.getItem('reading_quotes_v1__' + owner) || '[]'); } catch(e) { qs = []; }
+    }
+    qs.forEach(x => {
+      if (ownerTitles[owner].has(normTitle(x.title))) out.push({ ...x, owner });
+    });
+  }
+  if (!out.length) {
+    el.innerHTML = '<div class="empty-state"><div style="font-size:36px;margin-bottom:10px;">✨</div>공개된 책에서 모은 구절이 아직 없어요.<br>친구가 「인상 깊은 구절」을 모으고 그 책을 공개하면 보여요!</div>';
+    return;
+  }
+  el.innerHTML = out.sort((a,b)=>(b.id||0)-(a.id||0)).map(x => `
+    <div class="record-card" style="cursor:default;">
+      <div style="font-size:15px;line-height:1.7;">"${escEssay(x.quote)}"</div>
+      ${x.page?`<div style="font-size:11px;color:var(--text-tertiary);margin-top:3px;">📖 ${escEssay(x.page)}쪽</div>`:''}
+      ${x.reason?`<div style="font-size:13px;color:var(--text-secondary);margin-top:6px;">💬 ${escEssay(x.reason)}</div>`:''}
+      <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);"><b style="color:var(--c1t);">${escEssay(x.title)}</b> · 🙋 ${x.owner}</div>
+    </div>`).join('');
 }
 
 function friendCard(r) {
