@@ -149,6 +149,14 @@
     .st-subtabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
     .st-subtab { flex: 1 0 auto; white-space: nowrap; padding: 9px 10px; border-radius: 10px; border: 0.5px solid var(--border); background: var(--bg-primary); font-size: 13px; font-weight: 700; color: var(--text-secondary); cursor: pointer; font-family: 'Noto Sans KR', sans-serif; transition: all .15s; }
     .st-subtab.active { background: var(--c1); color: var(--c1t); border-color: #AFA9EC; }
+    .tab-save-row { display:flex; justify-content:flex-end; margin: 6px 0 4px; }
+    .tab-save-btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:10px; border:1px solid var(--c1); background:var(--bg-primary); color:var(--c1t); font-size:13.5px; font-weight:700; cursor:pointer; font-family:'Noto Sans KR',sans-serif; transition:all .15s; }
+    .tab-save-btn.saved { background: var(--slow-soft); color: var(--slow-ink); border-color: var(--slow-border); }
+    /* 자유롭게 읽기 전용 / 슬로리딩(깊이) 전용 블록 — JS가 모드에 따라 토글 */
+    .free-only { display: none; }
+    .deep-only { display: block; }
+    body.free-mode .free-only { display: block; }
+    body.free-mode .deep-only { display: none; }
 
     /* 선생님 관리 하부 탭 */
     .st-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
@@ -700,6 +708,7 @@
       <div class="progress-bar"><div class="progress-fill" id="page-progress-fill" style="width:0%"></div></div>
       <div id="page-progress-text" style="font-size:11px; color:var(--text-secondary); margin-top:6px; text-align:right;">전체 쪽수를 기본정보에 입력하면 진행률이 표시돼요</div>
     </div>
+    <div class="tab-save-row"><button class="tab-save-btn" onclick="saveTabProgress(this)"><i class="ti ti-device-floppy"></i> 이 부분 저장</button></div>
     </div><!-- /wv-info -->
 
     <!-- ② 오늘 읽은 만큼 기록하기 -->
@@ -708,7 +717,7 @@
     <div id="mode-before">
       <!-- 슬로리딩 안내 (슬로리딩 모드에서만) -->
       <div class="card" id="slow-guide" style="display:none; background:var(--slow-soft); border-color:var(--slow-border);">
-        <div style="font-size:14px; font-weight:800; color:var(--slow-ink); display:flex; align-items:center; gap:6px;">🐢 천천히, 깊이 읽기</div>
+        <div style="font-size:14px; font-weight:800; color:var(--slow-ink); display:flex; align-items:center; gap:6px;">🐢 슬로리딩 (천천히·깊이 읽기)</div>
         <div style="font-size:12.5px; color:var(--slow-ink); line-height:1.7; margin-top:6px;">
           슬로리딩은 <b>빨리</b>가 아니라 <b>천천히</b> 읽는 거예요. 조금씩 여러 날에 걸쳐 읽고,
           그날 읽은 부분에서 <b>마음에 남는 문장</b>과 <b>궁금한 점</b>을 날마다 적어보세요.
@@ -739,13 +748,22 @@
         <div id="b-entries-list"></div>
       </div>
     </div>
+    <div class="tab-save-row"><button class="tab-save-btn" onclick="saveTabProgress(this)"><i class="ti ti-device-floppy"></i> 이 부분 저장</button></div>
     </div><!-- /wv-today -->
 
     <!-- ③ 읽고 나서 (일반 책=생각과 느낌 / 톺아보기 책=톺아보기) -->
     <div class="write-view" id="wv-after" style="display:none;">
     <!-- ===== 다 읽은 뒤: 생각 나누기 ===== -->
     <div id="mode-essay">
-      <div class="card">
+      <!-- 자유롭게 읽기 안내 (자유 모드에서만) -->
+      <div class="card free-only" id="free-essay-guide" style="background:var(--c5);border-color:#9DC3EC;">
+        <div style="font-size:13px; color:var(--c5t); line-height:1.7;">
+          📖 <b>자유롭게 읽기</b>예요. 아래에 <b>이 책을 읽고 든 생각과 느낌을 짧게(5줄 이내)</b> 쓰면 충분해요. 더 쓰고 싶으면 써도 좋아요.
+        </div>
+      </div>
+
+      <!-- 사건·까닭 / 주요내용·설명방식 묶음 — 슬로리딩(깊이 읽기)에서만 -->
+      <div class="card deep-only">
         <div class="session-header session-header-4">
           <div class="sh-title">✍️ 읽고 나서 — 생각 나누기</div>
           <div class="sh-desc" id="essay-sh-desc">책을 다 읽었다면 아래 칸을 채워 보세요. 2묶음은 꼭, 나머지 1묶음은 선택이에요.</div>
@@ -801,7 +819,7 @@
 
       <div class="card">
         <label id="e-impression-label" style="font-size:15px; font-weight:700;">📝 이 책을 읽고 든 생각과 느낌</label>
-        <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요.</div>
+        <div id="e-impression-hint" style="font-size:12px; color:var(--text-secondary); margin:4px 0 8px;">공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요.</div>
         <textarea id="e-impression" placeholder="이 책을 읽고 나서 든 생각과 느낌을 자유롭게 적어보세요." style="min-height:460px; line-height:1.9;"></textarea>
         <div style="font-size:12px; color:var(--text-secondary); text-align:right; margin-top:4px;">
           <span id="e-charcount">0</span>자
@@ -1081,6 +1099,7 @@
         켜면 이 책 기록이 <b>'우리 반 글'</b>에 올라가 친구들이 볼 수 있어요. 끄면 나만 봐요.
       </div>
     </div>
+    <div class="tab-save-row"><button class="tab-save-btn" onclick="saveTabProgress(this)"><i class="ti ti-device-floppy"></i> 이 부분 저장</button></div>
     </div><!-- /wv-after -->
 
     <!-- ④ 인상 깊은 구절 (지금 쓰는 책) -->
@@ -1309,8 +1328,8 @@
       <div class="card">
         <div class="card-title"><i class="ti ti-book"></i> 독서 방법</div>
         <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.7;">
-          <b>📖 일반 읽기(자유독서)</b> — 기본값이에요. 아래에 지정하지 않은 책은 모두 자유독서로 열려요. 따로 설정할 것이 없어요.<br>
-          <b>🐢 슬로리딩</b> — 아래에 등록한 책만 천천히·깊이 읽기 화면으로 열리고, 다 읽은 뒤 <b>톺아보기</b>로 더 깊이 들여다봐요.
+          <b>📖 자유롭게 읽기</b> — 기본값이에요. 아래에 지정하지 않은 책은 모두 '자유롭게 읽기'로 열려요. 따로 설정할 것이 없어요.<br>
+          <b>🐢 슬로리딩 (천천히·깊이 읽기)</b> — 아래에 등록한 책만 슬로리딩 화면으로 열리고, 다 읽은 뒤 <b>톺아보기</b>로 더 깊이 들여다봐요.
         </div>
       </div>
 
@@ -1606,7 +1625,7 @@ function applyWriteMode(mode, topa) {
   if (tab) tab.classList.toggle('slow-theme', slow);
   if (banner) banner.className = 'mode-banner ' + (slow ? 'slow' : 'normal');
   if (slow) {
-    if (mbName) mbName.textContent = '🐢 천천히 깊이 읽기 · 슬로리딩';
+    if (mbName) mbName.textContent = '🐢 슬로리딩 (천천히·깊이 읽기)';
     if (mbDesc) mbDesc.textContent = '이 책은 슬로리딩 책이에요. 조금씩 여러 날에 걸쳐 읽고, 마음에 남는 문장과 궁금한 점을 날마다 남겨보세요.';
     if (slowGuide) slowGuide.style.display = 'block';
     if (beforeTitle) beforeTitle.textContent = '📖 오늘 읽은 부분 날마다 기록하기';
@@ -1624,7 +1643,33 @@ function applyWriteMode(mode, topa) {
   const essay = document.getElementById('mode-essay');
   if (essay) essay.style.display = currentTopa ? 'none' : 'block';
   if (currentTopa) setBookKind(bookKind); // 책 종류에 맞는 패널 표시
+
+  // 자유롭게 읽기 = 가볍게 / 슬로리딩 = 깊이. (free-only/deep-only 블록을 body 클래스로 토글)
+  document.body.classList.toggle('free-mode', !slow);
+  applyEssayDepth(slow);
+  updateWriteSubtabLabels(slow);
   updateDailyRequiredHint();
+}
+
+// 생각과 느낌 입력칸을 모드에 맞게 (자유=짧게 5줄 / 슬로리딩=길게)
+function applyEssayDepth(slow) {
+  const box = document.getElementById('e-impression');
+  const hint = document.getElementById('e-impression-hint');
+  if (box) box.style.minHeight = slow ? '460px' : '120px';
+  if (hint) hint.textContent = slow
+    ? '공책에 쓴 긴 글을 여기에 옮겨 다듬어도 좋아요.'
+    : '이 책을 읽고 든 생각과 느낌을 짧게(5줄 이내) 쓰면 충분해요.';
+  if (box) box.placeholder = slow
+    ? '이 책을 읽고 나서 든 생각과 느낌을 자유롭게 적어보세요.'
+    : '예) 주인공이 끝까지 포기하지 않는 모습이 멋졌다. 나도 어려운 일이 있어도…';
+}
+
+// 자유 모드에서는 '오늘 읽은 만큼'·'인상 깊은 구절'을 (선택)으로 표시
+function updateWriteSubtabLabels(slow) {
+  const today = document.getElementById('wsub-today');
+  const quotes = document.getElementById('wsub-quotes');
+  if (today) today.innerHTML = slow ? '② 오늘 읽은 만큼' : '② 오늘 읽은 만큼 <span style="opacity:.7;font-weight:400;">(선택)</span>';
+  if (quotes) quotes.innerHTML = slow ? '④ 인상 깊은 구절' : '④ 인상 깊은 구절 <span style="opacity:.7;font-weight:400;">(선택)</span>';
 }
 
 // 책 제목으로 모드·톺아보기 자동 판정
@@ -3647,11 +3692,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-function saveRecord() {
-  const title = document.getElementById('f-title').value.trim();
-  if (!title) { alert('책 제목을 입력해 주세요!'); return; }
-  const rec = {
-    id: Date.now(),
+// 현재 작성 중인 기록의 id (탭별 저장이 같은 기록을 갱신하도록)
+let editingId = null;
+
+// 폼 내용을 하나의 기록 객체로 모으기 (새 저장·탭별 저장 공용)
+function buildRecordFromForm(title) {
+  // 기존 기록을 갱신하는 경우 좋아요/응원/날짜는 보존
+  const prev = (editingId != null) ? records.find(r => r.id === editingId) : null;
+  return {
+    id: prev ? prev.id : Date.now(),
     title,
     author: document.getElementById('f-author').value.trim(),
     publisher: document.getElementById('f-pub').value.trim(),
@@ -3672,27 +3721,29 @@ function saveRecord() {
     beforeEntries: beforeEntries.slice(),
     bookKind: bookKind,
     ...collectTopa(),
-    // 다 읽고 쓴 생각 나누기 (사진은 key만 저장)
     essay: Object.assign(collectEssay(), { photos: essayPhotos.map(p => ({ key: p.key })) }),
     rating,
     writeMode: currentWriteMode,
     topa: currentTopa,
-    share: document.getElementById('share-toggle')?.checked || false,
-    // 서재의 '한 줄 평'을 함께 담아 공유 (있으면)
+    share: document.getElementById('share-toggle')?.checked || (prev ? prev.share : false),
     shelfMemo: (shelfBooks.find(bk => normTitle(bk.title) === normTitle(title)) || {}).memo || '',
-    likes: 0,
-    likedBy: [],
-    cheers: [],
-    date: new Date().toLocaleDateString('ko-KR'),
-    doneSessions: getSessionDone().filter(Boolean).length
+    likes: prev ? (prev.likes||0) : 0,
+    likedBy: prev ? (prev.likedBy||[]) : [],
+    cheers: prev ? (prev.cheers||[]) : [],
+    date: prev ? prev.date : new Date().toLocaleDateString('ko-KR'),
+    doneSessions: getSessionDone().filter(Boolean).length,
+    completedAll: prev ? !!prev.completedAll : false
   };
+}
+
+// 기록을 저장소에 반영 (editingId가 있으면 갱신, 없으면 새로 추가)
+function upsertRecord(rec) {
+  const idx = records.findIndex(r => r.id === rec.id);
+  if (idx >= 0) records[idx] = rec; else records.unshift(rec);
+  editingId = rec.id;
   const shared = rec.share;
   const photosToStore = essayPhotos.slice();
-  records.unshift(rec);
   persist();
-  clearDraft();
-
-  // 사진 저장: 로컬(IndexedDB) 항상, 공유 켜진 경우 클라우드 사진함에도
   (async () => {
     for (const p of photosToStore) {
       try { await PhotoDB.put(p.key, p.dataUrl); } catch(e) {}
@@ -3701,6 +3752,56 @@ function saveRecord() {
       }
     }
   })();
+}
+
+// 하부탭별 '이 부분 저장' — 지금 폼 전체를 모아 같은 기록에 반영하고, 버튼을 '완료'로 토글
+function saveTabProgress(btn) {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { showToast('먼저 ① 기본 정보에서 책 제목을 적어주세요'); return; }
+  const rec = buildRecordFromForm(title);
+  upsertRecord(rec);
+  syncToShelf(title, 'reading',
+    document.getElementById('f-author').value.trim(),
+    document.getElementById('f-pub').value.trim());
+  if (btn) markTabSaved(btn);
+  showToast('✓ 저장했어요');
+}
+
+// 버튼을 '완료' 상태로 토글 (다시 누르면 수정 모드로)
+function markTabSaved(btn) {
+  btn.classList.add('saved');
+  btn.innerHTML = '<i class="ti ti-check"></i> 완료 — 다시 쓰려면 누르세요';
+  btn.onclick = function(){ markTabEditing(btn); };
+}
+function markTabEditing(btn) {
+  btn.classList.remove('saved');
+  btn.innerHTML = '<i class="ti ti-device-floppy"></i> 이 부분 저장';
+  btn.onclick = function(){ saveTabProgress(btn); };
+}
+// 폼이 바뀌면 그 탭 버튼을 다시 '저장' 상태로 되돌림
+function markTabDirty(viewId) {
+  const btn = document.querySelector('#'+viewId+' .tab-save-btn');
+  if (btn && btn.classList.contains('saved')) markTabEditing(btn);
+}
+// 어느 입력이 바뀌면, 그 입력이 속한 하부탭 버튼을 '저장' 상태로 되돌림
+function wireTabDirty() {
+  ['wv-info','wv-today','wv-after'].forEach(vid => {
+    const v = document.getElementById(vid);
+    if (!v || v.dataset.dirtyWired) return;
+    v.dataset.dirtyWired = '1';
+    v.addEventListener('input', () => markTabDirty(vid));
+    v.addEventListener('change', () => markTabDirty(vid));
+  });
+}
+
+function saveRecord() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { alert('책 제목을 입력해 주세요!'); return; }
+  const rec = buildRecordFromForm(title);
+  rec.completedAll = true;
+  const shared = rec.share;
+  upsertRecord(rec); // 저장 + 사진 반영
+  clearDraft();
 
   // 전체 완료 저장 시 → 서재에서 '읽은 책 📗'으로 자동 변경
   syncToShelf(title, 'done',
@@ -3763,6 +3864,8 @@ function resetForm() {
   // 인상 깊은 구절 입력칸 비우기 + 하부탭 처음(기본 정보)으로
   ['wq-quote','wq-page','wq-reason'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   renderWriteQuotes();
+  editingId = null; // 새 기록 시작
+  document.querySelectorAll('.tab-save-btn.saved').forEach(b => markTabEditing(b)); // 탭 버튼 '저장' 상태로
   setWriteView('info');
 }
 
@@ -3776,7 +3879,7 @@ function escEssay(s) {
 function modeBadge(r) {
   const slow = r && (r.writeMode === 'slow');
   if (slow) return '<span class="mode-badge slow">🐢 슬로리딩</span>';
-  return '<span class="mode-badge normal">📖 자유독서</span>';
+  return '<span class="mode-badge normal">📖 자유롭게 읽기</span>';
 }
 function essayHTML(r) {
   const e = r.essay; if (!e) return '';
@@ -3954,6 +4057,7 @@ async function renderFriends() {
 // ── 새 독서 기록 하부 탭 전환 ──
 let writeView = 'info';
 function setWriteView(v) {
+  wireTabDirty();
   writeView = v;
   const map = { info:'wv-info', today:'wv-today', after:'wv-after', quotes:'wv-quotes' };
   Object.keys(map).forEach(k => {
