@@ -1664,12 +1664,26 @@ function applyEssayDepth(slow) {
     : '예) 주인공이 끝까지 포기하지 않는 모습이 멋졌다. 나도 어려운 일이 있어도…';
 }
 
-// 자유 모드에서는 '오늘 읽은 만큼'·'인상 깊은 구절'을 (선택)으로 표시
+// 자유 모드: '오늘 읽은 만큼' 탭을 감추고 번호를 ①②③으로 다시 매김.
+// 슬로리딩: 네 탭 모두 ①②③④로.
 function updateWriteSubtabLabels(slow) {
+  const info = document.getElementById('wsub-info');
   const today = document.getElementById('wsub-today');
+  const after = document.getElementById('wsub-after');
   const quotes = document.getElementById('wsub-quotes');
-  if (today) today.innerHTML = slow ? '② 오늘 읽은 만큼' : '② 오늘 읽은 만큼 <span style="opacity:.7;font-weight:400;">(선택)</span>';
-  if (quotes) quotes.innerHTML = slow ? '④ 인상 깊은 구절' : '④ 인상 깊은 구절 <span style="opacity:.7;font-weight:400;">(선택)</span>';
+  if (today) today.style.display = slow ? '' : 'none';
+  if (slow) {
+    if (info) info.innerHTML = '① 기본 정보';
+    if (today) today.innerHTML = '② 오늘 읽은 만큼';
+    if (after) after.innerHTML = currentTopa ? '③ 읽고 나서' : '③ 생각과 느낌';
+    if (quotes) quotes.innerHTML = '④ 인상 깊은 구절';
+  } else {
+    if (info) info.innerHTML = '① 기본 정보';
+    if (after) after.innerHTML = '② 생각과 느낌';
+    if (quotes) quotes.innerHTML = '③ 인상 깊은 구절 <span style="opacity:.7;font-weight:400;">(선택)</span>';
+  }
+  // 자유 모드인데 숨긴 '오늘 읽은 만큼' 탭을 보고 있었다면 기본 정보로 되돌림
+  if (!slow && writeView === 'today') setWriteView('info');
 }
 
 // 책 제목으로 모드·톺아보기 자동 판정
@@ -4058,6 +4072,8 @@ async function renderFriends() {
 let writeView = 'info';
 function setWriteView(v) {
   wireTabDirty();
+  // 자유롭게 읽기에서는 '오늘 읽은 만큼' 탭이 없음 → 기본 정보로
+  if (v === 'today' && currentWriteMode !== 'slow') v = 'info';
   writeView = v;
   const map = { info:'wv-info', today:'wv-today', after:'wv-after', quotes:'wv-quotes' };
   Object.keys(map).forEach(k => {
@@ -4068,11 +4084,9 @@ function setWriteView(v) {
     if (view) view.style.display = on ? '' : 'none';
   });
   if (v === 'after') {
-    // 책 종류에 맞춰 '생각과 느낌'(일반) 또는 '톺아보기'(지정) 표시
+    // 책 종류·모드에 맞춰 '생각과 느낌'(일반) / '읽고 나서(톺아보기)'(지정) 표시
+    // (applyWriteMode → updateWriteSubtabLabels가 탭 이름도 함께 맞춤)
     try { refreshWriteModeFromTitle(); } catch(e) {}
-    // 탭 이름도 책에 맞게
-    const lbl = document.getElementById('wsub-after');
-    if (lbl) lbl.textContent = currentTopa ? '③ 읽고 나서' : '③ 생각과 느낌';
   }
   if (v === 'quotes') renderWriteQuotes();
 }
