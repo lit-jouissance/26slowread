@@ -516,8 +516,10 @@
             <i class="ti ti-shield"></i> 선생님 전체 보기
           </button>
           <div id="teacher-pw-area" style="display:none; margin-top:8px;">
+            <input type="text" id="teacher-class" placeholder="반코드 (예: 0302rose)" style="margin-bottom:6px;" onkeydown="if(event.key==='Enter') document.getElementById('teacher-pw').focus()">
             <input type="password" id="teacher-pw" placeholder="선생님 비밀번호" style="margin-bottom:6px;" onkeydown="if(event.key==='Enter') doTeacherLogin()">
             <button class="btn-primary" style="width:100%;justify-content:center;font-size:13px;" onclick="doTeacherLogin()">선생님으로 접속</button>
+            <div style="font-size:11px; color:var(--text-tertiary); margin-top:6px;">다른 기기에서도 같은 기록을 보려면 <b>반코드</b>를 넣어 주세요. 처음 반을 만들 때는 비워도 돼요.</div>
           </div>
         </div>
       </div>
@@ -2452,17 +2454,56 @@ function showGiftStep(steps, idx) {
 
 function toggleTeacherLogin() {
   const area = document.getElementById('teacher-pw-area');
-  area.style.display = area.style.display === 'none' ? 'block' : 'none';
+  const showing = area.style.display === 'none';
+  area.style.display = showing ? 'block' : 'none';
+  // 이 기기에서 쓰던 반코드가 있으면 미리 채워 줌
+  if (showing) {
+    const tc = document.getElementById('teacher-class');
+    try { if (tc && !tc.value) tc.value = localStorage.getItem('last_class_v1') || ''; } catch(e) {}
+  }
 }
 
 async function doTeacherLogin() {
   const pw = document.getElementById('teacher-pw').value;
   if (pw !== TEACHER_PW) { alert('비밀번호가 틀렸어요.'); return; }
+
+  // 반코드로 클라우드 연결 (다른 기기에서도 같은 기록을 보기 위함)
+  // 입력한 반코드 > 이 기기에 저장된 마지막 반코드 순으로 사용
+  let cls = (document.getElementById('teacher-class')?.value || '').trim().toLowerCase();
+  if (!cls) { try { cls = (localStorage.getItem('last_class_v1') || '').trim().toLowerCase(); } catch(e) {} }
+
+  if (Cloud.configured() && cls) {
+    const btn = document.querySelector('#teacher-pw-area button.btn-primary');
+    if (btn) { btn.disabled = true; btn.innerHTML = '연결 중...'; }
+    await Cloud.init();
+    const restoreBtn = () => { if (btn) { btn.disabled = false; btn.textContent = '선생님으로 접속'; } };
+    if (!Cloud.ready) {
+      restoreBtn();
+      alert('인터넷 연결을 확인해 주세요. 반코드로 동기화하려면 온라인이어야 해요.');
+      return;
+    }
+    // 반이 실제로 있는지 확인 (없으면 코드 오타일 가능성)
+    const roster = await Cloud.loadRoster(cls);
+    if (!roster || roster.length === 0) {
+      restoreBtn();
+      alert(`"${cls}" 반을 찾을 수 없어요.\n반코드가 맞는지 확인해 주세요. 아직 반을 만들지 않았다면 반코드를 비우고 접속한 뒤 '우리 반 설정'에서 만들 수 있어요.`);
+      return;
+    }
+    currentClassCode = cls;
+    try { localStorage.setItem('last_class_v1', cls); } catch(e) {}
+    restoreBtn();
+  }
+
   currentStudent = '__teacher__';
   document.getElementById('top-name').textContent = '선생님';
   document.getElementById('top-avatar').textContent = '🧑‍🏫';
   document.getElementById('login-overlay').style.display = 'none';
-  // 선생님 본인이 쓴 기록도 로컬·클라우드에서 불러와 유지 (어느 기기에서든)
+  // 반 설정(학년군·장편·슬로리딩)과 선생님 본인 기록을 클라우드에서 불러오기
+  if (currentClassCode && Cloud.ready) {
+    try { await loadSlowBooks(); } catch(e) {}
+    try { await loadTopaBooks(); } catch(e) {}
+    try { await loadGradeBand(); } catch(e) {}
+  }
   try { await loadStudentData('__teacher__'); } catch(e) {}
   showTeacherView();
 }
